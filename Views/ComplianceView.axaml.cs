@@ -143,7 +143,7 @@ public partial class ComplianceView : UserControl
             issues.Add($"Sắp hết hạn ({expiry.Value:dd/MM/yy})");
         }
 
-        string alert = issues.Count > 0 ? "⚠️ " + string.Join(" · ", issues) : "✓ Hợp lệ";
+        string alert = issues.Count > 0 ? string.Join(" · ", issues) : "Hợp lệ";
         return new ResidentRow(
             index,
             roomName,

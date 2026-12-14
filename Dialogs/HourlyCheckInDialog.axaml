@@ -11,8 +11,7 @@
   <StackPanel Margin="22" Spacing="14">
     <DockPanel>
       <TextBlock Text="Nhận phòng nhanh" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-      <Button Content="📷 Quét QR CCCD" Classes="ghost" Padding="10,5" FontSize="11.5"
-              Foreground="{DynamicResource ForestBrush}" FontWeight="SemiBold"
+      <Button Content="Quét QR CCCD" Classes="dark-pill" Padding="12,5" FontSize="11.5"
               HorizontalAlignment="Right" Click="ScanQr_Click"/>
     </DockPanel>
 
