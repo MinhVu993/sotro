@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="UniStayDesktop.Views.InvoicesView">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,14">
+      <DockPanel>
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock x:Name="HeaderTitle" Text="Hoá đơn · Kỳ 12/2026" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+          <ComboBox x:Name="PeriodCombo" Width="158" CornerRadius="16" SelectionChanged="PeriodCombo_SelectionChanged">
+            <ComboBoxItem Content="Kỳ 12/2026" Tag="12/2026"/>
+            <ComboBoxItem Content="Kỳ 01/2027" Tag="01/2027"/>
+            <ComboBoxItem Content="Kỳ 11/2026" Tag="11/2026"/>
+            <ComboBoxItem Content="Tất cả các kỳ" Tag="ALL"/>
+          </ComboBox>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+          <TextBlock x:Name="ToastText" Foreground="{DynamicResource ForestBrush}" FontSize="12" FontWeight="SemiBold"
+                     VerticalAlignment="Center" IsVisible="False"/>
+          <Button Content="＋ Phát hành hoá đơn kỳ này" Classes="accent" Click="CreateInvoice_Click"/>
+        </StackPanel>
+      </DockPanel>
+
+      <Border Classes="card" Padding="0">
+        <UniformGrid Columns="4">
+          <Border Padding="18,13" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="3">
+              <TextBlock Text="ĐÃ GỬI KHÁCH" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiSent" Text="0/0" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,13" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="3">
+              <TextBlock Text="PHÁT HÀNH" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiIssued" Text="0đ" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,13" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="3">
+              <TextBlock Text="ĐÃ THU" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiPaid" Text="0đ" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,13">
+            <StackPanel Spacing="3">
+              <TextBlock Text="CÒN NỢ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiDebt" Text="0đ" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+            </StackPanel>
+          </Border>
+        </UniformGrid>
+      </Border>
+
+      <DockPanel>
+        <Border Classes="card" CornerRadius="12" Padding="4" HorizontalAlignment="Left">
+          <StackPanel Orientation="Horizontal" Spacing="3">
+            <Button x:Name="InvFilterAllBtn" Content="Tất cả" Classes="dark-pill" Padding="11,5" FontSize="11.5" Tag="All" Click="Filter_Click"/>
+            <Button x:Name="InvFilterUnpaidBtn" Content="Chưa thu" Classes="ghost" Padding="11,5" FontSize="11.5" Tag="Unpaid" Click="Filter_Click"/>
+            <Button x:Name="InvFilterPartialBtn" Content="Thu một phần" Classes="ghost" Padding="11,5" FontSize="11.5" Tag="Partial" Click="Filter_Click"/>
+            <Button x:Name="InvFilterPaidBtn" Content="Đã thu" Classes="ghost" Padding="11,5" FontSize="11.5" Tag="Paid" Click="Filter_Click"/>
+          </StackPanel>
+        </Border>
+        <TextBox x:Name="SearchBox" Width="260" Watermark="Tìm khách hàng hoặc phòng..." HorizontalAlignment="Right" TextChanged="SearchBox_TextChanged"/>
+      </DockPanel>
+    </StackPanel>
+
+    <Border Classes="card" Padding="0" ClipToBounds="True">
+      <DataGrid x:Name="InvoicesGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                CanUserResizeColumns="True" GridLinesVisibility="Horizontal" RowHeight="44">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="52"/>
+          <DataGridTextColumn Header="KHÁCH HÀNG" Binding="{Binding TenantName}" Width="1.25*" MinWidth="135"/>
+          <DataGridTextColumn Header="PHÒNG" Binding="{Binding RoomName}" Width="0.5*" MinWidth="60"/>
+          <DataGridTextColumn Header="TIỀN PHÒNG" Binding="{Binding RentStr}" Width="0.85*" MinWidth="95"/>
+          <DataGridTextColumn Header="ĐIỆN" Binding="{Binding ElectricStr}" Width="1.25*" MinWidth="140"/>
+          <DataGridTextColumn Header="NƯỚC" Binding="{Binding WaterStr}" Width="0.7*" MinWidth="80"/>
+          <DataGridTextColumn Header="WIFI" Binding="{Binding WifiStr}" Width="0.7*" MinWidth="80"/>
+          <DataGridTextColumn Header="RÁC" Binding="{Binding TrashStr}" Width="0.6*" MinWidth="70"/>
+          <DataGridTextColumn Header="XE / KHÁC" Binding="{Binding ParkingStr}" Width="0.75*" MinWidth="85"/>
+          <DataGridTextColumn Header="TỔNG" Binding="{Binding TotalStr}" Width="0.9*" MinWidth="100"/>
+          <DataGridTextColumn Header="CÒN NỢ" Binding="{Binding DebtStr}" Width="0.85*" MinWidth="95"/>
+          <DataGridTemplateColumn Header="TRẠNG THÁI" Width="0.95*" MinWidth="108">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <Border Background="{Binding StatusBg}" CornerRadius="10" Padding="8,3"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0">
+                  <TextBlock Text="{Binding StatusLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding StatusFg}"/>
+                </Border>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="THAO TÁC" Width="210" MinWidth="210">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Button Content="Thu tiền" Padding="8,4" FontSize="11" Tag="{Binding Id}" Click="CollectPayment_Click"/>
+                  <Button Content="Zalo" Classes="ghost" Padding="7,4" FontSize="11"
+                          ToolTip.Tip="Chép tin nhắn báo tiền phòng gửi Zalo" Tag="{Binding Id}" Click="CopyZalo_Click"/>
+                  <Button Content="In K80" Classes="ghost" Padding="7,4" FontSize="11" Tag="{Binding Id}" Click="PrintInvoice_Click"/>
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+  </DockPanel>
+</UserControl>

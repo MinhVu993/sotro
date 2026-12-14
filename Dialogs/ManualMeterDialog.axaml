@@ -1,0 +1,78 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.ManualMeterDialog"
+        Title="Nhập tay / Cập nhật công-tơ điện" Width="500" SizeToContent="Height"
+        CanResize="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <StackPanel>
+    <!-- Header -->
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
+      <TextBlock x:Name="TitleText" Text="Nhập tay chỉ số công-tơ điện" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+    </Border>
+
+    <!-- Body -->
+    <StackPanel Margin="22,16" Spacing="14">
+      <StackPanel Spacing="5">
+        <TextBlock Text="Phòng" FontSize="12.5" FontWeight="SemiBold"/>
+        <ComboBox x:Name="RoomCombo" HorizontalAlignment="Stretch" SelectionChanged="RoomCombo_SelectionChanged">
+          <ComboBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Label}"/>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,14,*">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock x:Name="PrevLabel" Text="Chỉ số kỳ trước (kWh)" FontSize="12.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="PrevBox" Text="0" TextChanged="Reading_TextChanged"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock x:Name="CurrLabel" Text="Chỉ số kỳ này (kWh)" FontSize="12.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="CurrBox" Watermark="Nhập chỉ số mới..." TextChanged="Reading_TextChanged"/>
+        </StackPanel>
+      </Grid>
+
+      <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="8" Padding="12,8">
+        <DockPanel>
+          <TextBlock x:Name="ConsumptionLabel" Text="Điện tiêu thụ kỳ này:" FontSize="12" Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
+          <TextBlock x:Name="ConsumptionText" Text="0 kWh" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}" HorizontalAlignment="Right"/>
+        </DockPanel>
+      </Border>
+
+      <!-- Meter Photo Picker & Preview -->
+      <StackPanel Spacing="6">
+        <DockPanel>
+          <TextBlock x:Name="PhotoLabel" Text="Hình ảnh công-tơ điện" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <Button Content="Chọn / Đổi ảnh" Classes="ghost" Foreground="{DynamicResource AccentBrush}"
+                  HorizontalAlignment="Right" Padding="8,4" FontSize="12" Click="PickPhoto_Click"/>
+        </DockPanel>
+
+        <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                BorderThickness="1" CornerRadius="10" Height="150" ClipToBounds="True">
+          <Grid>
+            <TextBlock x:Name="NoPhotoText" Text="Chưa có ảnh công-tơ (bấm 'Chọn / Đổi ảnh' để tải lên)"
+                       FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Image x:Name="MeterImagePreview" Stretch="Uniform" IsVisible="False"/>
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="Ghi chú / Cảnh báo" FontSize="12.5" FontWeight="SemiBold"/>
+        <TextBox x:Name="NoteBox" Watermark="VD: Ảnh mờ, đã đối chiếu trực tiếp tại phòng..."/>
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Footer -->
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button Content="Huỷ" CornerRadius="18" Padding="16,8" Click="Cancel_Click"/>
+        <Button Content="✓  Lưu chỉ số" Classes="dark-pill" Click="Save_Click"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</Window>
+

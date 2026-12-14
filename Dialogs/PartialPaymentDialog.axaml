@@ -1,0 +1,55 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.PartialPaymentDialog"
+        Title="Thu tiền hoá đơn" Width="460" SizeToContent="Height"
+        CanResize="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <StackPanel>
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="20,14">
+      <TextBlock x:Name="HeaderText" Text="Ghi nhận thanh toán" FontSize="16" FontWeight="Bold"/>
+    </Border>
+
+    <StackPanel Margin="20,16" Spacing="12">
+      <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+              BorderThickness="1" CornerRadius="10" Padding="12">
+        <StackPanel Spacing="5">
+          <DockPanel>
+            <TextBlock Text="Tổng hoá đơn:" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+            <TextBlock x:Name="TotalText" Text="0đ" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel>
+            <TextBlock Text="Đã thu trước đó:" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+            <TextBlock x:Name="PaidSoFarText" Text="0đ" FontSize="12.5" Foreground="{DynamicResource ForestBrush}" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel>
+            <TextBlock Text="Còn phải thu:" FontSize="12.5" FontWeight="Bold"/>
+            <TextBlock x:Name="RemainingText" Text="0đ" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Spacing="5">
+        <DockPanel>
+          <TextBlock Text="Số tiền khách thanh toán đợt này (VNĐ)" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+            <Button Content="50%" Classes="ghost" Padding="6,2" FontSize="11" Click="FillHalf_Click"/>
+            <Button Content="Thu đủ" Classes="ghost" Foreground="{DynamicResource ForestBrush}" Padding="6,2" FontSize="11" Click="FillFull_Click"/>
+          </StackPanel>
+        </DockPanel>
+        <TextBox x:Name="AmountBox" FontSize="14"/>
+      </StackPanel>
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="Ghi chú (Hình thức thanh toán)" FontSize="12" FontWeight="SemiBold"/>
+        <TextBox x:Name="NoteBox" Watermark="VD: Chuyển khoản Vietcombank / Tiền mặt..."/>
+      </StackPanel>
+    </StackPanel>
+
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button Content="Huỷ" CornerRadius="18" Padding="16,8" Click="Cancel_Click"/>
+        <Button Content="✓  Xác nhận thu tiền" Classes="dark-pill" Click="Confirm_Click"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</Window>

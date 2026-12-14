@@ -1,0 +1,116 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.TenantPaymentHistoryDialog"
+        Title="Thống kê thanh toán người thuê"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="980" Height="680"
+        MinWidth="820" MinHeight="540"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppBgBrush}">
+  <DockPanel Margin="20">
+
+    <!-- HEADER -->
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+      <StackPanel Spacing="3">
+        <TextBlock x:Name="TenantTitleText" Text="Thống kê thanh toán" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+        <TextBlock x:Name="TenantSubText" Text="" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <TextBlock Text="Năm:" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+        <ComboBox x:Name="YearFilterCombo" Width="155" CornerRadius="16" SelectionChanged="YearFilter_Changed"/>
+        <Button Content="⬇ Xuất Excel" CornerRadius="16" Padding="14,7" Click="ExportCsv_Click"/>
+      </StackPanel>
+    </DockPanel>
+
+    <!-- FOOTER -->
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <TextBlock x:Name="StatusText" FontSize="12" Foreground="{DynamicResource ForestBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <Button Content="Đóng" Classes="pill" Padding="20,8" HorizontalAlignment="Right" Click="Close_Click"/>
+    </DockPanel>
+
+    <!-- MAIN CONTENT -->
+    <ScrollViewer>
+      <StackPanel Spacing="14" Margin="0,0,4,4">
+
+        <!-- 4-COLUMN KPI STRIP -->
+        <Border Classes="card" Padding="0">
+          <UniformGrid Columns="4">
+            <Border Padding="16,12" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+              <StackPanel Spacing="3">
+                <TextBlock Text="SỐ KỲ HOÁ ĐƠN" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock x:Name="KpiMonths" Text="0 tháng" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="KpiMonthsSub" Text="0 năm" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+              </StackPanel>
+            </Border>
+            <Border Padding="16,12" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+              <StackPanel Spacing="3">
+                <TextBlock Text="TỔNG PHẢI THANH TOÁN" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock x:Name="KpiTotal" Text="0đ" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="KpiTotalSub" Text="Tiền phòng + điện + phí" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+              </StackPanel>
+            </Border>
+            <Border Padding="16,12" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+              <StackPanel Spacing="3">
+                <TextBlock Text="ĐÃ THANH TOÁN" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock x:Name="KpiPaid" Text="0đ" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+                <TextBlock x:Name="KpiPaidSub" Text="0% tổng phải thu" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+              </StackPanel>
+            </Border>
+            <Border Padding="16,12">
+              <StackPanel Spacing="3">
+                <TextBlock Text="CÒN NỢ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock x:Name="KpiRemaining" Text="0đ" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource DangerTextBrush}"/>
+                <TextBlock x:Name="KpiRemainingSub" Text="0 kỳ chưa đủ" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+        </Border>
+
+        <!-- YEARLY SUMMARY TABLE -->
+        <StackPanel Spacing="6">
+          <TextBlock Text="Tổng hợp theo từng năm" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <Border Classes="card" Padding="0" ClipToBounds="True">
+            <DataGrid x:Name="YearlyGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                      GridLinesVisibility="Horizontal" MaxHeight="180" RowHeight="38">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="NĂM" Binding="{Binding YearLabel}" Width="0.7*"/>
+                <DataGridTextColumn Header="SỐ THÁNG" Binding="{Binding MonthsLabel}" Width="0.8*"/>
+                <DataGridTextColumn Header="TIỀN PHÒNG" Binding="{Binding RentStr}" Width="*"/>
+                <DataGridTextColumn Header="ĐIỆN &amp; PHÍ" Binding="{Binding ServiceStr}" Width="*"/>
+                <DataGridTextColumn Header="PHẢI THANH TOÁN" Binding="{Binding TotalStr}" Width="1.1*"/>
+                <DataGridTextColumn Header="ĐÃ THANH TOÁN" Binding="{Binding PaidStr}" Width="1.1*"/>
+                <DataGridTextColumn Header="CÒN NỢ" Binding="{Binding RemainingStr}" Width="*"/>
+              </DataGrid.Columns>
+            </DataGrid>
+          </Border>
+        </StackPanel>
+
+        <!-- MONTHLY DETAIL TABLE -->
+        <StackPanel Spacing="6">
+          <DockPanel>
+            <TextBlock Text="Chi tiết thanh toán từng tháng" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock x:Name="MonthlyCountText" Text="" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+          </DockPanel>
+          <Border Classes="card" Padding="0" ClipToBounds="True">
+            <DataGrid x:Name="MonthlyGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                      GridLinesVisibility="Horizontal" MinHeight="220" MaxHeight="340" RowHeight="38">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="KỲ" Binding="{Binding Period}" Width="0.75*"/>
+                <DataGridTextColumn Header="PHÒNG" Binding="{Binding RoomName}" Width="0.65*"/>
+                <DataGridTextColumn Header="TIỀN PHÒNG" Binding="{Binding RentStr}" Width="*"/>
+                <DataGridTextColumn Header="TIỀN ĐIỆN" Binding="{Binding ElectricStr}" Width="0.9*"/>
+                <DataGridTextColumn Header="PHÍ KHÁC" Binding="{Binding OtherStr}" Width="0.85*"/>
+                <DataGridTextColumn Header="PHẢI ĐÓNG" Binding="{Binding TotalStr}" Width="*"/>
+                <DataGridTextColumn Header="ĐÃ ĐÓNG" Binding="{Binding PaidStr}" Width="*"/>
+                <DataGridTextColumn Header="CÒN NỢ" Binding="{Binding RemainingStr}" Width="0.9*"/>
+                <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding StatusLabel}" Width="0.9*"/>
+              </DataGrid.Columns>
+            </DataGrid>
+          </Border>
+        </StackPanel>
+
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

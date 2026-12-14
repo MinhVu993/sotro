@@ -1,0 +1,132 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.InvoiceReceiptDialog"
+        Title="In hoá đơn (Khổ K80)"
+        Width="440" Height="740" MinWidth="400" MinHeight="560"
+        CanResize="True"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppBackgroundBrush}">
+  <DockPanel>
+    <!-- Bottom Action Bar -->
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelSurfaceBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="18,12">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button Content="Đóng" Padding="16,8" Click="Close_Click"/>
+        <Button Content="In hoá đơn (K80)" Classes="dark-pill" Padding="18,8" Click="Print_Click"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Thermal Paper Preview -->
+    <ScrollViewer Padding="20,16">
+      <Border Background="#FFFFFF" BorderBrush="#D4D4D8" BorderThickness="1" CornerRadius="4"
+              Padding="20,22" Width="340" HorizontalAlignment="Center">
+        <StackPanel Spacing="8">
+          <!-- Store / Property Header -->
+          <TextBlock x:Name="PropNameText" Text="NHÀ TRỌ HOÀNG GIA" FontSize="15" FontWeight="ExtraBold"
+                     Foreground="#111827" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+          <TextBlock x:Name="PropAddressText" Text="128 Nguyễn Văn Cừ, Q.5, TP.HCM" FontSize="10.5"
+                     Foreground="#52525B" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+
+          <TextBlock Text="--------------------------------------" Foreground="#A1A1AA" FontSize="11" HorizontalAlignment="Center" Margin="0,2"/>
+
+          <TextBlock Text="PHIẾU THU TIỀN PHÒNG" FontSize="14" FontWeight="Bold" Foreground="#111827" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="ReceiptMetaText" Text="Số: #HD-0001 · Kỳ 12/2026" FontSize="11" Foreground="#52525B" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="PrintDateText" Text="Ngày in: 14/12/2026 08:45" FontSize="10.5" Foreground="#71717A" HorizontalAlignment="Center"/>
+
+          <TextBlock Text="--------------------------------------" Foreground="#A1A1AA" FontSize="11" HorizontalAlignment="Center" Margin="0,2"/>
+
+          <!-- Customer Info -->
+          <DockPanel>
+            <TextBlock Text="Phòng:" FontSize="11.5" Foreground="#52525B"/>
+            <TextBlock x:Name="RoomText" Text="P.101" FontSize="11.5" FontWeight="Bold" Foreground="#111827" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel>
+            <TextBlock Text="Khách thuê:" FontSize="11.5" Foreground="#52525B"/>
+            <TextBlock x:Name="TenantText" Text="Nguyễn Minh Anh" FontSize="11.5" FontWeight="SemiBold" Foreground="#111827" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel x:Name="DueDateRow">
+            <TextBlock Text="Hạn thanh toán:" FontSize="11.5" Foreground="#52525B"/>
+            <TextBlock x:Name="DueDateText" Text="10/12/2026" FontSize="11.5" Foreground="#111827" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel x:Name="StayTimeRow" IsVisible="False">
+            <TextBlock Text="Thời gian:" FontSize="11.5" Foreground="#52525B"/>
+            <TextBlock x:Name="StayTimeText" Text="" FontSize="11" Foreground="#111827" HorizontalAlignment="Right"/>
+          </DockPanel>
+
+          <TextBlock Text="--------------------------------------" Foreground="#A1A1AA" FontSize="11" HorizontalAlignment="Center" Margin="0,2"/>
+
+          <!-- Line Items Header -->
+          <DockPanel>
+            <TextBlock Text="NỘI DUNG" FontSize="10.5" FontWeight="Bold" Foreground="#52525B"/>
+            <TextBlock Text="THÀNH TIỀN" FontSize="10.5" FontWeight="Bold" Foreground="#52525B" HorizontalAlignment="Right"/>
+          </DockPanel>
+
+          <!-- Line Items -->
+          <DockPanel>
+            <TextBlock x:Name="RentLabelText" Text="Tiền phòng T12/2026" FontSize="11.5" Foreground="#111827"/>
+            <TextBlock x:Name="RentAmountText" Text="3,500,000đ" FontSize="11.5" Foreground="#111827" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel x:Name="ElecRow">
+            <TextBlock x:Name="ElecLabelText" Text="Tiền điện (145 kWh)" FontSize="11.5" Foreground="#111827"/>
+            <TextBlock x:Name="ElecAmountText" Text="580,000đ" FontSize="11.5" Foreground="#111827" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel x:Name="WaterRow">
+            <TextBlock Text="Tiền nước" FontSize="11.5" Foreground="#111827"/>
+            <TextBlock x:Name="WaterAmountText" Text="100,000đ" FontSize="11.5" Foreground="#111827" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel x:Name="WifiRow">
+            <TextBlock Text="Phí Internet / Wifi" FontSize="11.5" Foreground="#111827"/>
+            <TextBlock x:Name="WifiAmountText" Text="100,000đ" FontSize="11.5" Foreground="#111827" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel x:Name="TrashRow">
+            <TextBlock Text="Phí rác &amp; vệ sinh" FontSize="11.5" Foreground="#111827"/>
+            <TextBlock x:Name="TrashAmountText" Text="30,000đ" FontSize="11.5" Foreground="#111827" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel x:Name="ParkingRow">
+            <TextBlock Text="Phí gửi xe / khác" FontSize="11.5" Foreground="#111827"/>
+            <TextBlock x:Name="ParkingAmountText" Text="0đ" FontSize="11.5" Foreground="#111827" HorizontalAlignment="Right"/>
+          </DockPanel>
+
+          <TextBlock Text="--------------------------------------" Foreground="#A1A1AA" FontSize="11" HorizontalAlignment="Center" Margin="0,2"/>
+
+          <!-- Totals -->
+          <DockPanel>
+            <TextBlock Text="TỔNG CỘNG:" FontSize="13.5" FontWeight="ExtraBold" Foreground="#111827"/>
+            <TextBlock x:Name="TotalAmountText" Text="4,410,000đ" FontSize="14" FontWeight="ExtraBold" Foreground="#111827" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel>
+            <TextBlock Text="Đã thanh toán:" FontSize="11.5" Foreground="#52525B"/>
+            <TextBlock x:Name="PaidAmountText" Text="4,410,000đ" FontSize="11.5" Foreground="#1D4B32" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel>
+            <TextBlock Text="Còn nợ:" FontSize="11.5" FontWeight="Bold" Foreground="#52525B"/>
+            <TextBlock x:Name="DebtAmountText" Text="0đ" FontSize="12" FontWeight="Bold" Foreground="#EA580C" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel>
+            <TextBlock Text="Trạng thái:" FontSize="11.5" Foreground="#52525B"/>
+            <TextBlock x:Name="StatusText" Text="ĐÃ THU" FontSize="11.5" FontWeight="Bold" Foreground="#111827" HorizontalAlignment="Right"/>
+          </DockPanel>
+
+          <TextBlock Text="--------------------------------------" Foreground="#A1A1AA" FontSize="11" HorizontalAlignment="Center" Margin="0,2"/>
+
+          <!-- Bank Transfer Info -->
+          <TextBlock Text="THÔNG TIN CHUYỂN KHOẢN" FontSize="10.5" FontWeight="Bold" Foreground="#52525B" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="BankInfoText" Text="Vietcombank · 1029384756" FontSize="11" FontWeight="SemiBold" Foreground="#111827" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="BankHolderText" Text="NGUYEN HOANG GIA" FontSize="10.5" Foreground="#52525B" HorizontalAlignment="Center"/>
+
+          <!-- Scannable VietQR Bank Transfer Code -->
+          <StackPanel HorizontalAlignment="Center" Spacing="4" Margin="0,8,0,2">
+            <Border Background="#FFFFFF" BorderBrush="#E4E4E7" BorderThickness="1" CornerRadius="6" Padding="6" HorizontalAlignment="Center">
+              <Image x:Name="ReceiptQrImage" Width="156" Height="156" Stretch="Uniform"/>
+            </Border>
+            <TextBlock x:Name="QrCaptionText" Text="Quét VietQR bằng App Ngân hàng để chuyển khoản" FontSize="10" Foreground="#1D4B32" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+          </StackPanel>
+
+          <TextBlock Text="======================================" Foreground="#A1A1AA" FontSize="10.5" HorizontalAlignment="Center" Margin="0,4,0,2"/>
+          <TextBlock Text="Cảm ơn quý khách đã thanh toán!" FontSize="11" FontWeight="SemiBold" Foreground="#111827" HorizontalAlignment="Center"/>
+          <TextBlock Text="Powered by Sổ Trọ" FontSize="10" Foreground="#71717A" HorizontalAlignment="Center"/>
+        </StackPanel>
+      </Border>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

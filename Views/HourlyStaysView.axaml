@@ -1,0 +1,135 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="UniStayDesktop.Views.HourlyStaysView">
+  <ScrollViewer>
+    <StackPanel Spacing="16" Margin="0,0,6,20">
+
+      <!-- TOP HEADER & RATE PILLS -->
+      <DockPanel>
+        <StackPanel Spacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <TextBlock Text="Thuê giờ &amp; Nhà nghỉ" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="12" Padding="9,3" VerticalAlignment="Center">
+              <TextBlock Text="● Đếm giờ tự động" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+            </Border>
+          </StackPanel>
+
+          <WrapPanel x:Name="RatePillsPanel" Orientation="Horizontal"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Top">
+          <Button Content="⚙ Cấu hình giá" CornerRadius="16" Padding="14,7" FontSize="12" Click="ConfigurePricing_Click"/>
+          <Button Content="⬇ Xuất sổ CA (.csv)" CornerRadius="16" Padding="14,7" FontSize="12" Click="ExportPoliceLog_Click"/>
+          <Button Content="＋ Nhận phòng nhanh" Classes="accent" Padding="16,7" FontSize="12" Click="QuickCheckIn_Click"/>
+        </StackPanel>
+      </DockPanel>
+
+      <!-- 4-COLUMN KPI STRIP -->
+      <Border Classes="card" Padding="0">
+        <UniformGrid Columns="4">
+          <Border Padding="18,13" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="3">
+              <TextBlock Text="ĐANG LƯU TRÚ (GIỜ / ĐÊM)" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiActive" Text="0 phòng" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+              <TextBlock x:Name="KpiActiveSub" Text="Tạm tính 0đ" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,13" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="3">
+              <TextBlock Text="CHỜ DỌN PHÒNG" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiCleaning" Text="0 phòng" FontSize="21" FontWeight="Bold" Foreground="#B45309"/>
+              <TextBlock Text="Cần dọn trước khi mở bán" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,13" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="3">
+              <TextBlock Text="PHÒNG TRỐNG SẴN SÀNG" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiVacant" Text="0 phòng" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+              <TextBlock Text="Có thể nhận khách ngay" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,13">
+            <StackPanel Spacing="3">
+              <TextBlock Text="DOANH THU NGẮN HẠN HÔM NAY" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiTodayRevenue" Text="0đ" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+              <TextBlock x:Name="KpiTodaySub" Text="0 lượt đã trả phòng" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+            </StackPanel>
+          </Border>
+        </UniformGrid>
+      </Border>
+
+      <!-- LIVE ROOM BOARD WITH FILTER PILLS -->
+      <StackPanel Spacing="10">
+        <DockPanel>
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <TextBlock Text="Sơ đồ phòng trực tiếp" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+            <TextBlock x:Name="ExportStatusText" FontSize="12" Foreground="{DynamicResource ForestBrush}" FontWeight="SemiBold"
+                       VerticalAlignment="Center" IsVisible="False"/>
+          </StackPanel>
+
+          <Border Classes="card" CornerRadius="12" Padding="4" HorizontalAlignment="Right">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <Button x:Name="FilterAllBtn" Content="Tất cả" Classes="dark-pill" Padding="10,5" FontSize="11.5" Tag="All" Click="RoomFilter_Click"/>
+              <Button x:Name="FilterMotelBtn" Content="Khả dụng giờ" Classes="ghost" Padding="10,5" FontSize="11.5" Tag="Motel" Click="RoomFilter_Click"/>
+              <Button x:Name="FilterActiveBtn" Content="Đang ở" Classes="ghost" Padding="10,5" FontSize="11.5" Tag="Active" Click="RoomFilter_Click"/>
+              <Button x:Name="FilterVacantBtn" Content="Phòng trống" Classes="ghost" Padding="10,5" FontSize="11.5" Tag="Vacant" Click="RoomFilter_Click"/>
+              <Button x:Name="FilterCleaningBtn" Content="Đang dọn" Classes="ghost" Padding="10,5" FontSize="11.5" Tag="Cleaning" Click="RoomFilter_Click"/>
+            </StackPanel>
+          </Border>
+        </DockPanel>
+
+        <UniformGrid x:Name="RoomsBoardPanel" Columns="4"/>
+      </StackPanel>
+
+      <!-- STAY HISTORY & POLICE LOG TABLE -->
+      <StackPanel Spacing="8">
+        <DockPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Text="Lịch sử lưu trú ngắn hạn &amp; Sổ khai báo Công an" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+            <Border Background="{DynamicResource HoverSurfaceBrush}" CornerRadius="10" Padding="8,2" VerticalAlignment="Center">
+              <TextBlock x:Name="HistoryCountText" Text="0 lượt" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            </Border>
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <TextBox x:Name="HistorySearchBox" Width="250" Watermark="Tìm tên khách, CCCD, phòng..." FontSize="12"
+                     CornerRadius="14" Padding="11,6" TextChanged="HistoryFilter_Changed"/>
+            <ComboBox x:Name="HistoryTimeCombo" Width="135" SelectedIndex="0" CornerRadius="14" FontSize="12"
+                      SelectionChanged="HistoryTime_Changed">
+              <ComboBoxItem Content="Tất cả"/>
+              <ComboBoxItem Content="Đang ở"/>
+              <ComboBoxItem Content="Hôm nay"/>
+              <ComboBoxItem Content="7 ngày qua"/>
+            </ComboBox>
+          </StackPanel>
+        </DockPanel>
+
+        <Border Classes="card" Padding="0" ClipToBounds="True">
+          <StackPanel>
+            <DataGrid x:Name="HistoryGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                      GridLinesVisibility="Horizontal" MaxHeight="360" RowHeight="42">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="52"/>
+                <DataGridTextColumn Header="PHÒNG" Binding="{Binding RoomName}" Width="0.7*"/>
+                <DataGridTextColumn Header="KHÁCH LƯU TRÚ" Binding="{Binding GuestName}" Width="1.4*"/>
+                <DataGridTextColumn Header="CCCD" Binding="{Binding IdCardNumber}" Width="1.15*"/>
+                <DataGridTextColumn Header="ĐIỆN THOẠI" Binding="{Binding PhoneStr}" Width="1.0*"/>
+                <DataGridTextColumn Header="GÓI THUÊ" Binding="{Binding StayType}" Width="0.9*"/>
+                <DataGridTextColumn Header="GIỜ VÀO" Binding="{Binding CheckInStr}" Width="1.18*"/>
+                <DataGridTextColumn Header="GIỜ RA" Binding="{Binding CheckOutStr}" Width="1.18*"/>
+                <DataGridTextColumn Header="TIỀN PHÒNG" Binding="{Binding RoomChargeStr}" Width="1.0*"/>
+                <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding Status}" Width="1.0*"/>
+              </DataGrid.Columns>
+            </DataGrid>
+
+            <Border x:Name="EmptyHistoryPanel" Padding="24" IsVisible="False">
+              <TextBlock Text="Chưa có lượt lưu trú nào khớp bộ lọc." FontSize="12.5"
+                         Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+            </Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

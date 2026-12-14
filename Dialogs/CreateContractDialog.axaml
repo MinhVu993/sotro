@@ -1,0 +1,83 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.CreateContractDialog"
+        Title="Tạo hợp đồng thuê phòng" Width="560" SizeToContent="Height"
+        CanResize="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <StackPanel>
+    <!-- Header -->
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
+      <TextBlock Text="Tạo hợp đồng thuê phòng" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+    </Border>
+
+    <!-- Body -->
+    <StackPanel Margin="22,16" Spacing="13">
+      <Grid ColumnDefinitions="*,14,*">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock Text="Phòng cho thuê" FontSize="12.5" FontWeight="SemiBold"/>
+          <ComboBox x:Name="RoomCombo" HorizontalAlignment="Stretch" SelectionChanged="RoomCombo_SelectionChanged">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding Label}"/>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock Text="Người thuê (Bên B)" FontSize="12.5" FontWeight="SemiBold"/>
+          <ComboBox x:Name="TenantCombo" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding Label}"/>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,14,*">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock Text="Ngày bắt đầu" FontSize="12.5" FontWeight="SemiBold"/>
+          <CalendarDatePicker x:Name="StartDatePicker" HorizontalAlignment="Stretch"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock Text="Thời hạn hợp đồng" FontSize="12.5" FontWeight="SemiBold"/>
+          <ComboBox x:Name="DurationCombo" HorizontalAlignment="Stretch" SelectedIndex="1">
+            <ComboBoxItem Content="6 tháng" Tag="6"/>
+            <ComboBoxItem Content="12 tháng" Tag="12"/>
+            <ComboBoxItem Content="24 tháng" Tag="24"/>
+          </ComboBox>
+        </StackPanel>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,14,*">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock Text="Giá thuê / tháng (VNĐ)" FontSize="12.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="RentBox" Text="3500000"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock Text="Tiền đặt cọc (VNĐ)" FontSize="12.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="DepositBox" Text="3500000"/>
+        </StackPanel>
+      </Grid>
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="Tài sản bàn giao kèm phòng" FontSize="12.5" FontWeight="SemiBold"/>
+        <TextBox x:Name="AssetsBox" Text="Máy lạnh, Giường nệm, Tủ quần áo, 02 bộ chìa khoá phòng &amp; cổng"/>
+      </StackPanel>
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="Điều khoản bổ sung" FontSize="12.5" FontWeight="SemiBold"/>
+        <TextBox x:Name="TermsBox" Text="Báo trước 30 ngày khi trả phòng để được hoàn 100% tiền cọc. Thanh toán tiền phòng trước ngày 05 hàng tháng."/>
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Footer -->
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button Content="Huỷ" CornerRadius="18" Padding="16,8" Click="Cancel_Click"/>
+        <Button Content="✓  Tạo hợp đồng" Classes="dark-pill" Click="Create_Click"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</Window>

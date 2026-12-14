@@ -1,0 +1,137 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.MainWindow"
+        Title="Sổ Trọ — Quản lý nhà trọ &amp; nhà nghỉ"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="1380" Height="860"
+        MinWidth="1040" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackgroundBrush}">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <!-- TOP BAR WITH SIGNATURE EMERALD-TO-AMBER BRAND ACCENT LINE -->
+    <StackPanel Grid.Row="0">
+      <Border Height="3">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#145338" Offset="0.0"/>
+            <GradientStop Color="#1E744F" Offset="0.65"/>
+            <GradientStop Color="#E85D04" Offset="1.0"/>
+          </LinearGradientBrush>
+        </Border.Background>
+      </Border>
+      <Border Background="{DynamicResource PanelSurfaceBrush}"
+              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="14,8">
+      <DockPanel>
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border CornerRadius="6" Width="28" Height="28" ClipToBounds="True">
+            <Image Source="avares://UniStayDesktop/Assets/logo.png" Width="28" Height="28" Stretch="UniformToFill"/>
+          </Border>
+          <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="SỔ " FontWeight="ExtraBold" FontSize="15" Foreground="{DynamicResource ForestBrush}"/>
+            <TextBlock Text="TRỌ" FontWeight="ExtraBold" FontSize="15" Foreground="{DynamicResource AccentBrush}"/>
+          </StackPanel>
+          <Border Width="1" Height="18" Background="{DynamicResource BorderSubtleBrush}" Margin="4,0"/>
+          <ComboBox x:Name="PropertyCombo" Width="230" SelectionChanged="PropertyCombo_SelectionChanged">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding Name}"/>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Content="＋ Cơ sở mới" Classes="ghost" Click="AddProperty_Click"/>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button x:Name="CheckUpdatesBtn" Classes="ghost" Padding="9,5" FontSize="12"
+                  ToolTip.Tip="Kiểm tra bản cập nhật mới của Sổ Trọ" Click="CheckUpdates_Click">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Data="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"
+                    Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.7"
+                    Width="12" Height="12" Stretch="Uniform"/>
+              <TextBlock Text="Cập nhật" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"
+                         Foreground="{DynamicResource TextSecondaryBrush}"/>
+            </StackPanel>
+          </Button>
+          <Border Width="1" Height="16" Background="{DynamicResource BorderSubtleBrush}"/>
+          <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="14" Padding="10,4">
+            <TextBlock x:Name="UserNameText" Text="0911112119 · Chủ nhà" FontSize="12" FontWeight="SemiBold"
+                       Foreground="{DynamicResource ForestBrush}"/>
+          </Border>
+          <Button Content="Đăng xuất" Classes="danger" Padding="10,5" FontSize="12" Click="Logout_Click"/>
+        </StackPanel>
+      </DockPanel>
+      </Border>
+    </StackPanel>
+
+    <!-- AUTO-UPDATE NOTIFICATION BANNER (Database Studio Style) -->
+    <Border x:Name="UpdateBanner" Grid.Row="1" IsVisible="False"
+            Background="{DynamicResource AccentSoftBrush}"
+            BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="0,0,0,1" Padding="14,6">
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <TextBlock x:Name="UpdateBannerText" Text="" FontSize="12" FontWeight="SemiBold"
+                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+        <Button Content="Cập nhật ngay" Classes="accent" Padding="11,3" FontSize="11.5" Click="OpenPendingUpdate_Click"/>
+        <Button x:Name="DismissUpdateBannerBtn" Content="Để sau" Classes="ghost" Padding="8,3" FontSize="11.5" Click="DismissUpdateBanner_Click"/>
+      </StackPanel>
+    </Border>
+
+    <!-- MAIN BODY: LEFT SIDEBAR + WORKSPACE -->
+    <Grid Grid.Row="2" ColumnDefinitions="236,*">
+      <!-- Left Sidebar -->
+      <Border Grid.Column="0" Background="{DynamicResource PanelSurfaceBrush}"
+              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+        <DockPanel>
+          <!-- Bottom Plan Card -->
+          <Border DockPanel.Dock="Bottom" Margin="10" Padding="12" CornerRadius="10"
+                  Background="{DynamicResource ForestSoftBrush}"
+                  BorderBrush="#BFE3CE" BorderThickness="1">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Gói hiện tại: Kinh doanh" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+              <TextBlock Text="Dùng thử đến 29/12/2026" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+              <Button Content="Thanh toán" Classes="accent" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" Margin="0,6,0,0" Padding="8,5" FontSize="12" Click="UpgradePlan_Click"/>
+            </StackPanel>
+          </Border>
+
+          <ScrollViewer Padding="10,12">
+            <StackPanel Spacing="2">
+              <TextBlock Text="TỔNG QUAN &amp; PHÒNG" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="10,2,0,6"/>
+              <Button x:Name="NavDashboard" Content="Tổng quan" Classes="nav active" Tag="Dashboard" Click="Nav_Click"/>
+              <Button x:Name="NavRooms" Content="Phòng &amp; sơ đồ" Classes="nav" Tag="Rooms" Click="Nav_Click"/>
+              <Button x:Name="NavHourly" Content="Thuê giờ &amp; Nhà nghỉ" Classes="nav" Tag="Hourly" Click="Nav_Click"/>
+              <Button x:Name="NavOperations" Content="Bảo trì &amp; Đặt cọc" Classes="nav" Tag="Operations" Click="Nav_Click"/>
+
+              <TextBlock Text="KHÁCH THUÊ &amp; PHÁP LÝ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="10,14,0,6"/>
+              <Button x:Name="NavTenants" Content="Người thuê" Classes="nav" Tag="Tenants" Click="Nav_Click"/>
+              <Button x:Name="NavContracts" Content="Hợp đồng" Classes="nav" Tag="Contracts" Click="Nav_Click"/>
+              <Button x:Name="NavCompliance" Content="Cư trú &amp; PCCC (CA)" Classes="nav" Tag="Compliance" Click="Nav_Click"/>
+
+              <TextBlock Text="TÀI CHÍNH &amp; THUẾ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="10,14,0,6"/>
+              <Button x:Name="NavMeters" Content="Quét công-tơ điện/nước" Classes="nav" Tag="Meters" Click="Nav_Click"/>
+              <Button x:Name="NavInvoices" Content="Hoá đơn" Classes="nav" Tag="Invoices" Click="Nav_Click"/>
+              <Button x:Name="NavExpenses" Content="Thu – Chi &amp; Lãi" Classes="nav" Tag="Expenses" Click="Nav_Click"/>
+              <Button x:Name="NavRevenue" Content="Sổ doanh thu &amp; thuế" Classes="nav" Tag="Revenue" Click="Nav_Click"/>
+
+              <TextBlock Text="HỆ THỐNG" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="10,14,0,6"/>
+              <Button x:Name="NavStaff" Content="Nhân viên &amp; phân quyền" Classes="nav" Tag="Staff" Click="Nav_Click"/>
+              <Button x:Name="NavSettings" Content="Cài đặt" Classes="nav" Tag="Settings" Click="Nav_Click"/>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- Workspace Content -->
+      <ContentControl x:Name="MainContentHost" Grid.Column="1" Margin="20,16"/>
+    </Grid>
+
+    <!-- BOTTOM STATUS BAR (Database Studio Style) -->
+    <Border Grid.Row="3" Background="{DynamicResource ToolbarSurfaceBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="14,5">
+      <DockPanel>
+        <TextBlock x:Name="StatusText" Text="Sẵn sàng · SQLite (unistay.db)" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+        <TextBlock x:Name="VersionFooterText" Text="Sổ Trọ v1.0.0 · Avalonia Fluent UI (.NET 9)" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="UniStayDesktop.Views.StaffView">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,14">
+      <DockPanel>
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="Nhân viên &amp; Phân quyền" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock x:Name="QuotaText" Text="0/3 tài khoản theo gói Kinh doanh" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+        </StackPanel>
+        <Button Content="＋ Thêm nhân viên" Classes="accent" HorizontalAlignment="Right" Click="AddStaff_Click"/>
+      </DockPanel>
+
+      <!-- Borderless Gradient Role Permission Matrix Summary -->
+      <UniformGrid Columns="3">
+        <Border CornerRadius="12" Padding="14" Margin="0,0,12,0" BoxShadow="0 2 8 0 #1211221A">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+              <GradientStop Color="#E8F8F0" Offset="0"/>
+              <GradientStop Color="#CDEEDB" Offset="1"/>
+            </LinearGradientBrush>
+          </Border.Background>
+          <StackPanel Spacing="3">
+            <TextBlock Text="Quản lý (Toàn quyền)" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+            <TextBlock Text="Truy cập đầy đủ mọi chức năng, cài đặt cơ sở &amp; quản lý nhân sự." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+        <Border CornerRadius="12" Padding="14" Margin="0,0,12,0" BoxShadow="0 2 8 0 #1211221A">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+              <GradientStop Color="#FFF2E8" Offset="0"/>
+              <GradientStop Color="#FFDCC2" Offset="1"/>
+            </LinearGradientBrush>
+          </Border.Background>
+          <StackPanel Spacing="3">
+            <TextBlock Text="Kế toán" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+            <TextBlock Text="Tổng quan, Scan công-tơ, Hoá đơn, Thu – Chi, Sổ doanh thu &amp; thuế." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+        <Border CornerRadius="12" Padding="14" BoxShadow="0 2 8 0 #1211221A">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+              <GradientStop Color="#F4F7F5" Offset="0"/>
+              <GradientStop Color="#E2EBE5" Offset="1"/>
+            </LinearGradientBrush>
+          </Border.Background>
+          <StackPanel Spacing="3">
+            <TextBlock Text="Vận hành" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="Tổng quan, Phòng, Thuê giờ, Người thuê, Scan công-tơ, Cư trú &amp; PCCC." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+    </StackPanel>
+
+    <Border Classes="card" Padding="0" ClipToBounds="True">
+      <DataGrid x:Name="StaffGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                CanUserResizeColumns="True" GridLinesVisibility="Horizontal" RowHeight="44">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="48"/>
+          <DataGridTextColumn Header="NHÂN VIÊN" Binding="{Binding FullName}" Width="1.35*" MinWidth="150"/>
+          <DataGridTextColumn Header="SỐ ĐIỆN THOẠI" Binding="{Binding Phone}" Width="0.9*" MinWidth="105"/>
+          <DataGridTextColumn Header="VAI TRÒ" Binding="{Binding Role}" Width="0.75*" MinWidth="85"/>
+          <DataGridTextColumn Header="CƠ SỞ PHỤ TRÁCH" Binding="{Binding AssignedProperties}" Width="1.1*" MinWidth="120"/>
+          <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding StatusText}" Width="0.85*" MinWidth="95"/>
+          <DataGridTextColumn Header="ĐĂNG NHẬP GẦN NHẤT" Binding="{Binding LastLoginStr}" Width="1.05*" MinWidth="125"/>
+          <DataGridTemplateColumn Header="THAO TÁC" Width="175" MinWidth="175">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Button Content="Sửa" Classes="ghost" Padding="6,3" FontSize="11.5" Tag="{Binding Id}" Click="EditStaff_Click"/>
+                  <Button Content="{Binding ToggleLockText}" Classes="ghost" Padding="6,3" FontSize="11.5" Tag="{Binding Id}" Click="ToggleLock_Click"/>
+                  <Button Content="Xoá" Classes="ghost" Foreground="{DynamicResource DangerTextBrush}" Padding="6,3" FontSize="11.5" Tag="{Binding Id}" Click="DeleteStaff_Click"/>
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+  </DockPanel>
+</UserControl>

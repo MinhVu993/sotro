@@ -1,0 +1,161 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.AddTenantDialog"
+        Title="Thông tin người thuê" Width="900" Height="620" MinWidth="780" MinHeight="560"
+        CanResize="True" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <DockPanel>
+    <!-- Sticky Header -->
+    <Border DockPanel.Dock="Top" Background="{DynamicResource PanelSurfaceBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="24,14">
+      <StackPanel Spacing="2" VerticalAlignment="Center">
+        <TextBlock x:Name="DialogTitleText" Text="Thêm người thuê" FontSize="17" FontWeight="Bold"
+                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+        <TextBlock Text="Quét QR CCCD để điền tự động hoặc nhập thông tin bên dưới · Nhấp đúp ô ngày để chọn hôm nay"
+                   FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Sticky Footer -->
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource CanvasBgBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="24,12">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button Content="Huỷ" IsCancel="True" Padding="18,8" Click="Cancel_Click"/>
+        <Button x:Name="SubmitBtn" Content="Thêm người thuê" IsDefault="True" Classes="dark-pill" Padding="20,8" Click="Add_Click"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Scrollable Body -->
+    <ScrollViewer Padding="24,16">
+      <StackPanel Spacing="14">
+        <!-- CCCD QR SCANNER BANNER -->
+        <Border Background="{DynamicResource ForestSoftBrush}" BorderBrush="{DynamicResource ForestBrush}"
+                BorderThickness="1" CornerRadius="10" Padding="14,10">
+          <StackPanel Spacing="8">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Chọn ảnh QR" Classes="dark-pill" Padding="12,5" FontSize="11.5" Click="ScanQrImage_Click"/>
+              <TextBlock Text="Quét QR Căn cước công dân (CCCD)" FontSize="12.5" FontWeight="Bold"
+                         Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
+            </DockPanel>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox x:Name="QrRawInputBox" Grid.Column="0" FontSize="12" Padding="10,6"
+                       Watermark="Quét bằng máy đọc USB hoặc dán chuỗi QR CCCD rồi nhấn Enter..."
+                       KeyDown="QrRawInputBox_KeyDown"/>
+              <Button Grid.Column="1" Content="Điền" Margin="8,0,0,0" Padding="14,6" FontSize="12" Click="ParseQrInput_Click"/>
+            </Grid>
+            <TextBlock x:Name="QrStatusText" FontSize="11.5" Foreground="{DynamicResource ForestBrush}" IsVisible="False" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+
+        <!-- SECTION 1: THÔNG TIN CÁ NHÂN & CCCD -->
+        <StackPanel Spacing="10">
+          <TextBlock Text="THÔNG TIN CÁ NHÂN &amp; CCCD" FontSize="11" FontWeight="Bold"
+                     Foreground="{DynamicResource ForestBrush}" LetterSpacing="0.8"/>
+
+          <!-- Row 1: Họ tên | CCCD mới | CMND cũ | Ngày cấp -->
+          <Grid ColumnDefinitions="1.35*,12,1.05*,12,0.95*,12,0.95*">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="Họ và tên *" FontSize="12" FontWeight="SemiBold"/>
+              <TextBox x:Name="FullNameBox" Watermark="Nguyễn Văn A"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="4">
+              <TextBlock Text="Số CCCD mới (12 số)" FontSize="12" FontWeight="SemiBold"/>
+              <TextBox x:Name="IdCardBox" Watermark="079200012345"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4" Spacing="4">
+              <TextBlock Text="Số CMND / CCCD cũ" FontSize="12" FontWeight="SemiBold"/>
+              <TextBox x:Name="OldIdCardBox" Watermark="025123456"/>
+            </StackPanel>
+            <StackPanel Grid.Column="6" Spacing="4">
+              <TextBlock Text="Ngày cấp CCCD" FontSize="12" FontWeight="SemiBold"/>
+              <CalendarDatePicker x:Name="IdIssueDatePicker" HorizontalAlignment="Stretch"/>
+            </StackPanel>
+          </Grid>
+
+          <!-- Row 2: Ngày sinh | Giới tính | Điện thoại | SĐT khẩn cấp -->
+          <Grid ColumnDefinitions="0.95*,12,0.7*,12,*,12,1.25*">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="Ngày sinh" FontSize="12" FontWeight="SemiBold"/>
+              <CalendarDatePicker x:Name="DobPicker" HorizontalAlignment="Stretch"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="4">
+              <TextBlock Text="Giới tính" FontSize="12" FontWeight="SemiBold"/>
+              <ComboBox x:Name="GenderCombo" HorizontalAlignment="Stretch" SelectedIndex="0">
+                <ComboBoxItem Content="—"/>
+                <ComboBoxItem Content="Nam"/>
+                <ComboBoxItem Content="Nữ"/>
+                <ComboBoxItem Content="Khác"/>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="4" Spacing="4">
+              <TextBlock Text="Điện thoại" FontSize="12" FontWeight="SemiBold"/>
+              <TextBox x:Name="PhoneBox" Watermark="0901234567"/>
+            </StackPanel>
+            <StackPanel Grid.Column="6" Spacing="4">
+              <TextBlock Text="SĐT người thân (Khẩn cấp)" FontSize="12" FontWeight="SemiBold"/>
+              <TextBox x:Name="EmergencyBox" Watermark="0909111222 (Mẹ)"/>
+            </StackPanel>
+          </Grid>
+
+          <!-- Row 3: Địa chỉ thường trú -->
+          <StackPanel Spacing="4">
+            <TextBlock Text="Địa chỉ thường trú" FontSize="12" FontWeight="SemiBold"/>
+            <TextBox x:Name="AddressBox" Watermark="128 Nguyễn Văn Cừ, Q.5, TP.HCM"/>
+          </StackPanel>
+        </StackPanel>
+
+        <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+
+        <!-- SECTION 2: PHÒNG, PHƯƠNG TIỆN & TẠM TRÚ -->
+        <StackPanel Spacing="10">
+          <TextBlock Text="PHÒNG, PHƯƠNG TIỆN &amp; TẠM TRÚ" FontSize="11" FontWeight="Bold"
+                     Foreground="{DynamicResource ForestBrush}" LetterSpacing="0.8"/>
+
+          <!-- Row 1: Phòng | Ngày vào ở | Số người | Số xe | Biển số xe -->
+          <Grid ColumnDefinitions="1.25*,12,0.95*,12,0.6*,12,0.6*,12,1.1*">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="Phòng (chỉ phòng trống)" FontSize="12" FontWeight="SemiBold"/>
+              <ComboBox x:Name="RoomCombo" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Label}"/>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="4">
+              <TextBlock Text="Ngày vào ở" FontSize="12" FontWeight="SemiBold"/>
+              <CalendarDatePicker x:Name="MoveInPicker" HorizontalAlignment="Stretch"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4" Spacing="4">
+              <TextBlock Text="Số người" FontSize="12" FontWeight="SemiBold"/>
+              <TextBox x:Name="OccupantsBox" Text="1"/>
+            </StackPanel>
+            <StackPanel Grid.Column="6" Spacing="4">
+              <TextBlock Text="Số xe" FontSize="12" FontWeight="SemiBold"/>
+              <TextBox x:Name="VehiclesBox" Text="1"/>
+            </StackPanel>
+            <StackPanel Grid.Column="8" Spacing="4">
+              <TextBlock Text="Biển số xe" FontSize="12" FontWeight="SemiBold"/>
+              <TextBox x:Name="LicensePlatesBox" Watermark="59X1-123.45"/>
+            </StackPanel>
+          </Grid>
+
+          <!-- Row 2: Chỉ số điện đầu | Hạn tạm trú | Đã khai báo tạm trú -->
+          <Grid ColumnDefinitions="0.95*,12,1.1*,12,1.5*">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="Chỉ số điện ban đầu" FontSize="12" FontWeight="SemiBold"/>
+              <TextBox x:Name="InitialMeterBox" Watermark="VD 4099"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="4">
+              <TextBlock Text="Hạn tạm trú (tối đa 2 năm)" FontSize="12" FontWeight="SemiBold"/>
+              <CalendarDatePicker x:Name="TempExpiryPicker" HorizontalAlignment="Stretch"/>
+            </StackPanel>
+            <CheckBox x:Name="TempResCheck" Grid.Column="4" Content="Đã khai báo tạm trú (VNeID / Công an)"
+                      VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+          </Grid>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

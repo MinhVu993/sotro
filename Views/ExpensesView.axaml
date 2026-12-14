@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="UniStayDesktop.Views.ExpensesView">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,14">
+      <DockPanel>
+        <TextBlock Text="Sổ Thu – Chi &amp; Lợi nhuận ròng" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+        <ComboBox x:Name="PeriodCombo" HorizontalAlignment="Right" Width="155" CornerRadius="16" SelectionChanged="PeriodCombo_SelectionChanged">
+          <ComboBoxItem Content="Kỳ 12/2026" Tag="12/2026"/>
+          <ComboBoxItem Content="Kỳ 01/2027" Tag="01/2027"/>
+          <ComboBoxItem Content="Tất cả các kỳ" Tag="ALL"/>
+        </ComboBox>
+      </DockPanel>
+
+      <!-- Unified 3-Column KPI Strip -->
+      <Border Classes="card" Padding="0">
+        <UniformGrid Columns="3">
+          <Border Padding="18,14" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="3">
+              <TextBlock Text="TỔNG THỰC THU (HOÁ ĐƠN)" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiIncome" Text="0đ" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,14" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="3">
+              <TextBlock Text="TỔNG CHI PHÍ VẬN HÀNH" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiExpense" Text="0đ" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource DangerTextBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,14">
+            <StackPanel Spacing="3">
+              <TextBlock Text="LỢI NHUẬN RÒNG (THU − CHI)" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiProfit" Text="0đ" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+            </StackPanel>
+          </Border>
+        </UniformGrid>
+      </Border>
+
+      <!-- Quick Add Expense Form -->
+      <Border Classes="card" Padding="14">
+        <Grid ColumnDefinitions="150,8,1.5*,8,140,8,*,8,Auto">
+          <ComboBox x:Name="CatCombo" Grid.Column="0" HorizontalAlignment="Stretch" SelectedIndex="0">
+            <ComboBoxItem Content="Điện EVN"/>
+            <ComboBoxItem Content="Nước tổng"/>
+            <ComboBoxItem Content="Sửa chữa / Bảo trì"/>
+            <ComboBoxItem Content="Lương nhân viên"/>
+            <ComboBoxItem Content="Vệ sinh / Khác"/>
+          </ComboBox>
+          <TextBox x:Name="TitleBox" Grid.Column="2" Watermark="Nội dung khoản chi (VD: Tiền điện EVN T12)…"/>
+          <TextBox x:Name="AmountBox" Grid.Column="4" Watermark="Số tiền (VNĐ)…"/>
+          <TextBox x:Name="NoteBox" Grid.Column="6" Watermark="Ghi chú…"/>
+          <Button Grid.Column="8" Content="＋ Ghi khoản chi" Classes="accent" Click="AddExpense_Click"/>
+        </Grid>
+      </Border>
+    </StackPanel>
+
+    <!-- Expenses Table -->
+    <Border Classes="card" Padding="0" ClipToBounds="True">
+      <DataGrid x:Name="ExpensesGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                CanUserResizeColumns="True" GridLinesVisibility="Horizontal" RowHeight="44">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="50"/>
+          <DataGridTextColumn Header="NGÀY CHI" Binding="{Binding DateStr}" Width="105"/>
+          <DataGridTextColumn Header="KỲ" Binding="{Binding Period}" Width="85"/>
+          <DataGridTextColumn Header="DANH MỤC" Binding="{Binding Category}" Width="145"/>
+          <DataGridTextColumn Header="NỘI DUNG CHI" Binding="{Binding Title}" Width="1.5*" MinWidth="180"/>
+          <DataGridTextColumn Header="SỐ TIỀN" Binding="{Binding AmountStr}" Width="125"/>
+          <DataGridTextColumn Header="GHI CHÚ" Binding="{Binding Note}" Width="1.1*" MinWidth="120"/>
+          <DataGridTemplateColumn Header="THAO TÁC" Width="80">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <Button Content="Xoá" Classes="ghost" Foreground="{DynamicResource DangerTextBrush}"
+                        FontSize="11.5" Tag="{Binding Id}" Click="DeleteExpense_Click"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+  </DockPanel>
+</UserControl>

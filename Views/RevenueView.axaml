@@ -1,0 +1,148 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="using:UniStayDesktop.Controls"
+             x:Class="UniStayDesktop.Views.RevenueView">
+  <ScrollViewer>
+    <StackPanel Spacing="14" Margin="0,0,6,20">
+
+      <!-- TOP TOOLBAR -->
+      <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <ComboBox x:Name="YearCombo" Width="96" CornerRadius="16" SelectedIndex="0" SelectionChanged="YearCombo_SelectionChanged">
+          <ComboBoxItem Content="2026"/>
+          <ComboBoxItem Content="2025"/>
+          <ComboBoxItem Content="2027"/>
+        </ComboBox>
+        <CheckBox x:Name="IncludeServicesCheck" Content="Tính cả điện, nước, phí dịch vụ" IsChecked="True"
+                  VerticalAlignment="Center" IsCheckedChanged="Recalc_Changed"/>
+        <Button Content="⬇  Tải file Excel" CornerRadius="16" Padding="14,7" Click="ExportExcel_Click"/>
+        <TextBlock x:Name="ExportStatusText" Foreground="{DynamicResource ForestBrush}" FontSize="12"
+                   FontWeight="SemiBold" VerticalAlignment="Center" IsVisible="False"/>
+      </StackPanel>
+
+      <!-- 4-COLUMN KPI STRIP -->
+      <Border Classes="card" Padding="0">
+        <UniformGrid Columns="4">
+          <Border Padding="18,14" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="4">
+              <TextBlock x:Name="KpiTaxableHeader" Text="DOANH THU TÍNH THUẾ 2026" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiTaxable" Text="0đ" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock x:Name="KpiTaxableSub" Text="0 hoá đơn" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,14" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="4">
+              <TextBlock Text="ĐÃ THU" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiCollected" Text="0đ" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+              <TextBlock x:Name="KpiCollectedSub" Text="0% số đã phát hành" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,14" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="4">
+              <TextBlock Text="TIỀN CỌC NHẬN" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiDeposit" Text="0đ" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock Text="không tính là doanh thu" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,14">
+            <StackPanel Spacing="4">
+              <TextBlock Text="THUẾ ƯỚC TÍNH" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiEstTax" Text="0đ" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+              <TextBlock x:Name="KpiEstTaxSub" Text="dưới ngưỡng 500 triệu/năm" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+            </StackPanel>
+          </Border>
+        </UniformGrid>
+      </Border>
+
+      <!-- TAX THRESHOLD & CHECKLIST ROW -->
+      <Grid ColumnDefinitions="*,14,*">
+        <Border Grid.Column="0" Classes="card">
+          <StackPanel Spacing="10">
+            <DockPanel>
+              <TextBlock Text="Ngưỡng thuế cho thuê nhà" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock Text="cá nhân cho thuê tài sản" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <!-- Threshold Progress Bar (0 -> 500tr -> 1 tỷ) -->
+            <StackPanel Spacing="4">
+              <Border Height="10" Background="{DynamicResource HoverSurfaceBrush}" CornerRadius="5" ClipToBounds="True">
+                <Border x:Name="TaxProgressFill" Background="{DynamicResource ForestBrush}" CornerRadius="5" HorizontalAlignment="Left" Width="12"/>
+              </Border>
+              <Grid ColumnDefinitions="*,*">
+                <TextBlock Grid.Column="0" Text="500tr" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right"/>
+                <TextBlock Grid.Column="1" Text="1 tỷ" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right"/>
+              </Grid>
+            </StackPanel>
+
+            <TextBlock x:Name="ThresholdNoteText" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+            <TextBlock x:Name="ForecastText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Classes="card">
+          <StackPanel Spacing="10">
+            <DockPanel>
+              <TextBlock Text="Việc cần làm" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock Text="mốc khai báo" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock x:Name="Todo1Text" Text="• Thông báo doanh thu năm 2026 với cơ quan thuế (app eTax Mobile, đăng nhập VNeID mức 2) — chậm nhất 31/01/2027."
+                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="18"/>
+            <TextBlock Text="• Bảng kê theo phòng bên dưới (nút Tải file Excel) dùng làm bảng kê hợp đồng khi khai hoặc gửi kế toán."
+                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="18"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- APACHE ECHARTS 12-MONTH CHART -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <DockPanel>
+            <TextBlock x:Name="ChartHeaderText" Text="Doanh thu theo tháng 2026" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="tính thuế vs đã thu" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+          </DockPanel>
+          <ctrl:EChartWebView x:Name="MonthlyEChart" Height="210"/>
+        </StackPanel>
+      </Border>
+
+      <!-- 12-MONTH SUMMARY TABLE -->
+      <Border Classes="card" Padding="0" ClipToBounds="True">
+        <DataGrid x:Name="MonthlySummaryGrid" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="THÁNG" Binding="{Binding MonthLabel}" Width="1.1*"/>
+            <DataGridTextColumn Header="HOÁ ĐƠN" Binding="{Binding InvoiceCountStr}" Width="0.7*"/>
+            <DataGridTextColumn Header="TIỀN PHÒNG" Binding="{Binding RentStr}" Width="*"/>
+            <DataGridTextColumn Header="PHÍ DỊCH VỤ" Binding="{Binding ServiceStr}" Width="*"/>
+            <DataGridTextColumn Header="TÍNH THUẾ" Binding="{Binding TaxableStr}" Width="*"/>
+            <DataGridTextColumn Header="ĐÃ THU" Binding="{Binding PaidStr}" Width="*"/>
+            <DataGridTextColumn Header="TIỀN CỌC" Binding="{Binding DepositStr}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Border>
+
+      <!-- ROOM BREAKDOWN TABLE -->
+      <StackPanel Spacing="8">
+        <DockPanel>
+          <TextBlock Text="Bảng kê theo phòng" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock x:Name="BreakdownCountText" Text="0 dòng · phòng × người thuê" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        </DockPanel>
+
+        <Border Classes="card" Padding="0" ClipToBounds="True">
+          <DataGrid x:Name="BreakdownGrid" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="180">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="PHÒNG" Binding="{Binding RoomName}" Width="0.7*"/>
+              <DataGridTextColumn Header="NGƯỜI THUÊ" Binding="{Binding TenantName}" Width="1.3*"/>
+              <DataGridTextColumn Header="KỲ" Binding="{Binding Period}" Width="0.7*"/>
+              <DataGridTextColumn Header="TIỀN PHÒNG" Binding="{Binding RentStr}" Width="*"/>
+              <DataGridTextColumn Header="PHÍ DỊCH VỤ" Binding="{Binding ServiceStr}" Width="*"/>
+              <DataGridTextColumn Header="TỔNG" Binding="{Binding TotalStr}" Width="*"/>
+              <DataGridTextColumn Header="ĐÃ THU" Binding="{Binding PaidStr}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Border>
+
+        <TextBlock Text="Số liệu ước tính từ hoá đơn trên Sổ Trọ, chỉ để tham khảo. Ngưỡng và thuế suất theo quy định áp dụng từ 2026 cho cá nhân cho thuê tài sản; chủ nhà tự đối chiếu với cơ quan thuế hoặc kế toán trước khi khai."
+                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

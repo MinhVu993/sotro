@@ -1,0 +1,84 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.CheckoutSettlementDialog"
+        Title="Quyết toán trả phòng &amp; Hoàn cọc" Width="540" SizeToContent="Height"
+        CanResize="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <StackPanel>
+    <!-- Header -->
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
+      <StackPanel>
+        <TextBlock x:Name="TitleText" Text="Quyết toán trả phòng" FontSize="16.5" FontWeight="Bold"/>
+        <TextBlock x:Name="SubText" Text="Kiểm tra công nợ, điện lẻ cuối kỳ và khấu trừ trước khi hoàn cọc" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Body -->
+    <StackPanel Margin="22,16" Spacing="13">
+      <!-- Deposit & Old Debt Summary -->
+      <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+              BorderThickness="1" CornerRadius="10" Padding="14">
+        <StackPanel Spacing="6">
+          <DockPanel>
+            <TextBlock Text="(+) Tiền đặt cọc đang giữ:" FontSize="12.5"/>
+            <TextBlock x:Name="DepositText" Text="0đ" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel>
+            <TextBlock Text="(-) Công nợ hoá đơn chưa thanh toán:" FontSize="12.5"/>
+            <TextBlock x:Name="UnpaidDebtText" Text="0đ" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource DangerTextBrush}" HorizontalAlignment="Right"/>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Final Electric Meter Settlement -->
+      <Grid ColumnDefinitions="*,12,*,12,*">
+        <StackPanel Grid.Column="0" Spacing="4">
+          <TextBlock Text="Chỉ số điện cũ" FontSize="11.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="OldMeterBox" Text="0" TextChanged="Recalc_TextChanged"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="4">
+          <TextBlock Text="Chỉ số chốt trả phòng" FontSize="11.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="FinalMeterBox" Text="0" TextChanged="Recalc_TextChanged"/>
+        </StackPanel>
+        <StackPanel Grid.Column="4" Spacing="4">
+          <TextBlock Text="(-) Tiền điện lẻ" FontSize="11.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="FinalElectricCostBox" IsReadOnly="True" Text="0đ"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- Deduction for Damage / Cleaning / Early Notice -->
+      <Grid ColumnDefinitions="*,12,1.4*">
+        <StackPanel Grid.Column="0" Spacing="4">
+          <TextBlock Text="(-) Khấu trừ hư hỏng / vệ sinh" FontSize="11.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="DeductionBox" Text="0" TextChanged="Recalc_TextChanged"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="4">
+          <TextBlock Text="Lý do khấu trừ (nếu có)" FontSize="11.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="ReasonBox" Watermark="VD: Phí vệ sinh phòng 200k, hỏng vòi sen..."/>
+        </StackPanel>
+      </Grid>
+
+      <!-- Net Refund Result -->
+      <Border x:Name="ResultCard" Background="{DynamicResource ForestSoftBrush}" BorderBrush="{DynamicResource ForestBrush}"
+              BorderThickness="1" CornerRadius="10" Padding="14">
+        <DockPanel>
+          <TextBlock x:Name="ResultLabel" Text="SỐ TIỀN HOÀN TRẢ KHÁCH:" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
+          <TextBlock x:Name="ResultAmountText" Text="0đ" FontSize="18" FontWeight="ExtraBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        </DockPanel>
+      </Border>
+
+      <CheckBox x:Name="CloseContractsCheck" Content="Tự động chuyển hợp đồng của phòng này sang 'Đã kết thúc' &amp; tất toán nợ cũ" IsChecked="True"/>
+    </StackPanel>
+
+    <!-- Footer -->
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+      <DockPanel>
+        <Button Content="🖨️  In Biên bản thanh lý A4" Click="PrintSettlementA4_Click"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+          <Button Content="Huỷ" CornerRadius="18" Padding="16,8" Click="Cancel_Click"/>
+          <Button Content="✓  Xác nhận trả phòng" Classes="dark-pill" Click="Confirm_Click"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </StackPanel>
+</Window>

@@ -1,0 +1,75 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.UpdateDialog"
+        Title="Cập nhật Sổ Trọ"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="560"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <StackPanel>
+    <!-- ORANGE HEADER (Database Studio Style) -->
+    <Border Background="{DynamicResource AccentBrush}" Padding="18,13">
+      <DockPanel>
+        <Border x:Name="MandatoryBadge" DockPanel.Dock="Right" Background="#991B1B" CornerRadius="4" Padding="8,2"
+                VerticalAlignment="Center" IsVisible="False">
+          <TextBlock Text="BẮT BUỘC" FontSize="10.5" FontWeight="Bold" Foreground="White"/>
+        </Border>
+        <TextBlock x:Name="HeaderTitleText" Text="Cập nhật Sổ Trọ  |  v1.0.0"
+                   Foreground="White" FontWeight="Bold" FontSize="13.5" VerticalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+
+    <!-- MODE 1: UPDATE AVAILABLE -->
+    <StackPanel x:Name="UpdatePanel" Margin="18,16" Spacing="10" IsVisible="False">
+      <TextBlock Text="Nội dung bản cập nhật mới:" FontWeight="SemiBold" FontSize="12.5"
+                 Foreground="{DynamicResource TextPrimaryBrush}"/>
+      <TextBox x:Name="ReleaseNotesBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+               Height="125" FontSize="12" CornerRadius="8"/>
+
+      <StackPanel x:Name="MetaInfoPanel" Spacing="3">
+        <TextBlock x:Name="PackageSourceText" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="Sha256InfoText" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+
+      <ProgressBar x:Name="DownloadProgressBar" Minimum="0" Maximum="100" Height="7"
+                   Foreground="{DynamicResource AccentBrush}" IsVisible="False"/>
+      <TextBlock x:Name="DownloadStatusText" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                 TextWrapping="Wrap" IsVisible="False"/>
+    </StackPanel>
+
+    <!-- MODE 2: DIAGNOSTICS / CHECK FEED -->
+    <StackPanel x:Name="DiagPanel" Margin="18,16" Spacing="10" IsVisible="False">
+      <StackPanel Spacing="5">
+        <TextBlock Text="Nguồn cập nhật (update.json — HTTP / HTTPS / LAN / Thư mục):"
+                   FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+        <Grid ColumnDefinitions="*,8,Auto">
+          <TextBox x:Name="FeedUrlBox" Grid.Column="0" Watermark="https://.../update.json hoặc \\server\share\update.json"
+                   FontSize="12" CornerRadius="8" Padding="10,7"/>
+          <Button Grid.Column="2" Content="Chọn file…" Padding="10,7" FontSize="12" Click="BrowseFeed_Click"/>
+        </Grid>
+      </StackPanel>
+
+      <TextBox x:Name="DiagMessageBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+               Height="110" FontSize="11.5" CornerRadius="8" Background="{DynamicResource ToolbarSurfaceBrush}"/>
+
+      <TextBlock x:Name="DiagStatusText" FontSize="11.5" Foreground="{DynamicResource ForestBrush}"
+                 FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="False"/>
+    </StackPanel>
+
+    <!-- FOOTER -->
+    <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="0,1,0,0" Padding="18,11">
+      <DockPanel>
+        <TextBlock Text="Dữ liệu nhà trọ (unistay.db) luôn được giữ nguyên an toàn"
+                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button x:Name="SecondaryBtn" Content="Đóng" Padding="14,6" FontSize="12" Click="SecondaryBtn_Click"/>
+          <Button x:Name="PrimaryBtn" Content="Kiểm tra ngay" Classes="accent" Padding="16,6" FontSize="12" Click="PrimaryBtn_Click"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </StackPanel>
+</Window>
+

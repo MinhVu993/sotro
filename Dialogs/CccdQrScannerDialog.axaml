@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.CccdQrScannerDialog"
+        Title="Quét mã QR trên Căn cước công dân"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="540" Height="560"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <DockPanel Margin="18">
+    <!-- HEADER -->
+    <StackPanel DockPanel.Dock="Top" Spacing="3" Margin="0,0,0,10">
+      <TextBlock Text="Quét mã QR Căn cước công dân" FontSize="16.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+      <TextBlock Text="Đưa mặt trước CCCD (góc trên bên phải có mã QR) vào trước camera, hoặc quét bằng máy quét mã vạch USB."
+                 FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+    </StackPanel>
+
+    <!-- FOOTER: USB SCANNER INPUT + FALLBACK FILE PICKER -->
+    <StackPanel DockPanel.Dock="Bottom" Spacing="10" Margin="0,10,0,0">
+      <Grid ColumnDefinitions="*,8,Auto">
+        <TextBox x:Name="UsbScannerBox" Grid.Column="0"
+                 Watermark="Hoặc quét bằng máy quét QR USB vào đây (tự nhận khi nhấn Enter)..."
+                 FontSize="12" CornerRadius="8" Padding="10,7" KeyDown="UsbScannerBox_KeyDown"/>
+        <Button Grid.Column="2" Content="Xác nhận" Padding="12,7" FontSize="12" Click="UsbConfirm_Click"/>
+      </Grid>
+
+      <DockPanel>
+        <TextBlock x:Name="StatusText" Text="Đang mở camera..." FontSize="12"
+                   Foreground="{DynamicResource ForestBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="Chọn từ ảnh…" Padding="12,7" FontSize="12" Click="PickImage_Click"/>
+          <Button Content="Đóng" Padding="14,7" FontSize="12" Click="Close_Click"/>
+        </StackPanel>
+      </DockPanel>
+    </StackPanel>
+
+    <!-- LIVE CAMERA HOST -->
+    <Border x:Name="CameraContainer" Background="#111827" CornerRadius="10" ClipToBounds="True"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"/>
+  </DockPanel>
+</Window>
+

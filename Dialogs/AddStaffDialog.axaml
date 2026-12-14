@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.AddStaffDialog"
+        Title="Thông tin nhân viên" Width="500" SizeToContent="Height"
+        CanResize="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <StackPanel>
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
+      <TextBlock x:Name="TitleText" Text="Thêm nhân viên mới" FontSize="16.5" FontWeight="Bold"/>
+    </Border>
+
+    <StackPanel Margin="22,16" Spacing="13">
+      <StackPanel Spacing="5">
+        <TextBlock Text="Họ và tên nhân viên" FontSize="12.5" FontWeight="SemiBold"/>
+        <TextBox x:Name="FullNameBox" Watermark="VD: Trần Mỹ Duyên"/>
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,14,*">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock Text="Số điện thoại (Đăng nhập)" FontSize="12.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="PhoneBox" Watermark="0908111222"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock Text="Mật khẩu đăng nhập" FontSize="12.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="PasswordBox" Text="12345678"/>
+        </StackPanel>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,14,*">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock Text="Vai trò &amp; Phân quyền" FontSize="12.5" FontWeight="SemiBold"/>
+          <ComboBox x:Name="RoleCombo" HorizontalAlignment="Stretch" SelectedIndex="2" SelectionChanged="RoleCombo_SelectionChanged">
+            <ComboBoxItem Content="Quản lý"/>
+            <ComboBoxItem Content="Kế toán"/>
+            <ComboBoxItem Content="Vận hành"/>
+          </ComboBox>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock Text="Cơ sở phụ trách" FontSize="12.5" FontWeight="SemiBold"/>
+          <ComboBox x:Name="PropertyCombo" HorizontalAlignment="Stretch"/>
+        </StackPanel>
+      </Grid>
+
+      <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+              BorderThickness="1" CornerRadius="8" Padding="10">
+        <TextBlock x:Name="RoleDescText" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                   Text="Vận hành: Quản lý Phòng, Người thuê, Scan công-tơ, Cư trú &amp; PCCC (không xem Doanh thu/Thuế, Cài đặt, Nhân viên)."/>
+      </Border>
+
+      <CheckBox x:Name="ActiveCheck" Content="Tài khoản đang hoạt động (cho phép đăng nhập)" IsChecked="True"/>
+    </StackPanel>
+
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button Content="Huỷ" IsCancel="True" CornerRadius="18" Padding="16,8" Click="Cancel_Click"/>
+        <Button x:Name="SubmitBtn" Content="✓  Thêm nhân viên" IsDefault="True" Classes="dark-pill" Click="Save_Click"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</Window>

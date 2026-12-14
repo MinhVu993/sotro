@@ -1,0 +1,62 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.HourlyCheckoutDialog"
+        Title="Trả phòng &amp; Thanh toán tiền phòng"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="480"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <StackPanel Margin="22" Spacing="14">
+    <DockPanel>
+      <StackPanel Spacing="2">
+        <TextBlock x:Name="TitleText" Text="Trả phòng P.101" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+        <TextBlock x:Name="SubInfoText" Text="" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+      </StackPanel>
+      <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}"
+              BorderThickness="1" CornerRadius="8" Padding="10,4" VerticalAlignment="Center">
+        <TextBlock x:Name="DurationBadgeText" Text="01 giờ 30 phút" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+      </Border>
+    </DockPanel>
+
+    <!-- STAY TYPE & ROOM CHARGE ONLY -->
+    <Grid ColumnDefinitions="*,14,*">
+      <StackPanel Grid.Column="0" Spacing="5">
+        <TextBlock Text="Hình thức tính tiền" FontSize="12" FontWeight="SemiBold"/>
+        <ComboBox x:Name="StayTypeCombo" HorizontalAlignment="Stretch" CornerRadius="8" SelectionChanged="StayType_Changed">
+          <ComboBoxItem Content="Theo giờ"/>
+          <ComboBoxItem Content="Qua đêm"/>
+          <ComboBoxItem Content="Theo ngày"/>
+        </ComboBox>
+      </StackPanel>
+
+      <StackPanel Grid.Column="2" Spacing="5">
+        <TextBlock Text="Tiền phòng thanh toán (VNĐ)" FontSize="12" FontWeight="SemiBold"/>
+        <TextBox x:Name="RoomChargeBox" CornerRadius="8" TextChanged="Recalc_Changed"/>
+      </StackPanel>
+    </Grid>
+
+    <!-- TOTAL SUMMARY -->
+    <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="10" Padding="14,12">
+      <DockPanel>
+        <StackPanel Spacing="1" VerticalAlignment="Center">
+          <TextBlock Text="TỔNG TIỀN PHÒNG THANH TOÁN" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+          <TextBlock Text="Đã bao gồm trọn gói (không tính điện, nước, phí khác)" FontSize="11" Foreground="{DynamicResource ForestBrush}" Opacity="0.8"/>
+        </StackPanel>
+        <TextBlock x:Name="TotalAmountText" Text="0đ" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"
+                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+
+    <StackPanel Spacing="6">
+      <CheckBox x:Name="SetCleaningCheck" Content="Chuyển phòng sang trạng thái Đang dọn sau khi trả phòng" IsChecked="True" FontSize="12"/>
+      <CheckBox x:Name="PrintReceiptCheck" Content="Mở phiếu thu K80 (kèm mã VietQR) ngay sau khi thanh toán" IsChecked="True" FontSize="12"/>
+    </StackPanel>
+
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+      <Button Content="Đóng" Padding="14,8" FontSize="12" Click="Cancel_Click"/>
+      <Button Content="✓  Thanh toán &amp; Trả phòng" Classes="accent" Padding="18,8" FontSize="12" Click="Confirm_Click"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

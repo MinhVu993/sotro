@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.LoginWindow"
+        Title="Sổ Trọ — Đăng nhập"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="460" Height="440"
+        CanResize="False"
+        SystemDecorations="None"
+        WindowStartupLocation="CenterScreen"
+        Background="#FFFFFF">
+  <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+    <DockPanel Background="#FFFFFF">
+      <!-- Signature 3px Brand Accent Stripe -->
+      <Border DockPanel.Dock="Top" Height="3">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#145338" Offset="0.0"/>
+            <GradientStop Color="#1E744F" Offset="0.65"/>
+            <GradientStop Color="#E85D04" Offset="1.0"/>
+          </LinearGradientBrush>
+        </Border.Background>
+      </Border>
+      <!-- Top Window Drag Bar & Controls -->
+      <Border DockPanel.Dock="Top" Background="{DynamicResource ToolbarSurfaceBrush}"
+              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
+              Padding="24,12,14,12" PointerPressed="DragArea_PointerPressed">
+        <Grid>
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Border CornerRadius="5" Width="22" Height="22" ClipToBounds="True">
+              <Image Source="avares://UniStayDesktop/Assets/logo.png" Width="22" Height="22" Stretch="UniformToFill"/>
+            </Border>
+            <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Text="SỔ " FontSize="15" FontWeight="ExtraBold" Foreground="{DynamicResource ForestBrush}"/>
+              <TextBlock Text="TRỌ" FontSize="15" FontWeight="ExtraBold" Foreground="{DynamicResource AccentBrush}"/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+            <Button Content="—" Classes="ghost" Width="30" Height="28" Padding="0" HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center" ToolTip.Tip="Thu nhỏ" Click="Minimize_Click"/>
+            <Button Content="✕" Classes="ghost" Width="30" Height="28" Padding="0" HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center" ToolTip.Tip="Đóng ứng dụng" IsCancel="True" Click="Close_Click"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Form Content -->
+      <StackPanel VerticalAlignment="Center" Margin="40,0,40,24" Spacing="16">
+        <StackPanel Spacing="5">
+          <TextBlock Text="Đăng nhập chủ nhà" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock Text="Mở bảng điều khiển cơ sở, công-tơ và sổ thu chi kỳ này." FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <StackPanel Spacing="6" Margin="0,4,0,0">
+          <TextBlock Text="Số điện thoại" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+          <TextBox x:Name="PhoneBox" Text="0911112119" Padding="12,10" CornerRadius="8"/>
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="Mật khẩu" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+          <Grid>
+            <TextBox x:Name="PasswordBox" Text="12345678" PasswordChar="●" Padding="12,10,48,10" CornerRadius="8"/>
+            <Button x:Name="TogglePassBtn" Content="Hiện" Classes="ghost" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Margin="0,0,4,0" Padding="8,4" Foreground="{DynamicResource TextMutedBrush}"
+                    ToolTip.Tip="Hiện / Ẩn mật khẩu" Click="TogglePassword_Click"/>
+          </Grid>
+        </StackPanel>
+
+        <TextBlock x:Name="ErrorText" Foreground="{DynamicResource DangerTextBrush}" FontSize="11.5" TextWrapping="Wrap" IsVisible="False"/>
+
+        <Button Content="Mở bảng điều khiển  →" Classes="dark-pill" IsDefault="True"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                Padding="14,12" FontSize="13" Margin="0,4,0,0" Click="LoginButton_Click"/>
+      </StackPanel>
+    </DockPanel>
+  </Border>
+</Window>

@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="UniStayDesktop.Views.TenantsView">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+      <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <TextBlock Text="Người thuê" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+        <TextBox x:Name="SearchBox" Width="320" Watermark="Tìm tên, SĐT, CCCD, biển số xe, phòng..." TextChanged="SearchBox_TextChanged"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+        <CheckBox x:Name="ShowDeletedCheck" Content="Đã xoá" VerticalAlignment="Center" IsCheckedChanged="ShowDeleted_Changed"/>
+        <Button Content="＋ Thêm người thuê" Classes="accent" Click="AddTenant_Click"/>
+      </StackPanel>
+    </DockPanel>
+
+    <Border Classes="card" Padding="0" ClipToBounds="True">
+      <DataGrid x:Name="TenantsGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                CanUserResizeColumns="True" GridLinesVisibility="Horizontal" RowHeight="44">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="48"/>
+          <DataGridTextColumn Header="HỌ TÊN" Binding="{Binding FullName}" Width="155"/>
+          <DataGridTextColumn Header="PHÒNG" Binding="{Binding RoomName}" Width="68"/>
+          <DataGridTextColumn Header="ĐIỆN THOẠI" Binding="{Binding Phone}" Width="110"/>
+          <DataGridTextColumn Header="CCCD MỚI" Binding="{Binding IdCardNumber}" Width="120"/>
+          <DataGridTextColumn Header="BIỂN SỐ XE" Binding="{Binding LicensePlates}" Width="120"/>
+          <DataGridTextColumn Header="KHẨN CẤP" Binding="{Binding EmergencyContact}" Width="135"/>
+          <DataGridTextColumn Header="ĐỊA CHỈ" Binding="{Binding PermanentAddress}" Width="190"/>
+          <DataGridTemplateColumn Header="SỐ NGƯỜI" Width="88">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <Button Content="{Binding OccupantsLabel}" Classes="ghost" Padding="8,3" FontSize="12"
+                        Foreground="{DynamicResource ForestBrush}" FontWeight="SemiBold"
+                        ToolTip.Tip="Bấm để xem &amp; cấu hình người ở chung phòng"
+                        Tag="{Binding Id}" Click="ManageRoommates_Click"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="NGÀY VÀO" Binding="{Binding MoveInDateStr}" Width="96"/>
+          <DataGridTemplateColumn Header="TẠM TRÚ" Width="135">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <Button Content="{Binding TempResLabel}" Classes="ghost" Padding="6,3" FontSize="11.5"
+                        Foreground="{Binding TempResFg}" FontWeight="SemiBold"
+                        ToolTip.Tip="Bấm để cập nhật trạng thái khai báo tạm trú (hạn 2 năm)"
+                        Tag="{Binding Id}" Click="ToggleTempRes_Click"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding Status}" Width="96"/>
+          <DataGridTemplateColumn Header="THAO TÁC" Width="215">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Button Content="Thống kê" Classes="ghost" Padding="7,3" FontSize="11.5"
+                          Foreground="{DynamicResource ForestBrush}" FontWeight="SemiBold"
+                          ToolTip.Tip="Xem thống kê &amp; lịch sử thanh toán theo năm / tháng"
+                          Tag="{Binding Id}" Click="PaymentHistory_Click"/>
+                  <Button Content="Sửa" Classes="ghost" Padding="7,3" FontSize="11.5" Tag="{Binding Id}" Click="EditTenant_Click"/>
+                  <Button Content="Xoá" Classes="ghost" Foreground="{DynamicResource DangerTextBrush}"
+                          Padding="6,3" FontSize="11.5" Tag="{Binding Id}" Click="DeleteTenant_Click"/>
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="UniStayDesktop.Views.OperationsView">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,14">
+      <DockPanel>
+        <TextBlock Text="Bảo trì / Sửa chữa &amp; Cọc giữ phòng" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+        <Border Classes="card" CornerRadius="12" Padding="4" HorizontalAlignment="Right">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button x:Name="TabMaintBtn" Content="Sự cố &amp; Sửa chữa" Classes="dark-pill" Padding="14,6" FontSize="12" Click="ShowMaint_Click"/>
+            <Button x:Name="TabBookBtn" Content="Cọc giữ phòng (Booking)" Classes="ghost" CornerRadius="18" Padding="14,6" FontSize="12" Click="ShowBooking_Click"/>
+          </StackPanel>
+        </Border>
+      </DockPanel>
+    </StackPanel>
+
+    <!-- TAB 1: MAINTENANCE TICKETS -->
+    <DockPanel x:Name="MaintPanel">
+      <Border DockPanel.Dock="Top" Classes="card" Padding="14" Margin="0,0,0,12">
+        <Grid ColumnDefinitions="120,8,*,8,145,8,145,8,Auto">
+          <TextBox x:Name="MaintRoomBox" Grid.Column="0" Watermark="Phòng (101)"/>
+          <TextBox x:Name="MaintTitleBox" Grid.Column="2" Watermark="Nội dung sự cố (VD: Hỏng máy lạnh, nghẹt ống nước)…"/>
+          <TextBox x:Name="MaintCostBox" Grid.Column="4" Watermark="Chi phí (VNĐ)"/>
+          <ComboBox x:Name="MaintPaidByCombo" Grid.Column="6" HorizontalAlignment="Stretch" SelectedIndex="0">
+            <ComboBoxItem Content="Chủ nhà"/>
+            <ComboBoxItem Content="Khách thuê"/>
+          </ComboBox>
+          <Button Grid.Column="8" Content="＋ Ghi sự cố" Classes="accent" Click="AddMaint_Click"/>
+        </Grid>
+      </Border>
+
+      <Border Classes="card" Padding="0" ClipToBounds="True">
+        <DataGrid x:Name="MaintGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                  CanUserResizeColumns="True" GridLinesVisibility="Horizontal" RowHeight="44">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="58"/>
+            <DataGridTextColumn Header="NGÀY" Binding="{Binding DateStr}" Width="110"/>
+            <DataGridTextColumn Header="PHÒNG" Binding="{Binding RoomName}" Width="85"/>
+            <DataGridTextColumn Header="NỘI DUNG SỬA CHỮA" Binding="{Binding Title}" Width="*" MinWidth="220"/>
+            <DataGridTextColumn Header="CHI PHÍ" Binding="{Binding CostStr}" Width="125"/>
+            <DataGridTextColumn Header="NGƯỜI CHỊU PHÍ" Binding="{Binding PaidBy}" Width="135"/>
+            <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding Status}" Width="120"/>
+            <DataGridTemplateColumn Header="THAO TÁC" Width="145">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <Button Content="✓ Xong" Classes="ghost" Foreground="{DynamicResource ForestBrush}" Padding="6,3" FontSize="11" Tag="{Binding Id}" Click="CompleteMaint_Click"/>
+                    <Button Content="Xoá" Classes="ghost" Foreground="{DynamicResource DangerTextBrush}" Padding="6,3" FontSize="11" Tag="{Binding Id}" Click="DeleteMaint_Click"/>
+                  </StackPanel>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Border>
+    </DockPanel>
+
+    <!-- TAB 2: ROOM BOOKINGS (CỌC GIỮ PHÒNG) -->
+    <DockPanel x:Name="BookingPanel" IsVisible="False">
+      <Border DockPanel.Dock="Top" Classes="card" Padding="14" Margin="0,0,0,12">
+        <Grid ColumnDefinitions="115,8,*,8,135,8,135,8,145,8,Auto">
+          <TextBox x:Name="BookRoomBox" Grid.Column="0" Watermark="Phòng (103)"/>
+          <TextBox x:Name="BookNameBox" Grid.Column="2" Watermark="Tên khách cọc giữ chỗ…"/>
+          <TextBox x:Name="BookPhoneBox" Grid.Column="4" Watermark="Số điện thoại"/>
+          <TextBox x:Name="BookDepositBox" Grid.Column="6" Text="1000000" Watermark="Tiền cọc"/>
+          <CalendarDatePicker x:Name="BookDatePicker" Grid.Column="8" HorizontalAlignment="Stretch"/>
+          <Button Grid.Column="10" Content="＋ Ghi cọc giữ chỗ" Classes="accent" Click="AddBooking_Click"/>
+        </Grid>
+      </Border>
+
+      <Border Classes="card" Padding="0" ClipToBounds="True">
+        <DataGrid x:Name="BookingGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                  CanUserResizeColumns="True" GridLinesVisibility="Horizontal" RowHeight="44">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="58"/>
+            <DataGridTextColumn Header="PHÒNG" Binding="{Binding RoomName}" Width="85"/>
+            <DataGridTextColumn Header="KHÁCH ĐẶT CỌC" Binding="{Binding CustomerName}" Width="*" MinWidth="160"/>
+            <DataGridTextColumn Header="ĐIỆN THOẠI" Binding="{Binding Phone}" Width="125"/>
+            <DataGridTextColumn Header="TIỀN CỌC GIỮ CHỖ" Binding="{Binding DepositStr}" Width="145"/>
+            <DataGridTextColumn Header="DỰ KIẾN VÀO Ở" Binding="{Binding MoveInStr}" Width="125"/>
+            <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding Status}" Width="135"/>
+            <DataGridTemplateColumn Header="THAO TÁC" Width="170">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <Button Content="✓ Đã vào" Classes="ghost" Foreground="{DynamicResource ForestBrush}" Padding="6,3" FontSize="11" Tag="{Binding Id}" Click="MarkBookedDone_Click"/>
+                    <Button Content="Xoá" Classes="ghost" Foreground="{DynamicResource DangerTextBrush}" Padding="6,3" FontSize="11" Tag="{Binding Id}" Click="DeleteBooking_Click"/>
+                  </StackPanel>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Border>
+    </DockPanel>
+  </DockPanel>
+</UserControl>

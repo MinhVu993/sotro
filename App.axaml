@@ -1,0 +1,257 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="UniStayDesktop.App"
+             RequestedThemeVariant="Light">
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light"
+                               Accent="#145338"
+                               AltHigh="#FFFFFF"
+                               BaseHigh="#11221A"
+                               BaseLow="#DCE5DF"
+                               BaseMedium="#667B70"
+                               BaseMediumHigh="#344B3F"
+                               ChromeLow="#F3F6F4"
+                               ChromeMedium="#F7FAF8"
+                               ChromeWhite="#FFFFFF"
+                               RegionColor="#F3F6F4" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="JetBrains Mono, Cascadia Mono, Consolas, monospace" />
+    </Style>
+    <Style Selector="TextBlock">
+      <Setter Property="FontFamily" Value="JetBrains Mono, Cascadia Mono, Consolas, monospace" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="FontFamily" Value="JetBrains Mono, Cascadia Mono, Consolas, monospace" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="FontFamily" Value="JetBrains Mono, Cascadia Mono, Consolas, monospace" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="FontFamily" Value="JetBrains Mono, Cascadia Mono, Consolas, monospace" />
+    </Style>
+
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource PanelSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="BoxShadow" Value="0 2 8 0 #0D11221A" />
+    </Style>
+
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="Background" Value="{DynamicResource PanelSurfaceBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" />
+          <BrushTransition Property="Background" Duration="0:0:0.15" />
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource HoverSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+    </Style>
+    <Style Selector="Button:pressed">
+      <Setter Property="RenderTransform" Value="scale(0.97)" />
+    </Style>
+
+    <Style Selector="Button.accent">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+
+    <Style Selector="Button.dark-pill">
+      <Setter Property="Background" Value="{DynamicResource ForestBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ForestBrush}" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="20,8" />
+    </Style>
+    <Style Selector="Button.dark-pill:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#0F3F2A" />
+      <Setter Property="BorderBrush" Value="#0F3F2A" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+
+    <Style Selector="Button.ghost">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="8,5" />
+    </Style>
+    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource HoverSurfaceBrush}" />
+    </Style>
+
+    <Style Selector="Button.danger">
+      <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerTextBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource DangerTextBrush}" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+
+    <Style Selector="Button.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource HoverSurfaceBrush}" />
+    </Style>
+    <Style Selector="Button.nav.active">
+      <Setter Property="Background" Value="{DynamicResource ForestSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ForestBrush}" />
+      <Setter Property="BorderThickness" Value="3,0,0,0" />
+      <Setter Property="Foreground" Value="{DynamicResource ForestBrush}" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.nav.active:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ForestSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ForestBrush}" />
+    </Style>
+
+    <Style Selector="TextBox">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="Background" Value="{DynamicResource PanelSurfaceBrush}" />
+      <Setter Property="Padding" Value="10,7" />
+    </Style>
+    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+    </Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{DynamicResource ForestBrush}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="Background" Value="{DynamicResource PanelSurfaceBrush}" />
+      <Setter Property="Padding" Value="10,6" />
+    </Style>
+    <Style Selector="ComboBox:pointerover /template/ Border#Background">
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+    </Style>
+
+    <!-- Modern Rounded Vietnamese CalendarDatePicker -->
+    <Style Selector="CalendarDatePicker">
+      <Setter Property="FontFamily" Value="JetBrains Mono, Cascadia Mono, Consolas, monospace" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="Background" Value="{DynamicResource PanelSurfaceBrush}" />
+      <Setter Property="SelectedDateFormat" Value="Custom" />
+      <Setter Property="CustomDateFormatString" Value="dd/MM/yyyy" />
+      <Setter Property="Watermark" Value="dd/mm/yyyy" />
+    </Style>
+    <Style Selector="Calendar">
+      <Setter Property="FontFamily" Value="JetBrains Mono, Cascadia Mono, Consolas, monospace" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Background" Value="{DynamicResource PanelSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="8" />
+    </Style>
+    <Style Selector="CalendarDayButton">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Margin" Value="2" />
+    </Style>
+    <Style Selector="CalendarDayButton:selected /template/ ContentControl#Content">
+      <Setter Property="Background" Value="{DynamicResource ForestBrush}" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="CalendarDayButton:pointerover /template/ ContentControl#Content">
+      <Setter Property="Background" Value="{DynamicResource ForestSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ForestBrush}" />
+    </Style>
+
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="Background" Value="#EFF5F1" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="Padding" Value="10,0,6,0" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+    </Style>
+    <Style Selector="DataGridColumnHeader /template/ Path#SortIcon">
+      <Setter Property="IsVisible" Value="False" />
+      <Setter Property="Width" Value="0" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+      <Setter Property="Fill" Value="#E6F4EC" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
+      <Setter Property="Fill" Value="#F3F8F5" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="DataGridCell">
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+  </Application.Styles>
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <x:Double x:Key="DataGridSortIconMinWidth">0</x:Double>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F3F6F4" />
+          <SolidColorBrush x:Key="PanelSurfaceBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ToolbarSurfaceBrush" Color="#F7FAF8" />
+          <SolidColorBrush x:Key="HoverSurfaceBrush" Color="#EDF3EF" />
+          <SolidColorBrush x:Key="BorderSubtleBrush" Color="#DCE5DF" />
+          <SolidColorBrush x:Key="BorderStrongBrush" Color="#BFD0C6" />
+          <SolidColorBrush x:Key="AccentBrush" Color="#E85D04" />
+          <SolidColorBrush x:Key="AccentHoverBrush" Color="#CC4E02" />
+          <SolidColorBrush x:Key="AccentSoftBrush" Color="#FFF4EC" />
+          <SolidColorBrush x:Key="AccentBorderBrush" Color="#FDBA74" />
+          <SolidColorBrush x:Key="ForestBrush" Color="#145338" />
+          <SolidColorBrush x:Key="ForestSoftBrush" Color="#E6F4EC" />
+          <SolidColorBrush x:Key="DangerTextBrush" Color="#C81E3A" />
+          <SolidColorBrush x:Key="DangerSoftBrush" Color="#FFF0F3" />
+          <SolidColorBrush x:Key="TextPrimaryBrush" Color="#11221A" />
+          <SolidColorBrush x:Key="TextSecondaryBrush" Color="#344B3F" />
+          <SolidColorBrush x:Key="TextMutedBrush" Color="#667B70" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

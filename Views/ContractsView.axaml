@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="UniStayDesktop.Views.ContractsView">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+      <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+        <TextBlock Text="Smart Contract" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+        <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="6" Padding="7,2" VerticalAlignment="Center">
+          <TextBlock Text="Hợp đồng &amp; In A4" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+        </Border>
+      </StackPanel>
+      <Button Content="＋ Tạo hợp đồng mới" Classes="accent" HorizontalAlignment="Right" Click="CreateContract_Click"/>
+    </DockPanel>
+
+    <Border Classes="card" Padding="0" ClipToBounds="True">
+      <DataGrid x:Name="ContractsGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                CanUserResizeColumns="True" GridLinesVisibility="Horizontal" RowHeight="44">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="52"/>
+          <DataGridTextColumn Header="MÃ" Binding="{Binding Code}" Width="0.95*" MinWidth="115"/>
+          <DataGridTextColumn Header="PHÒNG" Binding="{Binding RoomName}" Width="0.55*" MinWidth="65"/>
+          <DataGridTextColumn Header="NGƯỜI THUÊ" Binding="{Binding TenantName}" Width="1.25*" MinWidth="140"/>
+          <DataGridTextColumn Header="THỜI HẠN" Binding="{Binding TermLabel}" Width="1.35*" MinWidth="170"/>
+          <DataGridTextColumn Header="GIÁ THUÊ" Binding="{Binding RentStr}" Width="0.9*" MinWidth="100"/>
+          <DataGridTextColumn Header="BÊN A" Binding="{Binding LandlordLabel}" Width="0.7*" MinWidth="78"/>
+          <DataGridTextColumn Header="BÊN B · OTP" Binding="{Binding TenantOtpLabel}" Width="0.85*" MinWidth="95"/>
+          <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding Status}" Width="0.85*" MinWidth="95"/>
+          <DataGridTemplateColumn Header="THAO TÁC" Width="168" MinWidth="168">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Button Content="✓ Ký" Padding="8,4" FontSize="11.5" Tag="{Binding Id}" Click="SignContract_Click"/>
+                  <Button Content="In A4" Classes="ghost" Padding="8,4" FontSize="11.5" Tag="{Binding Id}" Click="PrintContract_Click"/>
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+  </DockPanel>
+</UserControl>

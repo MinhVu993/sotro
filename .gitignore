@@ -1,0 +1,27 @@
+# .NET / Avalonia build outputs
+bin/
+obj/
+publish/
+
+# IDE / Editor
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local SQLite database & runtime photos
+*.db
+*.db-shm
+*.db-wal
+MeterPhotos/
+
+# Packaged release binaries
+releases/*.zip
+releases/*.exe
+
+# OS files
+Thumbs.db
+.DS_Store

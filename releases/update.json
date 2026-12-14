@@ -1,0 +1,10 @@
+{
+    "version": "1.0.0",
+    "releaseNotes": "Phiên bản đầu tiên của UniStay Desktop.",
+    "mandatory": false,
+    "winDownloadUrl": "UniStayDesktop-v1.0.0-win-x64.zip",
+    "winSha256": "",
+    "downloadUrl": "UniStayDesktop-v1.0.0-win-x64.zip",
+    "sha256": ""
+}
+
