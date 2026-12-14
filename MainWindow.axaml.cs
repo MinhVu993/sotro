@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using UniStayDesktop.Data;
@@ -44,6 +48,136 @@ public partial class MainWindow : Window
 
         Opened += (_, _) => StartAutoUpdateMonitor();
         Closed += (_, _) => _updateCheckTimer?.Dispose();
+        KeyDown += MainWindow_KeyDown;
+    }
+
+    private bool _isCapturingScreenshots;
+
+    private async void MainWindow_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.S && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && !_isCapturingScreenshots)
+        {
+            e.Handled = true;
+            await CaptureAllMarketingScreenshotsAsync();
+        }
+    }
+
+    private async Task CaptureAllMarketingScreenshotsAsync()
+    {
+        _isCapturingScreenshots = true;
+        var prevPage = _currentPage;
+        var prevState = WindowState;
+        var prevWidth = Width;
+        var prevHeight = Height;
+        var prevPos = Position;
+
+        var outDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "SoTro_Screenshots");
+        Directory.CreateDirectory(outDir);
+
+        try
+        {
+            // Fit window generously on screen so no table column or card is clipped
+            WindowState = WindowState.Normal;
+            var screen = Screens.Primary;
+            double scale = RenderScaling;
+            double maxW = screen != null ? (screen.WorkingArea.Width / scale) - 24 : 1520;
+            double maxH = screen != null ? (screen.WorkingArea.Height / scale) - 24 : 920;
+            Width = Math.Min(1520, Math.Max(1280, maxW));
+            Height = Math.Min(920, Math.Max(780, maxH));
+            if (screen != null)
+            {
+                int pxW = (int)(Width * scale);
+                int pxH = (int)(Height * scale);
+                Position = new PixelPoint(
+                    screen.WorkingArea.X + Math.Max(0, (screen.WorkingArea.Width - pxW) / 2),
+                    screen.WorkingArea.Y + Math.Max(0, (screen.WorkingArea.Height - pxH) / 2));
+            }
+
+            var pages = new (string Key, string FileName, bool HasWebView)[]
+            {
+                ("Dashboard",  "01_TongQuan.png",        true),
+                ("Rooms",      "02_PhongVaSoDo.png",     false),
+                ("Hourly",     "03_ThueGioNhaNghi.png",  false),
+                ("Tenants",    "04_NguoiThue.png",       false),
+                ("Meters",     "05_ScanCongTo.png",      false),
+                ("Invoices",   "06_HoaDon.png",          false),
+                ("Expenses",   "07_ThuChiLai.png",       false),
+                ("Contracts",  "08_HopDong.png",         false),
+                ("Operations", "09_BaoTriCoc.png",       false),
+                ("Compliance", "10_CuTruPCCC.png",       false),
+                ("Revenue",    "11_SoDoanhThuThue.png",  true),
+                ("Staff",      "12_NhanVien.png",        false),
+                ("Settings",   "13_CaiDat.png",          false)
+            };
+
+            for (int i = 0; i < pages.Length; i++)
+            {
+                var (key, fileName, hasWebView) = pages[i];
+                StatusText.Text = $"Đang chụp ảnh quảng cáo ({i + 1}/{pages.Length}): {fileName}...";
+                NavigateTo(key);
+
+                // Wait for layout, DataGrid pagination, and ECharts WebView2 rendering
+                await Task.Delay(hasWebView ? 1500 : 450);
+                await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Render);
+
+                var filePath = Path.Combine(outDir, fileName);
+                if (hasWebView)
+                {
+                    CaptureClientAreaFromScreen(filePath);
+                }
+                else
+                {
+                    CaptureControlRetina(this, filePath);
+                }
+            }
+
+            StatusText.Text = $"✓ Đã xuất {pages.Length} ảnh quảng cáo nét cao vào Desktop\\SoTro_Screenshots";
+            Process.Start(new ProcessStartInfo("explorer.exe", outDir) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Lỗi chụp ảnh: {ex.Message}";
+        }
+        finally
+        {
+            NavigateTo(prevPage);
+            WindowState = prevState;
+            if (prevState == WindowState.Normal)
+            {
+                Width = prevWidth;
+                Height = prevHeight;
+                Position = prevPos;
+            }
+            _isCapturingScreenshots = false;
+        }
+    }
+
+    private static void CaptureControlRetina(Control target, string filePath)
+    {
+        double w = target.Bounds.Width;
+        double h = target.Bounds.Height;
+        if (w <= 0 || h <= 0) return;
+
+        // 2x Retina (192 DPI) for crisp marketing PNGs
+        var pixelSize = new PixelSize((int)Math.Round(w * 2), (int)Math.Round(h * 2));
+        using var rtb = new RenderTargetBitmap(pixelSize, new Vector(192, 192));
+        rtb.Render(target);
+        rtb.Save(filePath);
+    }
+
+    private void CaptureClientAreaFromScreen(string filePath)
+    {
+        var topLeft = this.PointToScreen(new Point(0, 0));
+        double scale = RenderScaling;
+        int w = Math.Max(1, (int)Math.Round(ClientSize.Width * scale));
+        int h = Math.Max(1, (int)Math.Round(ClientSize.Height * scale));
+
+        using var bmp = new System.Drawing.Bitmap(w, h);
+        using (var g = System.Drawing.Graphics.FromImage(bmp))
+        {
+            g.CopyFromScreen(topLeft.X, topLeft.Y, 0, 0, new System.Drawing.Size(w, h));
+        }
+        bmp.Save(filePath, System.Drawing.Imaging.ImageFormat.Png);
     }
 
     private void ApplyRolePermissions(string role)

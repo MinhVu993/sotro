@@ -96,24 +96,43 @@
 
           <ScrollViewer Padding="10,12">
             <StackPanel Spacing="2">
-              <TextBlock Text="TỔNG QUAN &amp; PHÒNG" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="10,2,0,6"/>
+              <StackPanel Orientation="Horizontal" Spacing="7" Margin="6,2,6,6">
+                <Border Width="3" Height="12" CornerRadius="2" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="TỔNG QUAN &amp; PHÒNG" FontSize="11" FontWeight="ExtraBold" LetterSpacing="0.8"
+                           Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
+              </StackPanel>
               <Button x:Name="NavDashboard" Content="Tổng quan" Classes="nav active" Tag="Dashboard" Click="Nav_Click"/>
               <Button x:Name="NavRooms" Content="Phòng &amp; sơ đồ" Classes="nav" Tag="Rooms" Click="Nav_Click"/>
               <Button x:Name="NavHourly" Content="Thuê giờ &amp; Nhà nghỉ" Classes="nav" Tag="Hourly" Click="Nav_Click"/>
               <Button x:Name="NavOperations" Content="Bảo trì &amp; Đặt cọc" Classes="nav" Tag="Operations" Click="Nav_Click"/>
 
-              <TextBlock Text="KHÁCH THUÊ &amp; PHÁP LÝ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="10,14,0,6"/>
+              <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="6,12,6,10"/>
+              <StackPanel Orientation="Horizontal" Spacing="7" Margin="6,0,6,6">
+                <Border Width="3" Height="12" CornerRadius="2" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="KHÁCH THUÊ &amp; PHÁP LÝ" FontSize="11" FontWeight="ExtraBold" LetterSpacing="0.8"
+                           Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
+              </StackPanel>
               <Button x:Name="NavTenants" Content="Người thuê" Classes="nav" Tag="Tenants" Click="Nav_Click"/>
               <Button x:Name="NavContracts" Content="Hợp đồng" Classes="nav" Tag="Contracts" Click="Nav_Click"/>
               <Button x:Name="NavCompliance" Content="Cư trú &amp; PCCC (CA)" Classes="nav" Tag="Compliance" Click="Nav_Click"/>
 
-              <TextBlock Text="TÀI CHÍNH &amp; THUẾ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="10,14,0,6"/>
+              <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="6,12,6,10"/>
+              <StackPanel Orientation="Horizontal" Spacing="7" Margin="6,0,6,6">
+                <Border Width="3" Height="12" CornerRadius="2" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="TÀI CHÍNH &amp; THUẾ" FontSize="11" FontWeight="ExtraBold" LetterSpacing="0.8"
+                           Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
+              </StackPanel>
               <Button x:Name="NavMeters" Content="Quét công-tơ điện/nước" Classes="nav" Tag="Meters" Click="Nav_Click"/>
               <Button x:Name="NavInvoices" Content="Hoá đơn" Classes="nav" Tag="Invoices" Click="Nav_Click"/>
               <Button x:Name="NavExpenses" Content="Thu – Chi &amp; Lãi" Classes="nav" Tag="Expenses" Click="Nav_Click"/>
               <Button x:Name="NavRevenue" Content="Sổ doanh thu &amp; thuế" Classes="nav" Tag="Revenue" Click="Nav_Click"/>
 
-              <TextBlock Text="HỆ THỐNG" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="10,14,0,6"/>
+              <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="6,12,6,10"/>
+              <StackPanel Orientation="Horizontal" Spacing="7" Margin="6,0,6,6">
+                <Border Width="3" Height="12" CornerRadius="2" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="HỆ THỐNG" FontSize="11" FontWeight="ExtraBold" LetterSpacing="0.8"
+                           Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
+              </StackPanel>
               <Button x:Name="NavStaff" Content="Nhân viên &amp; phân quyền" Classes="nav" Tag="Staff" Click="Nav_Click"/>
               <Button x:Name="NavSettings" Content="Cài đặt" Classes="nav" Tag="Settings" Click="Nav_Click"/>
             </StackPanel>

@@ -21,36 +21,60 @@
                        Foreground="White" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
               <Button Content="Scan công-tơ (AI)" Classes="accent" CornerRadius="18" Padding="15,7" FontSize="12" Click="GoMeters_Click"/>
-              <Button Content="Hoá đơn" Background="#22FFFFFF" Foreground="White" BorderBrush="#38FFFFFF" CornerRadius="18" Padding="15,7" FontSize="12" Click="GoInvoices_Click"/>
-              <Button Content="Tạo hợp đồng" Background="#22FFFFFF" Foreground="White" BorderBrush="#38FFFFFF" CornerRadius="18" Padding="15,7" FontSize="12" Click="GoContracts_Click"/>
+              <Button Content="Hoá đơn" Classes="hero-glass" CornerRadius="18" Padding="15,7" FontSize="12" Click="GoInvoices_Click"/>
+              <Button Content="Tạo hợp đồng" Classes="hero-glass" CornerRadius="18" Padding="15,7" FontSize="12" Click="GoContracts_Click"/>
             </StackPanel>
           </StackPanel>
 
-          <UniformGrid Grid.Column="1" Columns="2" Rows="2" VerticalAlignment="Center">
-            <Border Background="#18FFFFFF" BorderBrush="#2AFFFFFF" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="4">
+          <UniformGrid Grid.Column="1" Columns="2" Rows="3" VerticalAlignment="Center">
+            <Button Classes="hero-glass" CornerRadius="10"
+                    Padding="12,9" Margin="4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    ToolTip.Tip="Bấm để mở màn hình Scan công-tơ điện" Click="GoMeters_Click">
               <DockPanel>
-                <TextBlock Text="Phòng chưa ghi chỉ số điện kỳ này" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                <TextBlock x:Name="AlertMissingMeters" Text="0" Foreground="#6EE7B7" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <TextBlock x:Name="AlertMissingMeters" DockPanel.Dock="Right" Text="0" Foreground="#6EE7B7" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <TextBlock Text="Chưa ghi điện kỳ này" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
               </DockPanel>
-            </Border>
-            <Border Background="#18FFFFFF" BorderBrush="#2AFFFFFF" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="4">
+            </Button>
+            <Button Classes="hero-glass" CornerRadius="10"
+                    Padding="12,9" Margin="4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    ToolTip.Tip="Bấm để mở màn hình Scan đồng hồ nước" Click="GoMeters_Click">
               <DockPanel>
-                <TextBlock Text="Hợp đồng chờ ký" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center"/>
-                <TextBlock x:Name="AlertPendingContracts" Text="0" Foreground="#6EE7B7" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                <TextBlock x:Name="AlertMissingWaterMeters" DockPanel.Dock="Right" Text="0" Foreground="#7DD3FC" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <TextBlock Text="Chưa ghi nước kỳ này" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
               </DockPanel>
-            </Border>
-            <Border Background="#18FFFFFF" BorderBrush="#2AFFFFFF" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="4">
+            </Button>
+            <Button Classes="hero-glass" CornerRadius="10"
+                    Padding="12,9" Margin="4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    ToolTip.Tip="Bấm để xem danh sách hoá đơn còn nợ" Click="GoInvoices_Click">
               <DockPanel>
-                <TextBlock Text="Hoá đơn còn nợ" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center"/>
-                <TextBlock x:Name="AlertUnpaidInvoices" Text="0" Foreground="#FDBA74" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                <TextBlock x:Name="AlertUnpaidInvoices" DockPanel.Dock="Right" Text="0" Foreground="#FDBA74" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <TextBlock Text="Hoá đơn còn nợ" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
               </DockPanel>
-            </Border>
-            <Border Background="#18FFFFFF" BorderBrush="#2AFFFFFF" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="4">
+            </Button>
+            <Button Classes="hero-glass" CornerRadius="10"
+                    Padding="12,9" Margin="4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    ToolTip.Tip="Bấm để xem hợp đồng chờ ký" Click="GoContracts_Click">
               <DockPanel>
-                <TextBlock Text="Hợp đồng hết hạn trong 60 ngày" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                <TextBlock x:Name="AlertExpiringContracts" Text="0" Foreground="#6EE7B7" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <TextBlock x:Name="AlertPendingContracts" DockPanel.Dock="Right" Text="0" Foreground="#6EE7B7" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <TextBlock Text="Hợp đồng chờ ký" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
               </DockPanel>
-            </Border>
+            </Button>
+            <Button Classes="hero-glass" CornerRadius="10"
+                    Padding="12,9" Margin="4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    ToolTip.Tip="Bấm để xem hợp đồng sắp hết hạn" Click="GoContracts_Click">
+              <DockPanel>
+                <TextBlock x:Name="AlertExpiringContracts" DockPanel.Dock="Right" Text="0" Foreground="#FDE047" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <TextBlock Text="Hợp đồng hết hạn (60 ngày)" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+            </Button>
+            <Button Classes="hero-glass" CornerRadius="10"
+                    Padding="12,9" Margin="4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    ToolTip.Tip="Bấm để mở Cư trú &amp; PCCC (CA)" Click="GoCompliance_Click">
+              <DockPanel>
+                <TextBlock x:Name="AlertComplianceIssues" DockPanel.Dock="Right" Text="0" Foreground="#FCA5A5" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <TextBlock Text="Tạm trú cần khai báo / gia hạn" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+            </Button>
           </UniformGrid>
         </Grid>
       </Border>

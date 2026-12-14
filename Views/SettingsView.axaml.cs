@@ -66,6 +66,9 @@ public partial class SettingsView : UserControl
         BankHolderBox.Text = p.BankAccountHolder;
         PropNameBox.Text = p.Name;
         PropAddressBox.Text = p.Address;
+        var ownerStaff = db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault(s => s.Role == "Chủ nhà" || s.Role == "Quản lý")
+                         ?? db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault();
+        OwnerPhoneBox.Text = ownerStaff?.Phone ?? "0911112119";
     }
 
     private void SaveElectric_Click(object? sender, RoutedEventArgs e)
@@ -223,16 +226,24 @@ public partial class SettingsView : UserControl
         if (!string.IsNullOrWhiteSpace(PropNameBox.Text)) p.Name = PropNameBox.Text.Trim();
         p.Address = (PropAddressBox.Text ?? "").Trim();
 
-        if (!string.IsNullOrWhiteSpace(NewPasswordBox.Text))
+        var ownerStaff = db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault(s => s.Role == "Chủ nhà" || s.Role == "Quản lý")
+                         ?? db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault();
+        if (ownerStaff != null)
         {
-            var ownerStaff = db.StaffMembers.FirstOrDefault(s => s.Phone == "0911112119");
-            if (ownerStaff != null) ownerStaff.Password = NewPasswordBox.Text.Trim();
-            NewPasswordBox.Text = "";
+            var newPhone = (OwnerPhoneBox.Text ?? "").Trim();
+            if (!string.IsNullOrWhiteSpace(newPhone))
+                ownerStaff.Phone = newPhone;
+
+            if (!string.IsNullOrWhiteSpace(NewPasswordBox.Text))
+            {
+                ownerStaff.Password = NewPasswordBox.Text.Trim();
+                NewPasswordBox.Text = "";
+            }
         }
 
         db.SaveChanges();
         ElectricHeaderTitle.Text = $"Giá điện · {p.Name}";
-        SavedAccountMsg.Text = "✓ Đã lưu thông tin cơ sở & mật khẩu!";
+        SavedAccountMsg.Text = "✓ Đã lưu thông tin cơ sở, SĐT & mật khẩu!";
         SavedAccountMsg.IsVisible = true;
     }
 

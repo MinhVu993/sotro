@@ -5,7 +5,7 @@
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
       <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
         <TextBlock Text="Phòng &amp; sơ đồ" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-        <ComboBox x:Name="ZoneFilterCombo" Width="145" CornerRadius="12" SelectionChanged="ZoneFilter_Changed"/>
+        <ComboBox x:Name="ZoneFilterCombo" MinWidth="175" CornerRadius="12" SelectionChanged="ZoneFilter_Changed"/>
         <Border Classes="card" CornerRadius="12" Padding="4">
           <StackPanel Orientation="Horizontal" Spacing="3">
             <Button x:Name="FilterAllBtn" Content="Tất cả" Classes="dark-pill" Padding="10,5" FontSize="11.5" Tag="All" Click="Filter_Click"/>
@@ -17,7 +17,7 @@
       </StackPanel>
 
       <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-        <Button Content="＋ Thêm tầng nhanh (4 phòng)" Click="BulkAdd_Click"/>
+		  <!--  <Button Content="＋ Thêm nhanh" Click="BulkAdd_Click"/>-->
         <Button Content="＋ Thêm phòng" Classes="accent" Click="AddRoom_Click"/>
       </StackPanel>
     </DockPanel>

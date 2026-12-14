@@ -62,12 +62,13 @@
     <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
             BorderThickness="0,1,0,0" Padding="18,11">
       <DockPanel>
-        <TextBlock Text="Dữ liệu nhà trọ (unistay.db) luôn được giữ nguyên an toàn"
-                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
-        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
           <Button x:Name="SecondaryBtn" Content="Đóng" Padding="14,6" FontSize="12" Click="SecondaryBtn_Click"/>
-          <Button x:Name="PrimaryBtn" Content="Kiểm tra ngay" Classes="accent" Padding="16,6" FontSize="12" Click="PrimaryBtn_Click"/>
+          <Button x:Name="PrimaryBtn" Content="Kiểm tra ngay" Classes="dark-pill" Padding="16,6" FontSize="12" Click="PrimaryBtn_Click"/>
         </StackPanel>
+        <TextBlock Text="Dữ liệu SQLite luôn được giữ nguyên an toàn"
+                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
       </DockPanel>
     </Border>
   </StackPanel>

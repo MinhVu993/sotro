@@ -1,9 +1,11 @@
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using UniStayDesktop.Data;
 
 namespace UniStayDesktop;
 
@@ -14,6 +16,20 @@ public partial class LoginWindow : Window
     public LoginWindow()
     {
         InitializeComponent();
+        LoadSavedOwnerPhone();
+    }
+
+    private void LoadSavedOwnerPhone()
+    {
+        try
+        {
+            using var db = new AppDbContext();
+            var owner = db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault(s => s.Role == "Chủ nhà" || s.Role == "Quản lý")
+                        ?? db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault();
+            if (owner != null && !string.IsNullOrWhiteSpace(owner.Phone))
+                PhoneBox.Text = owner.Phone;
+        }
+        catch { /* ignore if db not ready */ }
     }
 
     private void DragArea_PointerPressed(object? sender, PointerPressedEventArgs e)

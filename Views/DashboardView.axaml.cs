@@ -45,13 +45,21 @@ public partial class DashboardView : UserControl
         decimal debt = invoices.Sum(i => i.RemainingAmount);
         decimal electricIssued = invoices.Sum(i => i.ElectricAmount);
         int unpaidCount = invoices.Count(i => i.Status != InvoiceStatus.Paid);
-        int missingMeters = Math.Max(0, occupied - meters.Count);
+        int electricRecorded = meters.Count(m => m.Period == "12/2026" && m.MeterType == "Electric");
+        int waterRecorded = meters.Count(m => m.Period == "12/2026" && m.MeterType == "Water");
+        int missingMeters = Math.Max(0, occupied - electricRecorded);
+        int missingWaterMeters = Math.Max(0, occupied - waterRecorded);
+        int complianceIssues = tenants.Count(t =>
+            !t.TemporaryResidenceRegistered
+            || (t.TempResidenceExpiry.HasValue && t.TempResidenceExpiry.Value <= DateTime.Today.AddDays(30)));
 
-        HeroSummaryText.Text = $"{occupied}/{totalRooms} phòng đang cho thuê · công nợ {debt:N0}đ · dùng thử gói Kinh doanh đến 29/12/2026";
+        HeroSummaryText.Text = $"{occupied}/{totalRooms} phòng đang cho thuê · công nợ {debt:N0}đ · quản lý tập trung Sổ Trọ";
         AlertMissingMeters.Text = missingMeters.ToString();
+        AlertMissingWaterMeters.Text = missingWaterMeters.ToString();
         AlertPendingContracts.Text = contracts.Count(c => c.Status == "Chờ ký").ToString();
         AlertUnpaidInvoices.Text = unpaidCount.ToString();
         AlertExpiringContracts.Text = contracts.Count(c => c.Status == "Sắp hết hạn").ToString();
+        AlertComplianceIssues.Text = complianceIssues.ToString();
 
         KpiOccupancy.Text = $"{occPct}%";
         KpiOccupancySub.Text = $"{occupied} thuê · {vacant} trống · {maint} bảo trì";
@@ -168,4 +176,5 @@ public partial class DashboardView : UserControl
     private void GoMeters_Click(object? sender, RoutedEventArgs e) => _navigate("Meters");
     private void GoInvoices_Click(object? sender, RoutedEventArgs e) => _navigate("Invoices");
     private void GoContracts_Click(object? sender, RoutedEventArgs e) => _navigate("Contracts");
+    private void GoCompliance_Click(object? sender, RoutedEventArgs e) => _navigate("Compliance");
 }

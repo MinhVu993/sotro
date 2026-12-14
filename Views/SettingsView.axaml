@@ -304,8 +304,8 @@
                   <TextBox x:Name="PropNameBox" CornerRadius="10" Padding="12,10"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="6">
-                  <TextBlock Text="Số điện thoại chủ nhà" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox Text="0911112119" IsReadOnly="True" CornerRadius="10" Padding="12,10"/>
+                  <TextBlock Text="Số điện thoại chủ nhà (Đăng nhập)" FontSize="12.5" FontWeight="SemiBold"/>
+                  <TextBox x:Name="OwnerPhoneBox" Watermark="Nhập số điện thoại chủ nhà…" CornerRadius="10" Padding="12,10"/>
                 </StackPanel>
               </Grid>
 
