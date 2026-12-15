@@ -1,7 +1,7 @@
 ﻿param(
-    [string]$Version = "1.0.1",
+    [string]$Version = "1.0.0",
     [string]$DownloadBaseUrl = "relative",
-    [string]$ReleaseNotes = "Cập nhật tính năng mới và tối ưu hiệu năng UniStay Desktop.",
+    [string]$ReleaseNotes = "Phiên bản chính thức Sổ Trọ v1.0.0 — Quản lý nhà trọ & nhà nghỉ toàn diện.",
     [switch]$Mandatory
 )
 
@@ -13,7 +13,7 @@ $ReleasesDir = Join-Path $RepoRoot "releases"
 
 New-Item -ItemType Directory -Force -Path $ReleasesDir | Out-Null
 
-Write-Host "=== [1/3] Publishing UniStay Desktop v$Version (win-x64 SingleFile) ===" -ForegroundColor Cyan
+Write-Host "=== [1/3] Publishing Sổ Trọ v$Version (win-x64 SingleFile) ===" -ForegroundColor Cyan
 if (Test-Path $PublishDir) { Remove-Item -Recurse -Force $PublishDir }
 
 dotnet publish $DesktopProj -c Release -r win-x64 --self-contained true `
@@ -27,7 +27,7 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed." }
 Get-ChildItem -Path $PublishDir -Filter "*.db*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 
 Write-Host "=== [2/3] Packaging release archive (.zip) ===" -ForegroundColor Cyan
-$ArtifactPath = Join-Path $ReleasesDir "UniStayDesktop-v$Version-win-x64.zip"
+$ArtifactPath = Join-Path $ReleasesDir "SoTro-v$Version-win-x64.zip"
 if (Test-Path $ArtifactPath) { Remove-Item -Force $ArtifactPath }
 Compress-Archive -Path "$PublishDir\*" -DestinationPath $ArtifactPath
 

@@ -235,7 +235,27 @@ public partial class ComplianceView : UserControl
         }
         var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), $"SoTamTru_NhanKhau_{DateTime.Now:yyyyMMdd}.csv");
         File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
-        ShowStatus($"✓ Đã xuất: {Path.GetFileName(path)} (Desktop)");
+        ShowStatus($"Đã xuất: {Path.GetFileName(path)} (Desktop)");
+        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+    }
+
+    private void ExportAsmCsv_Click(object? sender, RoutedEventArgs e)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("STT,HoVaTen,NgaySinh,GioiTinh,QuocTich,LoaiGiayTo,SoDinhDanh_CCCD,DiaChiThuongTru,TenPhong,VaiTroCuTru,NgayDen,HanTamTru,BienSoXe,LyDoLuuTru");
+        foreach (var r in _residentRows)
+        {
+            string cccd = r.IdCard == "THIẾU" ? "" : $"'{r.IdCard}";
+            string dob = r.DobStr == "—" ? "" : r.DobStr;
+            string gender = r.Gender == "—" ? "" : r.Gender;
+            string addr = r.Address == "—" ? "" : r.Address;
+            string exp = r.ExpiryStr == "—" ? "" : r.ExpiryStr;
+            string plates = r.Plates == "—" ? "" : r.Plates;
+            sb.AppendLine($"{r.Index},\"{r.FullName}\",\"{dob}\",\"{gender}\",Việt Nam,CCCD,\"{cccd}\",\"{addr}\",\"{r.RoomName}\",\"{r.Role}\",\"{r.MoveInStr}\",\"{exp}\",\"{plates}\",Thuê trọ dài hạn");
+        }
+        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), $"ASM_BoCongAn_NhanKhau_{DateTime.Now:yyyyMMdd}.csv");
+        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
+        ShowStatus($"Đã xuất chuẩn ASM Bộ Công an: {Path.GetFileName(path)} (Desktop)");
         Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
     }
 

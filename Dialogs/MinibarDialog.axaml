@@ -1,0 +1,126 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.MinibarDialog"
+        Title="Menu Đồ uống / Dịch vụ &amp; Tồn kho Minibar"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="780" Height="590" MinWidth="680" MinHeight="480"
+        CanResize="True" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <DockPanel>
+    <!-- Header -->
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
+      <DockPanel>
+        <Border DockPanel.Dock="Right" Classes="pill-bar" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button x:Name="TabOrderBtn" Content="Gọi món cho phòng" Classes="pill-tab active" Click="SwitchOrderTab_Click"/>
+            <Button x:Name="TabStockBtn" Content="Quản lý Kho &amp; Bảng giá" Classes="pill-tab" Click="SwitchStockTab_Click"/>
+          </StackPanel>
+        </Border>
+        <StackPanel Spacing="2" VerticalAlignment="Center">
+          <TextBlock x:Name="HeaderTitle" Text="Menu Đồ uống &amp; Dịch vụ (Minibar)" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock x:Name="HeaderSub" Text="Chọn món cộng thẳng vào phiếu phòng đang ở và tự động trừ tồn kho tủ lạnh"
+                     FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Footer -->
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource CanvasBgBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+      <DockPanel>
+        <TextBlock x:Name="StatusText" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+          <Button Content="Đóng" Padding="16,7" Click="Close_Click"/>
+          <Button x:Name="ConfirmOrderBtn" Content="Xác nhận cộng vào phòng" Classes="accent" Padding="18,7" Click="ConfirmOrder_Click"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- TAB 1: ORDER ITEMS INTO ACTIVE ROOM -->
+    <DockPanel x:Name="OrderPanel" Margin="22,16">
+      <Border DockPanel.Dock="Bottom" Background="{DynamicResource ForestSoftBrush}" CornerRadius="10" Padding="14,10" Margin="0,12,0,0">
+        <DockPanel>
+          <TextBlock x:Name="CurrentServicesText" Text="Chưa chọn món mới" FontSize="12" Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+          <TextBlock x:Name="OrderTotalText" Text="+0đ" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        </DockPanel>
+      </Border>
+
+      <Border Classes="card" Padding="0" ClipToBounds="True">
+        <ScrollViewer>
+          <ItemsControl x:Name="OrderItemsList">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+                  <Grid ColumnDefinitions="*,110,110,130">
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding StockLabel}" FontSize="11" Foreground="{Binding StockColor}"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding PriceLabel}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" Text="{Binding LineTotalLabel}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                      <Button Content="−" Width="30" Height="28" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                              Tag="{Binding Id}" Click="MinusQty_Click"/>
+                      <TextBlock Text="{Binding OrderQty}" Width="26" TextAlignment="Center" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
+                      <Button Content="＋" Width="30" Height="28" Padding="0" Classes="dark-pill" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                              Tag="{Binding Id}" Click="PlusQty_Click"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Border>
+    </DockPanel>
+
+    <!-- TAB 2: INVENTORY & MENU MANAGEMENT -->
+    <DockPanel x:Name="StockPanel" Margin="22,16" IsVisible="False">
+      <Border DockPanel.Dock="Top" Background="{DynamicResource ToolbarSurfaceBrush}"
+              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+        <Grid ColumnDefinitions="1.6*,10,0.7*,10,0.9*,10,0.7*,10,Auto">
+          <StackPanel Grid.Column="0" Spacing="4">
+            <TextBlock Text="Tên đồ uống / dịch vụ" FontSize="11.5" FontWeight="SemiBold"/>
+            <TextBox x:Name="NewItemNameBox" Watermark="VD: Nước tăng lực Sting dâu"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="4">
+            <TextBlock Text="Đơn vị" FontSize="11.5" FontWeight="SemiBold"/>
+            <TextBox x:Name="NewItemUnitBox" Text="Chai"/>
+          </StackPanel>
+          <StackPanel Grid.Column="4" Spacing="4">
+            <TextBlock Text="Giá bán (đ)" FontSize="11.5" FontWeight="SemiBold"/>
+            <TextBox x:Name="NewItemPriceBox" Text="15000"/>
+          </StackPanel>
+          <StackPanel Grid.Column="6" Spacing="4">
+            <TextBlock Text="Tồn kho" FontSize="11.5" FontWeight="SemiBold"/>
+            <TextBox x:Name="NewItemStockBox" Text="24"/>
+          </StackPanel>
+          <Button Grid.Column="8" Content="+ Thêm món" Classes="dark-pill" VerticalAlignment="Bottom" Padding="16,8" Click="AddStockItem_Click"/>
+        </Grid>
+      </Border>
+
+      <Border Classes="card" Padding="0" ClipToBounds="True">
+        <DataGrid x:Name="StockGrid" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" RowHeight="42">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="48"/>
+            <DataGridTextColumn Header="TÊN MẶT HÀNG" Binding="{Binding Name}" Width="1.6*" MinWidth="170"/>
+            <DataGridTextColumn Header="ĐƠN VỊ" Binding="{Binding Unit}" Width="80"/>
+            <DataGridTextColumn Header="GIÁ BÁN" Binding="{Binding PriceStr}" Width="105"/>
+            <DataGridTextColumn Header="TỒN KHO" Binding="{Binding StockStr}" Width="115"/>
+            <DataGridTemplateColumn Header="NHẬP KHO / XOÁ" Width="185">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Content="+12" Padding="8,3" FontSize="11.5" Tag="{Binding Id}" Click="Restock12_Click"/>
+                    <Button Content="+24" Padding="8,3" FontSize="11.5" Tag="{Binding Id}" Click="Restock24_Click"/>
+                    <Button Content="Xoá" Classes="ghost" Foreground="{DynamicResource DangerTextBrush}" Padding="6,3" FontSize="11.5" Tag="{Binding Id}" Click="DeleteItem_Click"/>
+                  </StackPanel>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Border>
+    </DockPanel>
+  </DockPanel>
+</Window>

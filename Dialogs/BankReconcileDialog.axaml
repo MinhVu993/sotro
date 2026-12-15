@@ -1,0 +1,67 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.BankReconcileDialog"
+        Title="Đối soát sao kê ngân hàng &amp; Tự động gạch nợ hoá đơn"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="940" Height="660" MinWidth="780" MinHeight="540"
+        CanResize="True" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Chọn file sao kê (.csv / .txt)" Classes="dark-pill" Padding="14,6" FontSize="12"
+                VerticalAlignment="Center" Click="ImportFile_Click"/>
+        <StackPanel Spacing="2">
+          <TextBlock Text="Đối soát sao kê &amp; Gạch nợ hoá đơn tự động" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock Text="Tải file sao kê ngân hàng hoặc dán tin nhắn biến động số dư — tự nhận diện mã HD0012 / P102 để gạch nợ hàng loạt"
+                     FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource CanvasBgBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+      <DockPanel>
+        <TextBlock x:Name="StatusText" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+          <Button Content="Đóng" Padding="16,7" Click="Close_Click"/>
+          <Button x:Name="ApplyReconcileBtn" Content="Xác nhận gạch nợ các khoản khớp" Classes="accent" Padding="18,7" Click="ApplyReconcile_Click"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <DockPanel Margin="22,14">
+      <!-- Raw Statement Input Box -->
+      <Border DockPanel.Dock="Top" Background="{DynamicResource ToolbarSurfaceBrush}"
+              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+        <StackPanel Spacing="8">
+          <DockPanel>
+            <TextBlock Text="Nội dung sao kê / biến động số dư (mỗi giao dịch 1 dòng):" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <Button Content="Phân tích &amp; Khớp hoá đơn" Padding="14,5" FontSize="11.5" HorizontalAlignment="Right" Click="Analyze_Click"/>
+          </DockPanel>
+          <TextBox x:Name="StatementInputBox" AcceptsReturn="True" TextWrapping="Wrap" Height="96" FontSize="11.5"
+                   Watermark="VD: 14/12/2026 | +4,210,000 | NGUYEN VAN A chuyen tien P201 T12/2026&#x0a;14/12/2026 | +5,270,000 | Thanh toan HD0007 P203"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Matched Preview Grid -->
+      <DockPanel>
+        <TextBlock x:Name="MatchHeaderLabel" DockPanel.Dock="Top" Text="Kết quả khớp tự động với hoá đơn chưa thu đủ:" FontSize="13" FontWeight="Bold" Margin="0,0,0,8"/>
+        <Border Classes="card" Padding="0" ClipToBounds="True">
+          <DataGrid x:Name="MatchedGrid" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" RowHeight="42">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="46"/>
+              <DataGridTextColumn Header="MÃ HĐ" Binding="{Binding InvoiceCode}" Width="88"/>
+              <DataGridTextColumn Header="PHÒNG" Binding="{Binding RoomName}" Width="76"/>
+              <DataGridTextColumn Header="KHÁCH THUÊ" Binding="{Binding TenantName}" Width="155"/>
+              <DataGridTextColumn Header="CÒN NỢ" Binding="{Binding DebtStr}" Width="110"/>
+              <DataGridTextColumn Header="TIỀN NHẬN CK" Binding="{Binding ReceivedStr}" Width="120"/>
+              <DataGridTextColumn Header="SAU GẠCH NỢ" Binding="{Binding NewStatus}" Width="115"/>
+              <DataGridTextColumn Header="DÒNG SAO KÊ KHỚP" Binding="{Binding RawLine}" Width="*" MinWidth="190"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Border>
+      </DockPanel>
+    </DockPanel>
+  </DockPanel>
+</Window>

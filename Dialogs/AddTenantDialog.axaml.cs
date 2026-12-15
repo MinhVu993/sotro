@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using UniStayDesktop.Models;
+using UniStayDesktop.Services;
 using ZXing;
 using ZXing.Windows.Compatibility;
 
@@ -82,6 +83,20 @@ public partial class AddTenantDialog : Window
         }
 
         Opened += (_, _) => FullNameBox.Focus();
+    }
+
+    private void BlacklistField_Changed(object? sender, TextChangedEventArgs e)
+    {
+        var hit = AuditService.CheckBlacklist(IdCardBox.Text, PhoneBox.Text);
+        if (hit != null)
+        {
+            BlacklistAlertText.Text = $"CẢNH BÁO DANH SÁCH ĐEN ({hit.Severity}): {hit.FullName} — Lý do: {hit.Reason}";
+            BlacklistAlertBanner.IsVisible = true;
+        }
+        else
+        {
+            BlacklistAlertBanner.IsVisible = false;
+        }
     }
 
     private async void ScanQrImage_Click(object? sender, RoutedEventArgs e)

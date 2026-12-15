@@ -13,7 +13,8 @@
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-          <Button Content="⬇  Xuất Sổ tạm trú (Excel)" Click="ExportResidentsCsv_Click"/>
+          <Button Content="Xuất chuẩn ASM (.csv)" ToolTip.Tip="Xuất file CSV đúng cấu trúc mẫu khai báo cổng ASM Bộ Công an" Click="ExportAsmCsv_Click"/>
+          <Button Content="Xuất Sổ tạm trú (Excel)" Click="ExportResidentsCsv_Click"/>
           <Button Content="In Sổ nhân khẩu A4" Click="PrintResidentsA4_Click"/>
           <Button Content="In Biên bản PCCC A4" Classes="accent" Click="PrintPcccA4_Click"/>
         </StackPanel>

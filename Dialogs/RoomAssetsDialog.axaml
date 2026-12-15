@@ -1,0 +1,90 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.RoomAssetsDialog"
+        Title="Biên bản bàn giao tài sản &amp; Nội thất phòng"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="860" Height="610" MinWidth="720" MinHeight="480"
+        CanResize="True" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="In Biên bản bàn giao A4" Classes="dark-pill" Padding="14,6" FontSize="12"
+                VerticalAlignment="Center" Click="PrintHandoverA4_Click"/>
+        <StackPanel Spacing="2">
+          <TextBlock x:Name="HeaderTitle" Text="Danh mục tài sản bàn giao · Phòng 101" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock x:Name="HeaderSub" Text="Quản lý nội thất, thiết bị, chìa khoá/thẻ từ — làm căn cứ đối chiếu khấu trừ cọc khi trả phòng"
+                     FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource CanvasBgBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+      <DockPanel>
+        <TextBlock x:Name="SummaryText" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
+        <Button Content="Đóng" Padding="18,7" HorizontalAlignment="Right" Click="Close_Click"/>
+      </DockPanel>
+    </Border>
+
+    <DockPanel Margin="22,14">
+      <!-- Add Asset Form -->
+      <Border DockPanel.Dock="Top" Background="{DynamicResource ToolbarSurfaceBrush}"
+              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="1.5*,10,0.55*,10,0.95*,10,0.95*,10,Auto">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="Tên tài sản / thiết bị *" FontSize="11.5" FontWeight="SemiBold"/>
+              <TextBox x:Name="AssetNameBox" Watermark="VD: Máy lạnh Daikin 1HP, Tủ lạnh, Thẻ từ..."/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="4">
+              <TextBlock Text="SL" FontSize="11.5" FontWeight="SemiBold"/>
+              <TextBox x:Name="QtyBox" Text="1"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4" Spacing="4">
+              <TextBlock Text="Tình trạng" FontSize="11.5" FontWeight="SemiBold"/>
+              <ComboBox x:Name="ConditionCombo" HorizontalAlignment="Stretch" SelectedIndex="0">
+                <ComboBoxItem Content="Tốt"/>
+                <ComboBoxItem Content="Bình thường"/>
+                <ComboBoxItem Content="Trầy xước"/>
+                <ComboBoxItem Content="Hư hỏng"/>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="6" Spacing="4">
+              <TextBlock Text="Giá đền bù (đ)" FontSize="11.5" FontWeight="SemiBold"/>
+              <TextBox x:Name="CompValueBox" Text="500000"/>
+            </StackPanel>
+            <Button Grid.Column="8" Content="+ Thêm tài sản" Classes="accent" VerticalAlignment="Bottom" Padding="15,8" Click="AddAsset_Click"/>
+          </Grid>
+          <TextBox x:Name="NoteBox" Watermark="Ghi chú hiện trạng khi bàn giao (VD: Remote còn mới, nệm không vết bẩn...)"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Asset List -->
+      <Border Classes="card" Padding="0" ClipToBounds="True">
+        <DataGrid x:Name="AssetsGrid" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" RowHeight="42">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="46"/>
+            <DataGridTextColumn Header="TÊN TÀI SẢN / NỘI THẤT" Binding="{Binding AssetName}" Width="1.5*" MinWidth="170"/>
+            <DataGridTextColumn Header="SL" Binding="{Binding Quantity}" Width="54"/>
+            <DataGridTextColumn Header="TÌNH TRẠNG" Binding="{Binding Condition}" Width="110"/>
+            <DataGridTextColumn Header="GIÁ ĐỀN BÙ" Binding="{Binding CompStr}" Width="115"/>
+            <DataGridTextColumn Header="GHI CHÚ HIỆN TRẠNG" Binding="{Binding Note}" Width="1.2*" MinWidth="140"/>
+            <DataGridTemplateColumn Header="CẬP NHẬT" Width="170">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <Button Content="Đổi TT" Padding="7,3" FontSize="11" ToolTip.Tip="Chuyển đổi tình trạng (Tốt / Trầy xước / Hư hỏng)"
+                            Tag="{Binding Id}" Click="CycleCondition_Click"/>
+                    <Button Content="Xoá" Classes="ghost" Foreground="{DynamicResource DangerTextBrush}"
+                            Padding="6,3" FontSize="11" Tag="{Binding Id}" Click="DeleteAsset_Click"/>
+                  </StackPanel>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Border>
+    </DockPanel>
+  </DockPanel>
+</Window>

@@ -2,17 +2,23 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="UniStayDesktop.Dialogs.InvoiceReceiptDialog"
         Title="In hoá đơn (Khổ K80)"
-        Width="440" Height="740" MinWidth="400" MinHeight="560"
+        Width="490" Height="750" MinWidth="430" MinHeight="560"
         CanResize="True"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource AppBackgroundBrush}">
   <DockPanel>
     <!-- Bottom Action Bar -->
     <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelSurfaceBrush}"
-            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="18,12">
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
-        <Button Content="Đóng" Padding="16,8" Click="Close_Click"/>
-        <Button Content="In hoá đơn (K80)" Classes="dark-pill" Padding="18,8" Click="Print_Click"/>
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="16,11">
+      <StackPanel Spacing="6">
+        <TextBlock x:Name="CopyStatusText" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource ForestBrush}"
+                   HorizontalAlignment="Center" IsVisible="False"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button Content="Đóng" Padding="13,7" FontSize="12" Click="Close_Click"/>
+          <Button Content="Lưu ảnh PNG" Padding="13,7" FontSize="12" Click="SavePng_Click"/>
+          <Button Content="Copy ảnh gửi Zalo" Classes="accent" Padding="14,7" FontSize="12" Click="CopyImageZalo_Click"/>
+          <Button Content="In K80" Classes="dark-pill" Padding="15,7" FontSize="12" Click="Print_Click"/>
+        </StackPanel>
       </StackPanel>
     </Border>
 
@@ -83,7 +89,7 @@
             <TextBlock x:Name="TrashAmountText" Text="30,000đ" FontSize="11.5" Foreground="#111827" HorizontalAlignment="Right"/>
           </DockPanel>
           <DockPanel x:Name="ParkingRow">
-            <TextBlock Text="Phí gửi xe / khác" FontSize="11.5" Foreground="#111827"/>
+            <TextBlock x:Name="ParkingLabelText" Text="Phí gửi xe / khác" FontSize="11.5" Foreground="#111827"/>
             <TextBlock x:Name="ParkingAmountText" Text="0đ" FontSize="11.5" Foreground="#111827" HorizontalAlignment="Right"/>
           </DockPanel>
 

@@ -17,6 +17,14 @@
 
     <TextBlock x:Name="QrStatusText" FontSize="11.5" Foreground="{DynamicResource ForestBrush}" IsVisible="False" TextWrapping="Wrap"/>
 
+    <Border x:Name="BlacklistAlertBanner" Background="#FEF2F2" BorderBrush="#DC2626" BorderThickness="1.5"
+            CornerRadius="9" Padding="12,9" IsVisible="False">
+      <StackPanel Spacing="2">
+        <TextBlock x:Name="BlacklistAlertTitle" Text="CẢNH BÁO DANH SÁCH ĐEN!" FontSize="12" FontWeight="Bold" Foreground="#DC2626"/>
+        <TextBlock x:Name="BlacklistAlertDetail" Text="" FontSize="11.5" Foreground="#991B1B" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
     <Grid ColumnDefinitions="*,14,*">
       <StackPanel Grid.Column="0" Spacing="5">
         <TextBlock Text="Chọn phòng trống" FontSize="12" FontWeight="SemiBold"/>
@@ -47,14 +55,14 @@
 
       <StackPanel Grid.Column="2" Spacing="5">
         <TextBlock Text="Số CCCD / CMND" FontSize="12" FontWeight="SemiBold"/>
-        <TextBox x:Name="IdCardBox" Watermark="12 số CCCD (ghi sổ CA)" CornerRadius="8"/>
+        <TextBox x:Name="IdCardBox" Watermark="12 số CCCD (ghi sổ CA)" CornerRadius="8" TextChanged="IdentityInput_Changed"/>
       </StackPanel>
     </Grid>
 
     <Grid ColumnDefinitions="*,14,*">
       <StackPanel Grid.Column="0" Spacing="5">
         <TextBlock Text="Số điện thoại" FontSize="12" FontWeight="SemiBold"/>
-        <TextBox x:Name="PhoneBox" Watermark="Không bắt buộc" CornerRadius="8"/>
+        <TextBox x:Name="PhoneBox" Watermark="Không bắt buộc" CornerRadius="8" TextChanged="IdentityInput_Changed"/>
       </StackPanel>
 
       <StackPanel Grid.Column="2" Spacing="5">

@@ -87,10 +87,10 @@
                   Background="{DynamicResource ForestSoftBrush}"
                   BorderBrush="#BFE3CE" BorderThickness="1">
             <StackPanel Spacing="4">
-              <TextBlock Text="Gói hiện tại: Kinh doanh" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
-              <TextBlock Text="Dùng thử đến 29/12/2026" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-              <Button Content="Thanh toán" Classes="accent" HorizontalAlignment="Stretch"
-                      HorizontalContentAlignment="Center" Margin="0,6,0,0" Padding="8,5" FontSize="12" Click="UpgradePlan_Click"/>
+              <TextBlock x:Name="SidebarPlanTitle" Text="Gói hiện tại: Kinh doanh" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="SidebarPlanSub" Text="Dùng thử 15 ngày" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+              <Button x:Name="SidebarPlanBtn" Content="Bản quyền &amp; Kích hoạt" Classes="accent" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" Margin="0,6,0,0" Padding="8,5" FontSize="11.5" Click="UpgradePlan_Click"/>
             </StackPanel>
           </Border>
 

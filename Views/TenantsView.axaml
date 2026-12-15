@@ -47,10 +47,14 @@
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
           <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding Status}" Width="96"/>
-          <DataGridTemplateColumn Header="THAO TÁC" Width="215">
+          <DataGridTemplateColumn Header="THAO TÁC" Width="265">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate>
                 <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Button Content="Đổi phòng" Classes="ghost" Padding="7,3" FontSize="11.5"
+                          Foreground="#0284C7" FontWeight="SemiBold"
+                          ToolTip.Tip="Chuyển phòng giữa kỳ (tự chốt điện lẻ &amp; cấn trừ cọc)"
+                          Tag="{Binding Id}" Click="TransferRoom_Click"/>
                   <Button Content="Thống kê" Classes="ghost" Padding="7,3" FontSize="11.5"
                           Foreground="{DynamicResource ForestBrush}" FontWeight="SemiBold"
                           ToolTip.Tip="Xem thống kê &amp; lịch sử thanh toán theo năm / tháng"

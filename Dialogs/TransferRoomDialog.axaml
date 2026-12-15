@@ -1,0 +1,74 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.TransferRoomDialog"
+        Title="Chuyển phòng giữa kỳ cho khách thuê tháng"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="560" SizeToContent="Height"
+        CanResize="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <StackPanel>
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
+      <StackPanel Spacing="2">
+        <TextBlock x:Name="TitleText" Text="Chuyển phòng cho khách thuê" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+        <TextBlock x:Name="SubText" Text="Chốt chỉ số điện phòng cũ, bù trừ chênh lệch cọc và chuyển toàn bộ hồ sơ + người ở chung sang phòng mới"
+                   FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <StackPanel Margin="22,16" Spacing="13">
+      <Grid ColumnDefinitions="*,14,*">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock Text="Phòng hiện tại" FontSize="12" FontWeight="SemiBold"/>
+          <TextBox x:Name="CurrentRoomBox" IsReadOnly="True" Background="{DynamicResource ToolbarSurfaceBrush}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock Text="Chọn phòng trống chuyển đến *" FontSize="12" FontWeight="SemiBold"/>
+          <ComboBox x:Name="TargetRoomCombo" HorizontalAlignment="Stretch" SelectionChanged="TargetRoom_Changed"/>
+        </StackPanel>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,12,*,12,*">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock Text="Điện cũ (phòng cũ)" FontSize="11.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="OldPrevMeterBox" Text="0" TextChanged="Recalc_Changed"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock Text="Điện chốt phòng cũ" FontSize="11.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="OldFinalMeterBox" Text="0" TextChanged="Recalc_Changed"/>
+        </StackPanel>
+        <StackPanel Grid.Column="4" Spacing="5">
+          <TextBlock Text="Điện đầu phòng mới" FontSize="11.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="NewInitMeterBox" Text="0"/>
+        </StackPanel>
+      </Grid>
+
+      <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="10" Padding="14,10">
+        <StackPanel Spacing="4">
+          <DockPanel>
+            <TextBlock Text="Chênh lệch tiền đặt cọc:" FontSize="12" Foreground="{DynamicResource ForestBrush}"/>
+            <TextBlock x:Name="DepositDiffText" Text="0đ" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <DockPanel>
+            <TextBlock Text="Tiền điện lẻ chốt phòng cũ:" FontSize="12" Foreground="{DynamicResource ForestBrush}"/>
+            <TextBlock x:Name="OldElecCostText" Text="0đ" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}" HorizontalAlignment="Right"/>
+          </DockPanel>
+          <Border Height="1" Background="#CBE8D8" Margin="0,3"/>
+          <DockPanel>
+            <TextBlock x:Name="NetActionLabel" Text="Tổng khách cần đóng thêm khi chuyển phòng:" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+            <TextBlock x:Name="NetActionAmount" Text="0đ" FontSize="15" FontWeight="ExtraBold" Foreground="{DynamicResource ForestBrush}" HorizontalAlignment="Right"/>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <CheckBox x:Name="OldRoomCleaningCheck" Content="Chuyển phòng cũ sang trạng thái Trống sẵn sàng đón khách mới" IsChecked="True" FontSize="12"/>
+      <CheckBox x:Name="CreateElecInvoiceCheck" Content="Tự tạo phiếu thu tiền điện lẻ phòng cũ (nếu có phát sinh kWh)" IsChecked="True" FontSize="12"/>
+    </StackPanel>
+
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button Content="Huỷ" Padding="16,8" Click="Cancel_Click"/>
+        <Button Content="Xác nhận chuyển phòng" Classes="accent" Padding="18,8" Click="Confirm_Click"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</Window>

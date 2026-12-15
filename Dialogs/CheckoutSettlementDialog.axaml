@@ -47,6 +47,11 @@
       </Grid>
 
       <!-- Deduction for Damage / Cleaning / Early Notice -->
+      <DockPanel>
+        <TextBlock Text="Đối chiếu hư hỏng tài sản bàn giao:" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <Button Content="Kiểm tra danh mục tài sản phòng" Classes="ghost" Foreground="{DynamicResource ForestBrush}" FontWeight="Bold"
+                Padding="8,3" FontSize="11.5" HorizontalAlignment="Right" Click="CheckRoomAssets_Click"/>
+      </DockPanel>
       <Grid ColumnDefinitions="*,12,1.4*">
         <StackPanel Grid.Column="0" Spacing="4">
           <TextBlock Text="(-) Khấu trừ hư hỏng / vệ sinh" FontSize="11.5" FontWeight="SemiBold"/>
@@ -73,10 +78,10 @@
     <!-- Footer -->
     <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
       <DockPanel>
-        <Button Content="🖨️  In Biên bản thanh lý A4" Click="PrintSettlementA4_Click"/>
+        <Button Content="In Biên bản thanh lý A4" Click="PrintSettlementA4_Click"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
           <Button Content="Huỷ" CornerRadius="18" Padding="16,8" Click="Cancel_Click"/>
-          <Button Content="✓  Xác nhận trả phòng" Classes="dark-pill" Click="Confirm_Click"/>
+          <Button Content="Xác nhận trả phòng" Classes="dark-pill" Click="Confirm_Click"/>
         </StackPanel>
       </DockPanel>
     </Border>

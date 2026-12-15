@@ -1,14 +1,14 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="UniStayDesktop.Dialogs.HourlyCheckoutDialog"
-        Title="Trả phòng &amp; Thanh toán tiền phòng"
+        Title="Trả phòng &amp; Thanh toán"
         Icon="avares://UniStayDesktop/Assets/logo.ico"
-        Width="480"
+        Width="530"
         SizeToContent="Height"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource PanelSurfaceBrush}">
-  <StackPanel Margin="22" Spacing="14">
+  <StackPanel Margin="22" Spacing="13">
     <DockPanel>
       <StackPanel Spacing="2">
         <TextBlock x:Name="TitleText" Text="Trả phòng P.101" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
@@ -20,7 +20,13 @@
       </Border>
     </DockPanel>
 
-    <!-- STAY TYPE & ROOM CHARGE ONLY -->
+    <!-- SURCHARGE NOTICE IF ANY -->
+    <Border x:Name="SurchargeBanner" Background="#FFF7ED" BorderBrush="#FDBA74" BorderThickness="1"
+            CornerRadius="8" Padding="10,7" IsVisible="False">
+      <TextBlock x:Name="SurchargeText" FontSize="11.5" FontWeight="SemiBold" Foreground="#C2410C" TextWrapping="Wrap"/>
+    </Border>
+
+    <!-- STAY TYPE & ROOM CHARGE -->
     <Grid ColumnDefinitions="*,14,*">
       <StackPanel Grid.Column="0" Spacing="5">
         <TextBlock Text="Hình thức tính tiền" FontSize="12" FontWeight="SemiBold"/>
@@ -32,17 +38,39 @@
       </StackPanel>
 
       <StackPanel Grid.Column="2" Spacing="5">
-        <TextBlock Text="Tiền phòng thanh toán (VNĐ)" FontSize="12" FontWeight="SemiBold"/>
+        <TextBlock Text="Tiền phòng (VNĐ)" FontSize="12" FontWeight="SemiBold"/>
         <TextBox x:Name="RoomChargeBox" CornerRadius="8" TextChanged="Recalc_Changed"/>
       </StackPanel>
     </Grid>
+
+    <!-- MINIBAR / DRINKS & PAYMENT METHOD -->
+    <Grid ColumnDefinitions="1.15*,14,*">
+      <StackPanel Grid.Column="0" Spacing="5">
+        <DockPanel>
+          <TextBlock Text="Đồ uống / Dịch vụ (VNĐ)" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <Button Content="+ Gọi món" Classes="ghost" Foreground="{DynamicResource ForestBrush}" FontWeight="Bold"
+                  Padding="6,1" FontSize="11.5" HorizontalAlignment="Right" Click="OrderMinibar_Click"/>
+        </DockPanel>
+        <TextBox x:Name="ServiceChargeBox" Text="0" CornerRadius="8" TextChanged="Recalc_Changed"/>
+      </StackPanel>
+
+      <StackPanel Grid.Column="2" Spacing="5">
+        <TextBlock Text="Hình thức thanh toán (Chốt ca)" FontSize="12" FontWeight="SemiBold"/>
+        <ComboBox x:Name="PaymentMethodCombo" HorizontalAlignment="Stretch" SelectedIndex="0" CornerRadius="8">
+          <ComboBoxItem Content="Tiền mặt"/>
+          <ComboBoxItem Content="Chuyển khoản"/>
+        </ComboBox>
+      </StackPanel>
+    </Grid>
+
+    <TextBlock x:Name="ServicesSummaryText" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="False" TextWrapping="Wrap"/>
 
     <!-- TOTAL SUMMARY -->
     <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="10" Padding="14,12">
       <DockPanel>
         <StackPanel Spacing="1" VerticalAlignment="Center">
-          <TextBlock Text="TỔNG TIỀN PHÒNG THANH TOÁN" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
-          <TextBlock Text="Đã bao gồm trọn gói (không tính điện, nước, phí khác)" FontSize="11" Foreground="{DynamicResource ForestBrush}" Opacity="0.8"/>
+          <TextBlock Text="TỔNG THANH TOÁN" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+          <TextBlock Text="Tiền phòng + đồ uống/dịch vụ (không tính điện, nước)" FontSize="11" Foreground="{DynamicResource ForestBrush}" Opacity="0.85"/>
         </StackPanel>
         <TextBlock x:Name="TotalAmountText" Text="0đ" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"
                    HorizontalAlignment="Right" VerticalAlignment="Center"/>
@@ -56,7 +84,7 @@
 
     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
       <Button Content="Đóng" Padding="14,8" FontSize="12" Click="Cancel_Click"/>
-      <Button Content="✓  Thanh toán &amp; Trả phòng" Classes="accent" Padding="18,8" FontSize="12" Click="Confirm_Click"/>
+      <Button Content="Thanh toán &amp; Trả phòng" Classes="accent" Padding="18,8" FontSize="12" Click="Confirm_Click"/>
     </StackPanel>
   </StackPanel>
 </Window>

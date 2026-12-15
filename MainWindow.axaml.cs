@@ -43,12 +43,25 @@ public partial class MainWindow : Window
         VersionFooterText.Text = $"Sổ Trọ v{AutoUpdateService.GetCurrentAppVersion()} · Avalonia Fluent UI (.NET 9)";
         _navButtons = new[] { NavDashboard, NavRooms, NavHourly, NavTenants, NavMeters, NavInvoices, NavExpenses, NavContracts, NavOperations, NavCompliance, NavRevenue, NavSettings, NavStaff };
         ApplyRolePermissions(role);
+        RefreshLicenseSidebar();
         LoadProperties();
         NavigateTo("Dashboard");
 
         Opened += (_, _) => StartAutoUpdateMonitor();
-        Closed += (_, _) => _updateCheckTimer?.Dispose();
+        Closed += (_, _) =>
+        {
+            _updateCheckTimer?.Dispose();
+            AutoBackupService.RunOnAppExitIfEnabled();
+        };
         KeyDown += MainWindow_KeyDown;
+    }
+
+    private void RefreshLicenseSidebar()
+    {
+        var lic = LicenseService.GetCurrentStatus();
+        SidebarPlanTitle.Text = lic.PlanName;
+        SidebarPlanSub.Text = lic.ExpiryLabel;
+        SidebarPlanBtn.Content = lic.IsTrial ? "Kích hoạt Bản quyền" : "Thông tin Bản quyền";
     }
 
     private bool _isCapturingScreenshots;
@@ -280,9 +293,14 @@ public partial class MainWindow : Window
         StatusText.Text = $"Đã tạo cơ sở mới #{idx}.";
     }
 
-    private void UpgradePlan_Click(object? sender, RoutedEventArgs e)
+    private async void UpgradePlan_Click(object? sender, RoutedEventArgs e)
     {
-        StatusText.Text = "Bạn đang dùng thử gói Kinh doanh (tối đa 3 nhân viên, không giới hạn phòng) đến 29/12/2026.";
+        var dlg = new LicenseDialog();
+        if (await dlg.ShowDialog<bool>(this))
+        {
+            RefreshLicenseSidebar();
+            StatusText.Text = "Đã cập nhật trạng thái bản quyền Sổ Trọ!";
+        }
     }
 
     private void StartAutoUpdateMonitor()

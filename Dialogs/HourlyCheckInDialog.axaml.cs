@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using UniStayDesktop.Models;
+using UniStayDesktop.Services;
 using ZXing.Windows.Compatibility;
 
 namespace UniStayDesktop.Dialogs;
@@ -61,9 +62,27 @@ public partial class HourlyCheckInDialog : Window
             GuestNameBox.Text = res.FullName;
 
         QrStatusText.Text = string.IsNullOrWhiteSpace(res.FullName)
-            ? $"✓ Đã quét mã: {res.IdCardNumber}"
-            : $"✓ Đã quét CCCD: {res.FullName} ({res.IdCardNumber})";
+            ? $"Đã quét mã: {res.IdCardNumber}"
+            : $"Đã quét CCCD: {res.FullName} ({res.IdCardNumber})";
         QrStatusText.IsVisible = true;
+        CheckBlacklistLive();
+    }
+
+    private void IdentityInput_Changed(object? sender, TextChangedEventArgs e) => CheckBlacklistLive();
+
+    private void CheckBlacklistLive()
+    {
+        var hit = AuditService.CheckBlacklist(IdCardBox.Text, PhoneBox.Text);
+        if (hit != null)
+        {
+            BlacklistAlertTitle.Text = $"CẢNH BÁO DANH SÁCH ĐEN ({hit.Severity.ToUpperInvariant()}) — {hit.FullName}";
+            BlacklistAlertDetail.Text = $"Lý do: {hit.Reason} (Ghi nhận ngày {hit.CreatedAt:dd/MM/yyyy})";
+            BlacklistAlertBanner.IsVisible = true;
+        }
+        else
+        {
+            BlacklistAlertBanner.IsVisible = false;
+        }
     }
 
     private void Cancel_Click(object? sender, RoutedEventArgs e) => Close(false);

@@ -26,9 +26,13 @@ public class Property
     public int FirstHoursCount { get; set; } = 2;            // Số giờ đầu (VD: 2 giờ đầu)
     public decimal FirstHoursPrice { get; set; } = 80000;    // Giá giờ đầu (VD: 80,000đ)
     public decimal ExtraHourPrice { get; set; } = 20000;     // Giá mỗi giờ tiếp theo (VD: 20,000đ)
-    public decimal OvernightPrice { get; set; } = 180000;    // Giá qua đêm (22h -> 12h hôm sau)
+    public decimal OvernightPrice { get; set; } = 180000;    // Giá qua đêm (21h -> 12h hôm sau)
     public decimal DailyPrice { get; set; } = 250000;        // Giá theo ngày (24h)
     public int RoundingMinutes { get; set; } = 15;           // Quá X phút làm tròn thêm 1 giờ
+    public int OvernightCheckInHour { get; set; } = 21;      // Giờ bắt đầu tính qua đêm (nhận sớm trước giờ này cộng phụ thu)
+    public int OvernightCheckOutHour { get; set; } = 12;     // Giờ trả phòng qua đêm hôm sau (trả muộn sau giờ này cộng phụ thu)
+    public decimal EarlyCheckInFeePerHour { get; set; } = 20000;
+    public decimal LateCheckOutFeePerHour { get; set; } = 20000;
 
     public List<Room> Rooms { get; set; } = new();
 }
@@ -274,9 +278,71 @@ public class HourlyStay
     public string ServicesSummary { get; set; } = string.Empty;
     public decimal TotalAmount => RoomCharge + ServiceCharge;
     public decimal PaidAmount { get; set; }
+    public string PaymentMethod { get; set; } = "Tiền mặt"; // Tiền mặt | Chuyển khoản
 
     public string Status { get; set; } = "Đang ở"; // Đang ở | Đã trả phòng
     public string Note { get; set; } = string.Empty;
+
+    public decimal EstimateSurcharge(Property p, DateTime atTime, out string surchargeNote)
+    {
+        surchargeNote = string.Empty;
+        if (StayType == "Qua đêm")
+        {
+            decimal surcharge = 0;
+            var parts = new List<string>();
+
+            // Phụ thu nhận phòng sớm trước giờ quy định qua đêm (VD nhận lúc 18h trong khi quy định 21h)
+            if (CheckInTime.Hour >= 12 && CheckInTime.Hour < p.OvernightCheckInHour)
+            {
+                double earlyMins = (new DateTime(CheckInTime.Year, CheckInTime.Month, CheckInTime.Day, p.OvernightCheckInHour, 0, 0) - CheckInTime).TotalMinutes;
+                int earlyHrs = (int)(earlyMins / 60) + (earlyMins % 60 > p.RoundingMinutes ? 1 : 0);
+                if (earlyHrs > 0 && p.EarlyCheckInFeePerHour > 0)
+                {
+                    decimal fee = earlyHrs * p.EarlyCheckInFeePerHour;
+                    surcharge += fee;
+                    parts.Add($"nhận sớm {earlyHrs}h (+{fee:N0}đ)");
+                }
+            }
+
+            // Phụ thu trả phòng muộn sau giờ trả qua đêm hôm sau (VD quy định 12h trưa)
+            DateTime stdCheckout = CheckInTime.Hour >= 12
+                ? CheckInTime.Date.AddDays(1).AddHours(p.OvernightCheckOutHour)
+                : CheckInTime.Date.AddHours(p.OvernightCheckOutHour);
+            if (atTime > stdCheckout)
+            {
+                double lateMins = (atTime - stdCheckout).TotalMinutes;
+                int lateHrs = (int)(lateMins / 60) + (lateMins % 60 > p.RoundingMinutes ? 1 : 0);
+                if (lateHrs > 0 && p.LateCheckOutFeePerHour > 0)
+                {
+                    decimal fee = lateHrs * p.LateCheckOutFeePerHour;
+                    surcharge += fee;
+                    parts.Add($"trả muộn {lateHrs}h (+{fee:N0}đ)");
+                }
+            }
+
+            if (parts.Count > 0)
+                surchargeNote = "Phụ thu: " + string.Join(", ", parts);
+            return surcharge;
+        }
+
+        if (StayType == "Theo ngày")
+        {
+            var elapsed = atTime - CheckInTime;
+            if (elapsed.TotalHours > 24)
+            {
+                int fullDays = (int)(elapsed.TotalHours / 24);
+                double remMins = (elapsed.TotalHours - fullDays * 24) * 60;
+                int lateHrs = (int)(remMins / 60) + (remMins % 60 > p.RoundingMinutes ? 1 : 0);
+                if (lateHrs > 0 && lateHrs <= 4 && p.LateCheckOutFeePerHour > 0)
+                {
+                    decimal fee = lateHrs * p.LateCheckOutFeePerHour;
+                    surchargeNote = $"Phụ thu quá {lateHrs}h (+{fee:N0}đ)";
+                    return fee;
+                }
+            }
+        }
+        return 0;
+    }
 
     public decimal EstimateRoomCharge(Property p, DateTime atTime)
     {
@@ -285,10 +351,16 @@ public class HourlyStay
 
         if (StayType == "Qua đêm")
         {
-            return p.OvernightPrice;
+            return p.OvernightPrice + EstimateSurcharge(p, atTime, out _);
         }
         if (StayType == "Theo ngày")
         {
+            var surcharge = EstimateSurcharge(p, atTime, out _);
+            if (surcharge > 0)
+            {
+                int fullDays = Math.Max(1, (int)(elapsed.TotalHours / 24));
+                return fullDays * p.DailyPrice + surcharge;
+            }
             int days = Math.Max(1, (int)Math.Ceiling(elapsed.TotalHours / 24.0));
             return days * p.DailyPrice;
         }
@@ -302,4 +374,73 @@ public class HourlyStay
         if (billedHours <= firstHrs) return p.FirstHoursPrice;
         return p.FirstHoursPrice + (billedHours - firstHrs) * p.ExtraHourPrice;
     }
+}
+
+public class MinibarItem
+{
+    public int Id { get; set; }
+    public int PropertyId { get; set; }
+    public string Name { get; set; } = string.Empty;       // VD: Nước suối Aquafina, Bò húc, Mì ly...
+    public string Unit { get; set; } = "Chai";             // Chai | Lon | Ly | Cái | Lượt
+    public decimal UnitPrice { get; set; } = 10000;
+    public int StockQty { get; set; } = 24;
+    public int MinStockAlert { get; set; } = 5;
+    public bool IsActive { get; set; } = true;
+}
+
+public class ShiftHandover
+{
+    public int Id { get; set; }
+    public int PropertyId { get; set; }
+    public string ShiftName { get; set; } = "Ca ngày";     // Ca sáng | Ca chiều | Ca đêm
+    public string HandoverStaff { get; set; } = string.Empty;
+    public string ReceiverStaff { get; set; } = string.Empty;
+    public DateTime StartTime { get; set; } = DateTime.Today.AddHours(6);
+    public DateTime EndTime { get; set; } = DateTime.Now;
+    public int StaysCount { get; set; }
+    public decimal OpeningCash { get; set; }               // Tiền mặt đầu ca
+    public decimal CashRevenue { get; set; }               // Doanh thu tiền mặt trong ca
+    public decimal TransferRevenue { get; set; }           // Doanh thu chuyển khoản VietQR
+    public decimal CashExpenses { get; set; }              // Chi tiền mặt trong ca
+    public decimal ExpectedClosingCash => OpeningCash + CashRevenue - CashExpenses;
+    public decimal ActualClosingCash { get; set; }         // Tiền mặt kiểm thực tế bàn giao
+    public decimal Difference => ActualClosingCash - ExpectedClosingCash;
+    public string Note { get; set; } = string.Empty;
+}
+
+public class BlacklistedGuest
+{
+    public int Id { get; set; }
+    public string FullName { get; set; } = string.Empty;
+    public string IdCardNumber { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string Reason { get; set; } = string.Empty;
+    public string Severity { get; set; } = "Cấm thuê";     // Cảnh báo | Cấm thuê
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public string CreatedBy { get; set; } = string.Empty;
+}
+
+public class RoomAsset
+{
+    public int Id { get; set; }
+    public int PropertyId { get; set; }
+    public int RoomId { get; set; }
+    public string AssetName { get; set; } = string.Empty;  // VD: Máy lạnh Inverter, Tủ lạnh, Thẻ từ...
+    public int Quantity { get; set; } = 1;
+    public string Condition { get; set; } = "Tốt";         // Tốt | Bình thường | Trầy xước | Hư hỏng
+    public decimal CompensationValue { get; set; }         // Giá trị đền bù tham khảo
+    public string Note { get; set; } = string.Empty;
+    public DateTime UpdatedAt { get; set; } = DateTime.Now;
+}
+
+public class AuditLog
+{
+    public int Id { get; set; }
+    public int PropertyId { get; set; }
+    public DateTime Timestamp { get; set; } = DateTime.Now;
+    public string ActorName { get; set; } = "Hệ thống";
+    public string ActorRole { get; set; } = "Quản lý";
+    public string Action { get; set; } = string.Empty;     // VD: Sửa chỉ số điện, Xoá hoá đơn, Giao ca...
+    public string Target { get; set; } = string.Empty;     // VD: Phòng 101, HD-0012
+    public string Details { get; set; } = string.Empty;
 }

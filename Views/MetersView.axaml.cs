@@ -12,6 +12,7 @@ using Avalonia.Platform.Storage;
 using Microsoft.EntityFrameworkCore;
 using UniStayDesktop.Data;
 using UniStayDesktop.Models;
+using UniStayDesktop.Services;
 
 namespace UniStayDesktop.Views;
 
@@ -362,6 +363,7 @@ public partial class MetersView : UserControl
         if (!string.IsNullOrEmpty(dlg.ImagePath)) reading.ImagePath = dlg.ImagePath;
         reading.Status = "Đã lưu";
         db.SaveChanges();
+        AuditService.Log("Chỉnh sửa chỉ số đồng hồ", $"P.{reading.Room?.Name} ({reading.Period})", $"Loại {reading.MeterType}: {reading.PreviousReading} → {reading.CurrentReading}", _propertyId);
         LoadMeters();
     }
 

@@ -69,6 +69,58 @@ public partial class SettingsView : UserControl
         var ownerStaff = db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault(s => s.Role == "Chủ nhà" || s.Role == "Quản lý")
                          ?? db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault();
         OwnerPhoneBox.Text = ownerStaff?.Phone ?? "0911112119";
+
+        var bkCfg = AutoBackupService.LoadConfig();
+        AutoBackupEnableCheck.IsChecked = bkCfg.Enabled;
+        AutoBackupFolderBox.Text = bkCfg.BackupFolder;
+        AutoBackupLastInfoText.Text = bkCfg.LastBackupAt.HasValue
+            ? $"Bản sao tự động gần nhất: {bkCfg.LastBackupAt.Value:HH:mm dd/MM/yyyy} · Giữ tối đa {bkCfg.MaxRetainedFiles} bản"
+            : $"Chưa có bản sao tự động · Sẽ lưu vào thư mục trên mỗi khi thoát phần mềm";
+    }
+
+    private async void PickAutoBackupFolder_Click(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+        var folders = await owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = "Chọn thư mục lưu Auto-Backup (Google Drive / OneDrive / USB)",
+            AllowMultiple = false
+        });
+        if (folders.Count > 0)
+        {
+            var local = folders[0].TryGetLocalPath();
+            if (!string.IsNullOrEmpty(local))
+                AutoBackupFolderBox.Text = local;
+        }
+    }
+
+    private void SaveAndRunAutoBackup_Click(object? sender, RoutedEventArgs e)
+    {
+        var cfg = AutoBackupService.LoadConfig();
+        cfg.Enabled = AutoBackupEnableCheck.IsChecked == true;
+        if (!string.IsNullOrWhiteSpace(AutoBackupFolderBox.Text))
+            cfg.BackupFolder = AutoBackupFolderBox.Text.Trim();
+        AutoBackupService.SaveConfig(cfg);
+
+        if (AutoBackupService.RunBackupNow(out string savedPath, out string err))
+        {
+            AutoBackupLastInfoText.Text = $"Đã sao lưu tự động lúc {DateTime.Now:HH:mm dd/MM/yyyy} → {savedPath}";
+            SavedAccountMsg.Text = $"Đã lưu cấu hình Auto-Backup & tạo bản dự phòng thành công: {Path.GetFileName(savedPath)}";
+            SavedAccountMsg.IsVisible = true;
+            AuditService.Log("Sao lưu CSDL tự động", Path.GetFileName(savedPath), $"Thư mục: {cfg.BackupFolder}", _propertyId);
+        }
+        else
+        {
+            SavedAccountMsg.Text = $"Lỗi Auto-Backup: {err}";
+            SavedAccountMsg.IsVisible = true;
+        }
+    }
+
+    private async void OpenLicense_Click(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+        var dlg = new LicenseDialog();
+        await dlg.ShowDialog<bool>(owner);
     }
 
     private void SaveElectric_Click(object? sender, RoutedEventArgs e)

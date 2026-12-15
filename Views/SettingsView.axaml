@@ -325,11 +325,26 @@
               </Grid>
 
               <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="0,14,0,0">
-                <StackPanel Spacing="10">
-                  <TextBlock Text="Sao lưu, Khôi phục &amp; Bàn giao phần mềm" FontSize="13.5" FontWeight="Bold"/>
+                <StackPanel Spacing="12">
+                  <TextBlock Text="Sao lưu, Tự động Backup định kỳ &amp; Bàn giao phần mềm" FontSize="13.5" FontWeight="Bold"/>
+
+                  <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                          BorderThickness="1" CornerRadius="10" Padding="14,12">
+                    <StackPanel Spacing="9">
+                      <CheckBox x:Name="AutoBackupEnableCheck" Content="Tự động sao lưu CSDL mỗi khi đóng phần mềm (xoay vòng 14 bản gần nhất)" IsChecked="True" FontWeight="SemiBold"/>
+                      <Grid ColumnDefinitions="*,8,Auto,8,Auto">
+                        <TextBox x:Name="AutoBackupFolderBox" Grid.Column="0" Watermark="Thư mục Google Drive / OneDrive / USB để lưu bản sao tự động"/>
+                        <Button Grid.Column="2" Content="Chọn thư mục…" Padding="12,7" FontSize="12" Click="PickAutoBackupFolder_Click"/>
+                        <Button Grid.Column="4" Content="Lưu cấu hình &amp; Backup ngay" Classes="dark-pill" Padding="14,7" FontSize="12" Click="SaveAndRunAutoBackup_Click"/>
+                      </Grid>
+                      <TextBlock x:Name="AutoBackupLastInfoText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                    </StackPanel>
+                  </Border>
+
                   <WrapPanel Orientation="Horizontal">
-                    <Button Content="Sao lưu dữ liệu (Backup .db)" CornerRadius="16" Padding="14,8" Margin="0,0,8,8" Click="BackupDb_Click"/>
+                    <Button Content="Sao lưu thủ công (.db)" CornerRadius="16" Padding="14,8" Margin="0,0,8,8" Click="BackupDb_Click"/>
                     <Button Content="Khôi phục từ file (.db)" CornerRadius="16" Padding="14,8" Margin="0,0,8,8" Click="RestoreDb_Click"/>
+                    <Button Content="Kích hoạt Bản quyền (License Key)" CornerRadius="16" Padding="14,8" Margin="0,0,8,8" Click="OpenLicense_Click"/>
                     <Button Content="Khởi tạo dữ liệu trống" Classes="danger" CornerRadius="16" Padding="14,8" Margin="0,0,8,8" Click="ResetEmptyDb_Click"/>
                   </WrapPanel>
                   <TextBlock x:Name="SavedAccountMsg" Foreground="{DynamicResource ForestBrush}" FontWeight="SemiBold" IsVisible="False" TextWrapping="Wrap"/>

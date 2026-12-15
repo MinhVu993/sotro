@@ -6,6 +6,7 @@ using Avalonia.Media;
 using UniStayDesktop.Data;
 using UniStayDesktop.Dialogs;
 using UniStayDesktop.Models;
+using UniStayDesktop.Services;
 
 namespace UniStayDesktop.Views;
 
@@ -163,7 +164,21 @@ public partial class RoomsView : UserControl
             Status = RoomStatus.Vacant
         });
         db.SaveChanges();
+        AuditService.Log("Thêm phòng mới", $"P.{dlg.RoomName}", $"{dlg.Zone} · Giá {dlg.MonthlyRent:N0}đ/th", _propertyId);
         LoadRooms();
+    }
+
+    private async void RoomAssets_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button btn || btn.Tag is not int id || TopLevel.GetTopLevel(this) is not Window owner) return;
+        using var db = new AppDbContext();
+        var room = db.Rooms.Find(id);
+        var prop = db.Properties.Find(_propertyId);
+        if (room == null || prop == null) return;
+        string tenantName = db.Tenants.FirstOrDefault(t => t.RoomId == id && !t.IsDeleted)?.FullName ?? "";
+
+        var dlg = new RoomAssetsDialog(room, prop, tenantName);
+        await dlg.ShowDialog(owner);
     }
 
     private void BulkAdd_Click(object? sender, RoutedEventArgs e)
@@ -187,6 +202,7 @@ public partial class RoomsView : UserControl
             });
         }
         db.SaveChanges();
+        AuditService.Log("Thêm tầng nhanh", $"{targetZone} · Tầng {nextFloor}", "Tạo 4 phòng mới", _propertyId);
         LoadRooms();
     }
 
@@ -243,6 +259,7 @@ public partial class RoomsView : UserControl
 
         room.Status = RoomStatus.Occupied;
         db.SaveChanges();
+        AuditService.Log("Nhận phòng thuê tháng", $"P.{room.Name}", "Chuyển trạng thái sang Đã thuê", _propertyId);
         LoadRooms();
     }
 
@@ -298,6 +315,7 @@ public partial class RoomsView : UserControl
 
         room.Status = RoomStatus.Vacant;
         db.SaveChanges();
+        AuditService.Log("Quyết toán trả phòng", $"P.{room.Name}", "Hoàn tất thanh lý & trả phòng về Trống", _propertyId);
         LoadRooms();
     }
 
@@ -334,6 +352,7 @@ public partial class RoomsView : UserControl
         room.Amenities = dlg.Amenities;
         room.Notes = dlg.Notes;
         db.SaveChanges();
+        AuditService.Log("Cập nhật phòng", $"P.{room.Name}", $"{room.Zone} · Giá {room.MonthlyRent:N0}đ/th", _propertyId);
         LoadRooms();
     }
 
@@ -347,8 +366,10 @@ public partial class RoomsView : UserControl
         var confirm = new ConfirmDialog("Xoá phòng", $"Bạn có chắc chắn muốn xoá Phòng {room.Name}? Dữ liệu phòng này sẽ bị xoá vĩnh viễn.");
         if (!await confirm.ShowDialog<bool>(owner)) return;
 
+        string deletedName = room.Name;
         db.Rooms.Remove(room);
         db.SaveChanges();
+        AuditService.Log("Xoá phòng", $"P.{deletedName}", "Xoá phòng khỏi cơ sở", _propertyId);
         LoadRooms();
     }
 }

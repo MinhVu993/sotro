@@ -1,0 +1,62 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.LicenseDialog"
+        Title="Kích hoạt Bản quyền Sổ Trọ"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="560" SizeToContent="Height"
+        CanResize="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <StackPanel>
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
+      <DockPanel>
+        <Border x:Name="StatusBadge" DockPanel.Dock="Right" Background="{DynamicResource ForestSoftBrush}"
+                CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
+          <TextBlock x:Name="StatusBadgeText" Text="Đang hoạt động" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+        </Border>
+        <StackPanel Spacing="2">
+          <TextBlock Text="Quản lý &amp; Kích hoạt Bản quyền Sổ Trọ" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock Text="Bản quyền gắn với Mã máy (Hardware ID) — bảo vệ phần mềm thương mại offline"
+                     FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <StackPanel Margin="22,16" Spacing="13">
+      <!-- Current Plan Summary -->
+      <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="10" Padding="14,12">
+        <StackPanel Spacing="4">
+          <TextBlock x:Name="CurrentPlanText" Text="Gói hiện tại: Dùng thử Kinh doanh" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+          <TextBlock x:Name="CurrentExpiryText" Text="Dùng thử 15 ngày" FontSize="12" Foreground="{DynamicResource ForestBrush}"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Hardware ID -->
+      <StackPanel Spacing="5">
+        <TextBlock Text="Mã máy của thiết bị này (gửi mã này để nhận License Key):" FontSize="12" FontWeight="SemiBold"/>
+        <Grid ColumnDefinitions="*,8,Auto">
+          <TextBox x:Name="HardwareIdBox" Grid.Column="0" IsReadOnly="True" FontWeight="Bold" Background="{DynamicResource ToolbarSurfaceBrush}"/>
+          <Button Grid.Column="2" Content="Sao chép Mã máy" Padding="14,7" FontSize="12" Click="CopyHwId_Click"/>
+        </Grid>
+      </StackPanel>
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="Tên cơ sở / Chủ sở hữu đăng ký" FontSize="12" FontWeight="SemiBold"/>
+        <TextBox x:Name="CustomerNameBox" Watermark="VD: Nhà trọ Khánh Duy"/>
+      </StackPanel>
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="Mã kích hoạt bản quyền (License Key)" FontSize="12" FontWeight="SemiBold"/>
+        <TextBox x:Name="LicenseKeyBox" Watermark="VD: STPR-20991231-XXXX-XXXX hoặc ST1Y-20271231-XXXX-XXXX"/>
+      </StackPanel>
+
+      <TextBlock x:Name="FeedbackText" FontSize="12" FontWeight="SemiBold" IsVisible="False" TextWrapping="Wrap"/>
+    </StackPanel>
+
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button Content="Đóng" Padding="16,8" Click="Close_Click"/>
+        <Button Content="Kích hoạt bản quyền" Classes="accent" Padding="18,8" Click="Activate_Click"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</Window>

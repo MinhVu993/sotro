@@ -6,6 +6,7 @@ using System.Text;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using UniStayDesktop.Controls;
 using UniStayDesktop.Models;
 using ZXing;
@@ -59,13 +60,14 @@ public partial class InvoiceReceiptDialog : Window
         ElecAmountText.Text = $"{_invoice.ElectricAmount:N0}đ";
 
         decimal parking = isShortStay
-            ? 0
+            ? _invoice.OtherFees
             : Math.Max(0, _invoice.OtherFees - _property.WaterUnitPrice - _property.WifiFee - _property.TrashFee);
         WaterAmountText.Text = $"{_property.WaterUnitPrice:N0}đ";
         WifiAmountText.Text = $"{_property.WifiFee:N0}đ";
         TrashAmountText.Text = $"{_property.TrashFee:N0}đ";
+        ParkingLabelText.Text = isShortStay ? "Đồ uống / Dịch vụ" : "Phí gửi xe / khác";
         ParkingAmountText.Text = $"{parking:N0}đ";
-        ParkingRow.IsVisible = !isShortStay && parking > 0;
+        ParkingRow.IsVisible = parking > 0;
 
         TotalAmountText.Text = $"{_invoice.TotalAmount:N0}đ";
         PaidAmountText.Text = $"{_invoice.PaidAmount:N0}đ";
@@ -125,7 +127,8 @@ public partial class InvoiceReceiptDialog : Window
             ? $@"<div class=""row""><span>Thời gian:</span><span>{E(_invoice.Note.Replace("Lưu trú ", "").Trim())}</span></div>"
             : $@"<div class=""row""><span>Hạn TT:</span><span>{_invoice.DueDate:dd/MM/yyyy}</span></div>";
         string lineItemsHtml = isShortStay
-            ? $@"<div class=""row""><span>Tiền phòng lưu trú</span><span>{_invoice.RoomRent:N0}đ</span></div>"
+            ? $@"<div class=""row""><span>Tiền phòng lưu trú</span><span>{_invoice.RoomRent:N0}đ</span></div>
+  {(_invoice.OtherFees > 0 ? $@"<div class=""row""><span>Đồ uống / Dịch vụ</span><span>{_invoice.OtherFees:N0}đ</span></div>" : "")}"
             : $@"<div class=""row""><span>Tiền phòng ({E(_invoice.Period)})</span><span>{_invoice.RoomRent:N0}đ</span></div>
   <div class=""row""><span>Tiền điện ({_invoice.ElectricKwh} kWh)</span><span>{_invoice.ElectricAmount:N0}đ</span></div>
   <div class=""row""><span>Tiền nước</span><span>{_property.WaterUnitPrice:N0}đ</span></div>
@@ -194,6 +197,34 @@ public partial class InvoiceReceiptDialog : Window
         var tempFile = Path.Combine(Path.GetTempPath(), $"SoTro_PhieuThu_HD{_invoice.Id:D4}.html");
         File.WriteAllText(tempFile, html, Encoding.UTF8);
         Process.Start(new ProcessStartInfo(tempFile) { UseShellExecute = true });
+    }
+
+    private void CopyImageZalo_Click(object? sender, RoutedEventArgs e)
+    {
+        using var cardBmp = ClipboardImageHelper.RenderInvoiceCardBitmap(_invoice, _property);
+        bool ok = ClipboardImageHelper.CopyBitmapToClipboard(cardBmp);
+        CopyStatusText.Text = ok
+            ? "Đã copy ảnh Phiếu thu + VietQR! Mở Zalo khách nhấn Ctrl + V để gửi ngay."
+            : "Không thể truy cập Clipboard của Windows.";
+        CopyStatusText.IsVisible = true;
+    }
+
+    private async void SavePng_Click(object? sender, RoutedEventArgs e)
+    {
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Lưu ảnh phiếu thu PNG",
+            SuggestedFileName = $"PhieuThu_P{_invoice.Room?.Name}_HD{_invoice.Id:D4}.png",
+            FileTypeChoices = new[] { new FilePickerFileType("Ảnh PNG") { Patterns = new[] { "*.png" } } }
+        });
+        if (file == null) return;
+        var path = file.TryGetLocalPath();
+        if (string.IsNullOrEmpty(path)) return;
+
+        using var cardBmp = ClipboardImageHelper.RenderInvoiceCardBitmap(_invoice, _property);
+        cardBmp.Save(path, ImageFormat.Png);
+        CopyStatusText.Text = $"Đã lưu ảnh phiếu thu: {file.Name}";
+        CopyStatusText.IsVisible = true;
     }
 
     private void Close_Click(object? sender, RoutedEventArgs e) => Close();

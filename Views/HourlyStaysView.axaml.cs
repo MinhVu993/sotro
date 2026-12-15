@@ -14,6 +14,7 @@ using Microsoft.EntityFrameworkCore;
 using UniStayDesktop.Data;
 using UniStayDesktop.Dialogs;
 using UniStayDesktop.Models;
+using UniStayDesktop.Services;
 
 namespace UniStayDesktop.Views;
 
@@ -325,9 +326,9 @@ public partial class HourlyStaysView : UserControl
         {
             var elapsed = now - stay.CheckInTime;
             if (elapsed.TotalMinutes < 0) elapsed = TimeSpan.Zero;
-            decimal est = stay.EstimateRoomCharge(prop, now);
+            decimal est = stay.EstimateRoomCharge(prop, now) + stay.ServiceCharge;
 
-            var mid = new StackPanel { Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+            var mid = new StackPanel { Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
             mid.Children.Add(new TextBlock
             {
                 Text = string.IsNullOrEmpty(stay.IdCardNumber)
@@ -338,6 +339,17 @@ public partial class HourlyStaysView : UserControl
                 Foreground = new SolidColorBrush(Color.Parse("#18181B")),
                 TextTrimming = TextTrimming.CharacterEllipsis
             });
+
+            if (stay.ServiceCharge > 0)
+            {
+                mid.Children.Add(new TextBlock
+                {
+                    Text = $"Đồ uống/DV: +{stay.ServiceCharge:N0}đ ({stay.ServicesSummary})",
+                    FontSize = 11,
+                    Foreground = new SolidColorBrush(Color.Parse("#145338")),
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                });
+            }
 
             var timerStrip = new Border
             {
@@ -371,19 +383,50 @@ public partial class HourlyStaysView : UserControl
             Grid.SetRow(mid, 1);
             layout.Children.Add(mid);
 
+            var bottomStack = new StackPanel { Spacing = 5 };
+            var quickRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,6,*") };
+
+            int stayId = stay.Id;
+            var drinkBtn = new Button
+            {
+                Content = "+ Đồ uống",
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                Padding = new Thickness(6, 4),
+                FontSize = 11
+            };
+            drinkBtn.Click += async (_, _) => await HandleOrderMinibarAsync(stayId);
+            Grid.SetColumn(drinkBtn, 0);
+
+            var moveBtn = new Button
+            {
+                Content = "Đổi phòng",
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                Padding = new Thickness(6, 4),
+                FontSize = 11
+            };
+            moveBtn.Click += async (_, _) => await HandleMoveRoomAsync(stayId);
+            Grid.SetColumn(moveBtn, 2);
+
+            quickRow.Children.Add(drinkBtn);
+            quickRow.Children.Add(moveBtn);
+
             var checkoutBtn = new Button
             {
-                Content = "✓  Trả phòng & Thu tiền phòng",
+                Content = "Trả phòng & Thu tiền",
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Center,
                 Padding = new Thickness(10, 6),
                 FontSize = 12
             };
             checkoutBtn.Classes.Add("accent");
-            int stayId = stay.Id;
             checkoutBtn.Click += async (_, _) => await HandleCheckoutAsync(stayId);
-            Grid.SetRow(checkoutBtn, 2);
-            layout.Children.Add(checkoutBtn);
+
+            bottomStack.Children.Add(quickRow);
+            bottomStack.Children.Add(checkoutBtn);
+            Grid.SetRow(bottomStack, 2);
+            layout.Children.Add(bottomStack);
         }
         else if (room.Status == RoomStatus.Cleaning)
         {
@@ -566,9 +609,141 @@ public partial class HourlyStaysView : UserControl
         prop.RoundingMinutes = dlg.RoundingMinutes;
         prop.OvernightPrice = dlg.OvernightPrice;
         prop.DailyPrice = dlg.DailyPrice;
+        prop.OvernightCheckInHour = dlg.OvernightCheckInHour;
+        prop.OvernightCheckOutHour = dlg.OvernightCheckOutHour;
+        prop.EarlyCheckInFeePerHour = dlg.EarlyCheckInFeePerHour;
+        prop.LateCheckOutFeePerHour = dlg.LateCheckOutFeePerHour;
         db.SaveChanges();
 
-        ExportStatusText.Text = "✓ Đã cập nhật bảng giá nhà nghỉ!";
+        AuditService.Log("Cập nhật bảng giá nhà nghỉ", prop.Name, $"Giờ đầu {prop.FirstHoursPrice:N0}đ · Qua đêm {prop.OvernightPrice:N0}đ · Ngày {prop.DailyPrice:N0}đ", _propertyId);
+        ExportStatusText.Text = "Đã cập nhật bảng giá nhà nghỉ!";
+        ExportStatusText.IsVisible = true;
+        LoadBoard();
+    }
+
+    private async void ShiftHandover_Click(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+        var dlg = new ShiftHandoverDialog(_propertyId);
+        await dlg.ShowDialog(owner);
+    }
+
+    private async void OpenMinibarStock_Click(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+        var dlg = new MinibarDialog(_propertyId, null);
+        await dlg.ShowDialog(owner);
+    }
+
+    private async void OpenBlacklist_Click(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+        var dlg = new BlacklistDialog();
+        await dlg.ShowDialog(owner);
+    }
+
+    private async System.Threading.Tasks.Task HandleOrderMinibarAsync(int stayId)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+        var dlg = new MinibarDialog(_propertyId, stayId);
+        if (await dlg.ShowDialog<bool>(owner))
+        {
+            ExportStatusText.Text = "Đã cộng đồ uống / dịch vụ vào phòng.";
+            ExportStatusText.IsVisible = true;
+            LoadBoard();
+        }
+    }
+
+    private async System.Threading.Tasks.Task HandleMoveRoomAsync(int stayId)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+        using var db = new AppDbContext();
+        var stay = db.HourlyStays.Include(s => s.Room).FirstOrDefault(s => s.Id == stayId);
+        if (stay == null) return;
+
+        var vacantRooms = db.Rooms
+            .Where(r => r.PropertyId == _propertyId && r.Status == RoomStatus.Vacant && r.Id != stay.RoomId)
+            .OrderBy(r => r.Floor).ThenBy(r => r.Name)
+            .ToList();
+
+        if (!vacantRooms.Any())
+        {
+            ExportStatusText.Text = "Không còn phòng trống nào khác để đổi phòng.";
+            ExportStatusText.IsVisible = true;
+            return;
+        }
+
+        // Compact inline room selector window
+        var win = new Window
+        {
+            Title = $"Đổi phòng lưu trú — P.{stay.Room?.Name}",
+            Width = 420,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = Brushes.White
+        };
+
+        var combo = new ComboBox
+        {
+            ItemsSource = vacantRooms.Select(r => $"Phòng {r.Name} (Tầng {r.Floor} · {r.Zone})").ToList(),
+            SelectedIndex = 0,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch
+        };
+        var cleanOldCheck = new CheckBox
+        {
+            Content = "Đánh dấu phòng cũ sang trạng thái Đang dọn",
+            IsChecked = true,
+            FontSize = 12
+        };
+
+        bool confirmed = false;
+        var okBtn = new Button { Content = "Xác nhận đổi phòng", Padding = new Thickness(16, 7) };
+        okBtn.Classes.Add("dark-pill");
+        okBtn.Click += (_, _) => { confirmed = true; win.Close(); };
+        var cancelBtn = new Button { Content = "Huỷ", Padding = new Thickness(14, 7) };
+        cancelBtn.Click += (_, _) => win.Close();
+
+        var btnRow = new StackPanel
+        {
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
+            Spacing = 8,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
+            Children = { cancelBtn, okBtn }
+        };
+
+        win.Content = new StackPanel
+        {
+            Margin = new Thickness(22),
+            Spacing = 12,
+            Children =
+            {
+                new TextBlock { Text = $"Đổi phòng cho khách {stay.GuestName}", FontSize = 16, FontWeight = FontWeight.Bold },
+                new TextBlock { Text = $"Giữ nguyên giờ nhận phòng ({stay.CheckInTime:HH:mm dd/MM}) và đồ uống đã gọi.", FontSize = 11.5, Foreground = new SolidColorBrush(Color.Parse("#667B70")) },
+                new TextBlock { Text = "Chọn phòng trống mới:", FontSize = 12, FontWeight = FontWeight.SemiBold },
+                combo,
+                cleanOldCheck,
+                btnRow
+            }
+        };
+
+        await win.ShowDialog(owner);
+        if (!confirmed || combo.SelectedIndex < 0) return;
+
+        var targetRoom = vacantRooms[combo.SelectedIndex];
+        string oldName = stay.Room?.Name ?? $"#{stay.RoomId}";
+        if (stay.Room != null)
+            stay.Room.Status = cleanOldCheck.IsChecked == true ? RoomStatus.Cleaning : RoomStatus.Vacant;
+
+        var newRoomEntity = db.Rooms.Find(targetRoom.Id);
+        if (newRoomEntity != null)
+            newRoomEntity.Status = RoomStatus.Occupied;
+
+        stay.RoomId = targetRoom.Id;
+        db.SaveChanges();
+
+        AuditService.Log("Đổi phòng lưu trú", $"P.{oldName} → P.{targetRoom.Name}", $"Khách {stay.GuestName} (nhận lúc {stay.CheckInTime:HH:mm})", _propertyId);
+        ExportStatusText.Text = $"Đã chuyển khách {stay.GuestName} từ P.{oldName} sang P.{targetRoom.Name}.";
         ExportStatusText.IsVisible = true;
         LoadBoard();
     }
@@ -627,13 +802,18 @@ public partial class HourlyStaysView : UserControl
         stay.StayType = dlg.SelectedStayType;
         stay.CheckOutTime = dlg.CheckOutTime;
         stay.RoomCharge = dlg.RoomCharge;
-        stay.ServiceCharge = 0;
-        stay.ServicesSummary = string.Empty;
-        stay.PaidAmount = stay.RoomCharge;
+        stay.ServiceCharge = dlg.ServiceCharge;
+        stay.ServicesSummary = dlg.ServicesSummary;
+        stay.PaymentMethod = dlg.PaymentMethod;
+        stay.PaidAmount = stay.RoomCharge + stay.ServiceCharge;
         stay.Status = "Đã trả phòng";
 
         if (stay.Room != null)
             stay.Room.Status = dlg.SetRoomCleaning ? RoomStatus.Cleaning : RoomStatus.Vacant;
+
+        string serviceNote = stay.ServiceCharge > 0 && !string.IsNullOrEmpty(stay.ServicesSummary)
+            ? $" · Minibar: {stay.ServicesSummary}"
+            : "";
 
         var inv = new Invoice
         {
@@ -644,14 +824,16 @@ public partial class HourlyStaysView : UserControl
             RoomRent = stay.RoomCharge,
             ElectricKwh = 0,
             ElectricAmount = 0,
-            OtherFees = 0,
+            OtherFees = stay.ServiceCharge,
             PaidAmount = stay.PaidAmount,
             DueDate = dlg.CheckOutTime.Date,
             Status = InvoiceStatus.Paid,
-            Note = $"Lưu trú {stay.StayType} ({stay.CheckInTime:HH:mm} - {dlg.CheckOutTime:HH:mm})"
+            Note = $"Lưu trú {stay.StayType} ({stay.CheckInTime:HH:mm} - {dlg.CheckOutTime:HH:mm}) · {stay.PaymentMethod}{serviceNote}"
         };
         db.Invoices.Add(inv);
         db.SaveChanges();
+
+        AuditService.Log("Trả phòng ngắn hạn", $"P.{stay.Room?.Name}", $"{stay.GuestName} · Tổng {stay.PaidAmount:N0}đ ({stay.PaymentMethod})", _propertyId);
 
         LoadBoard();
 
@@ -671,9 +853,9 @@ public partial class HourlyStaysView : UserControl
         if (TopLevel.GetTopLevel(this) is not Window owner) return;
         var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Xuất sổ lưu trú ngắn hạn (Công an)",
-            SuggestedFileName = $"SoLuuTru_NhaNghi_{DateTime.Today:yyyyMMdd}.csv",
-            FileTypeChoices = new[] { new FilePickerFileType("Excel CSV") { Patterns = new[] { "*.csv" } } }
+            Title = "Xuất danh sách lưu trú chuẩn ASM (Bộ Công an)",
+            SuggestedFileName = $"ASM_KhaiBaoLuuTru_{DateTime.Today:yyyyMMdd}.csv",
+            FileTypeChoices = new[] { new FilePickerFileType("Excel CSV (Chuẩn ASM)") { Patterns = new[] { "*.csv" } } }
         });
         if (file == null) return;
 
@@ -684,21 +866,22 @@ public partial class HourlyStaysView : UserControl
             .ToList();
 
         var sb = new StringBuilder();
-        sb.AppendLine("SỔ KHAI BÁO LƯU TRÚ NGẮN HẠN (NHÀ NGHỈ / THUÊ GIỜ)");
-        sb.AppendLine("STT,Phòng,Họ tên khách,Số CCCD,SĐT,Hình thức,Giờ vào,Giờ ra,Tiền phòng,Trạng thái,Ghi chú");
+        sb.AppendLine("STT,HoVaTen,LoaiGiayTo,SoDinhDanh_CCCD,SoDienThoai,QuocTich,TenPhong,HinhThucLuuTru,ThoiGianDen,ThoiGianDi,LyDoLuuTru,TrangThai,GhiChu");
         int idx = 1;
         foreach (var s in list)
         {
             string rName = s.Room != null ? $"P.{s.Room.Name}" : $"#{s.RoomId}";
-            string co = s.CheckOutTime.HasValue ? s.CheckOutTime.Value.ToString("HH:mm dd/MM/yyyy") : "";
-            sb.AppendLine($"{idx++},{rName},\"{s.GuestName}\",\"{s.IdCardNumber}\",\"{s.Phone}\",{s.StayType},{s.CheckInTime:HH:mm dd/MM/yyyy},{co},{s.RoomCharge:0},{s.Status},\"{s.Note}\"");
+            string co = s.CheckOutTime.HasValue ? s.CheckOutTime.Value.ToString("dd/MM/yyyy HH:mm") : "";
+            string cccd = string.IsNullOrEmpty(s.IdCardNumber) ? "" : $"'{s.IdCardNumber}";
+            string phone = string.IsNullOrEmpty(s.Phone) ? "" : $"'{s.Phone}";
+            sb.AppendLine($"{idx++},\"{s.GuestName}\",CCCD,\"{cccd}\",\"{phone}\",Việt Nam,{rName},{s.StayType},{s.CheckInTime:dd/MM/yyyy HH:mm},{co},Lưu trú du lịch/công tác,{s.Status},\"{s.Note}\"");
         }
 
         await using var stream = await file.OpenWriteAsync();
         await using var writer = new StreamWriter(stream, new UTF8Encoding(true));
         await writer.WriteAsync(sb.ToString());
 
-        ExportStatusText.Text = $"✓ Đã xuất sổ lưu trú: {file.Name}";
+        ExportStatusText.Text = $"Đã xuất file chuẩn ASM Bộ Công an: {file.Name}";
         ExportStatusText.IsVisible = true;
     }
 }

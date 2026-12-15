@@ -4,9 +4,11 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Microsoft.EntityFrameworkCore;
+using UniStayDesktop.Controls;
 using UniStayDesktop.Data;
 using UniStayDesktop.Dialogs;
 using UniStayDesktop.Models;
+using UniStayDesktop.Services;
 
 namespace UniStayDesktop.Views;
 
@@ -187,7 +189,36 @@ public partial class InvoicesView : UserControl
         inv.SentToTenant = true;
         db.SaveChanges();
         LoadInvoices();
-        ShowToast($"✓ Đã chép tin nhắn Zalo cho P.{inv.Room?.Name} (Ctrl+V để dán gửi khách).");
+        ShowToast($"Đã chép tin nhắn Zalo cho P.{inv.Room?.Name} (Ctrl+V để dán gửi khách).");
+    }
+
+    private void CopyQrImageZalo_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button btn || btn.Tag is not int id) return;
+        using var db = new AppDbContext();
+        var inv = db.Invoices.Include(i => i.Room).FirstOrDefault(i => i.Id == id);
+        var prop = db.Properties.Find(_propertyId);
+        if (inv == null || prop == null) return;
+
+        using var cardBmp = ClipboardImageHelper.RenderInvoiceCardBitmap(inv, prop);
+        if (ClipboardImageHelper.CopyBitmapToClipboard(cardBmp))
+        {
+            inv.SentToTenant = true;
+            db.SaveChanges();
+            LoadInvoices();
+            ShowToast($"Đã copy ảnh Phiếu thu + VietQR của P.{inv.Room?.Name}! Mở Zalo nhấn Ctrl + V để gửi.");
+        }
+    }
+
+    private async void BankReconcile_Click(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+        var dlg = new BankReconcileDialog(_propertyId);
+        if (await dlg.ShowDialog<bool>(owner))
+        {
+            LoadInvoices();
+            ShowToast($"Đã tự động gạch nợ thành công {dlg.ReconciledCount} hoá đơn từ sao kê ngân hàng!");
+        }
     }
 
     private void CreateInvoice_Click(object? sender, RoutedEventArgs e)
@@ -211,20 +242,55 @@ public partial class InvoicesView : UserControl
 
         int created = 0;
         int missingMeterRooms = 0;
+        int proratedRooms = 0;
+
+        // Parse period MM/yyyy for prorated rent calculation
+        int pMonth = DateTime.Today.Month;
+        int pYear = DateTime.Today.Year;
+        var pParts = targetPeriod.Split('/');
+        if (pParts.Length == 2 && int.TryParse(pParts[0], out var pm) && int.TryParse(pParts[1], out var py))
+        {
+            pMonth = pm;
+            pYear = py;
+        }
+        int daysInPeriod = DateTime.DaysInMonth(pYear, pMonth);
 
         foreach (var r in occupiedRooms.Where(r => !existingRoomIds.Contains(r.Id)))
         {
             var tenant = db.Tenants.FirstOrDefault(t => t.RoomId == r.Id && !t.IsDeleted);
-            var meter = db.MeterReadings.FirstOrDefault(m => m.RoomId == r.Id && m.Period == targetPeriod);
+            var meter = db.MeterReadings.FirstOrDefault(m => m.RoomId == r.Id && m.Period == targetPeriod && m.MeterType == "Electric");
             if (meter == null) missingMeterRooms++;
 
-            // NEVER fabricate 100 kWh when meter reading is missing! Use 0 and warn the landlord.
             int kwh = meter?.Consumption ?? 0;
             decimal elecAmt = kwh * prop.ElectricUnitPrice;
 
             int occupants = Math.Max(1, tenant?.OccupantsCount ?? 1);
             int vehicles = Math.Max(0, tenant?.VehiclesCount ?? 0);
-            decimal other = (prop.WaterUnitPrice * occupants) + prop.WifiFee + prop.TrashFee + (prop.ParkingFeePerVehicle * vehicles);
+
+            decimal waterAmt;
+            if (prop.WaterPricingMode.Contains("m³", StringComparison.OrdinalIgnoreCase))
+            {
+                var waterMeter = db.MeterReadings.FirstOrDefault(m => m.RoomId == r.Id && m.Period == targetPeriod && m.MeterType == "Water");
+                waterAmt = (waterMeter?.Consumption ?? 0) * prop.WaterPricePerM3;
+            }
+            else
+            {
+                waterAmt = prop.WaterUnitPrice * occupants;
+            }
+
+            decimal other = waterAmt + prop.WifiFee + prop.TrashFee + (prop.ParkingFeePerVehicle * vehicles);
+
+            // Tính tiền phòng lẻ ngày (Prorated Rent) nếu khách mới vào ở giữa tháng của kỳ phát hành
+            decimal roomRent = r.MonthlyRent;
+            var notes = new System.Collections.Generic.List<string>();
+            if (tenant != null && tenant.MoveInDate.Year == pYear && tenant.MoveInDate.Month == pMonth && tenant.MoveInDate.Day > 1)
+            {
+                int stayedDays = Math.Max(1, daysInPeriod - tenant.MoveInDate.Day + 1);
+                roomRent = Math.Round((r.MonthlyRent / daysInPeriod) * stayedDays / 1000m) * 1000m;
+                notes.Add($"Tính lẻ {stayedDays}/{daysInPeriod} ngày (vào {tenant.MoveInDate:dd/MM})");
+                proratedRooms++;
+            }
+            if (meter == null) notes.Add("Chưa có chỉ số điện kỳ này");
 
             db.Invoices.Add(new Invoice
             {
@@ -232,7 +298,7 @@ public partial class InvoicesView : UserControl
                 RoomId = r.Id,
                 TenantName = tenant?.FullName ?? "Khách thuê",
                 Period = targetPeriod,
-                RoomRent = r.MonthlyRent,
+                RoomRent = roomRent,
                 ElectricKwh = kwh,
                 ElectricAmount = elecAmt,
                 OtherFees = other,
@@ -240,15 +306,19 @@ public partial class InvoicesView : UserControl
                 DueDate = DateTime.Today.AddDays(5),
                 SentToTenant = false,
                 Status = InvoiceStatus.Unpaid,
-                Note = meter == null ? "Chưa có chỉ số điện kỳ này" : ""
+                Note = string.Join(" · ", notes)
             });
             created++;
         }
         db.SaveChanges();
         LoadInvoices();
 
+        string extraMsg = "";
+        if (proratedRooms > 0) extraMsg += $" ({proratedRooms} phòng tính lẻ ngày)";
+        if (missingMeterRooms > 0) extraMsg += $" ({missingMeterRooms} phòng chưa ghi điện)";
+
         ShowToast(created > 0
-            ? $"✓ Đã phát hành {created} hoá đơn kỳ {targetPeriod}" + (missingMeterRooms > 0 ? $" (⚠️ {missingMeterRooms} phòng chưa ghi điện = 0 kWh)" : "")
+            ? $"Đã phát hành {created} hoá đơn kỳ {targetPeriod}{extraMsg}"
             : $"Tất cả phòng đang thuê đã có hoá đơn kỳ {targetPeriod}.");
     }
 

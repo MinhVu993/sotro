@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using UniStayDesktop.Data;
 using UniStayDesktop.Dialogs;
 using UniStayDesktop.Models;
+using UniStayDesktop.Services;
 
 namespace UniStayDesktop.Views;
 
@@ -192,6 +193,33 @@ public partial class TenantsView : UserControl
         await dlg.ShowDialog(owner);
     }
 
+    private async void TransferRoom_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button btn || btn.Tag is not int tenantId) return;
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+
+        using var db = new AppDbContext();
+        var tenant = db.Tenants.Include(t => t.Room).FirstOrDefault(t => t.Id == tenantId);
+        var prop = db.Properties.Find(_propertyId);
+        if (tenant == null || prop == null || tenant.Room == null)
+        {
+            return;
+        }
+
+        var vacantRooms = db.Rooms
+            .Where(r => r.PropertyId == _propertyId && r.Status == RoomStatus.Vacant && r.Id != tenant.RoomId)
+            .OrderBy(r => r.Floor).ThenBy(r => r.Name)
+            .ToList();
+
+        if (!vacantRooms.Any()) return;
+
+        var dlg = new TransferRoomDialog(tenant, tenant.Room, prop, vacantRooms);
+        if (await dlg.ShowDialog<bool>(owner))
+        {
+            LoadTenants();
+        }
+    }
+
     private async void ManageRoommates_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.Tag is int tenantId && TopLevel.GetTopLevel(this) is Window owner)
@@ -212,6 +240,7 @@ public partial class TenantsView : UserControl
             {
                 t.IsDeleted = !t.IsDeleted;
                 db.SaveChanges();
+                AuditService.Log(t.IsDeleted ? "Xoá khách thuê" : "Khôi phục khách thuê", t.FullName, $"SĐT: {t.Phone}", _propertyId);
                 LoadTenants();
             }
         }

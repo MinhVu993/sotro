@@ -41,6 +41,18 @@ public partial class CheckoutSettlementDialog : Window
         if (_isReady) Recalc();
     }
 
+    private async void CheckRoomAssets_Click(object? sender, RoutedEventArgs e)
+    {
+        var dlg = new RoomAssetsDialog(_room, _property, _tenantName);
+        await dlg.ShowDialog(this);
+        if (dlg.DamagedCompensationTotal > 0)
+        {
+            DeductionBox.Text = dlg.DamagedCompensationTotal.ToString("0");
+            ReasonBox.Text = dlg.DamagedSummary;
+            Recalc();
+        }
+    }
+
     private (int kwh, decimal elecCost, decimal deduction, decimal netRefund) Compute()
     {
         int oldM = int.TryParse(OldMeterBox.Text, out var o) ? o : 0;

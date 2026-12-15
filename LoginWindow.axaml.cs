@@ -6,6 +6,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using UniStayDesktop.Data;
+using UniStayDesktop.Services;
 
 namespace UniStayDesktop;
 
@@ -86,6 +87,9 @@ public partial class LoginWindow : Window
                 ErrorText.IsVisible = true;
                 return;
             }
+
+            AuditService.SetSession(displayName, role);
+            AuditService.Log("Đăng nhập hệ thống", displayName, $"Đăng nhập với vai trò {role}");
 
             var main = new MainWindow(displayName, role);
             if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)

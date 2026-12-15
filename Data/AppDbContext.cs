@@ -22,6 +22,11 @@ public class AppDbContext : DbContext
     public DbSet<RoomBooking> RoomBookings => Set<RoomBooking>();
     public DbSet<PriceHistory> PriceHistories => Set<PriceHistory>();
     public DbSet<HourlyStay> HourlyStays => Set<HourlyStay>();
+    public DbSet<MinibarItem> MinibarItems => Set<MinibarItem>();
+    public DbSet<ShiftHandover> ShiftHandovers => Set<ShiftHandover>();
+    public DbSet<BlacklistedGuest> BlacklistedGuests => Set<BlacklistedGuest>();
+    public DbSet<RoomAsset> RoomAssets => Set<RoomAsset>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     public static string DbPath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "unistay.db");
 
@@ -48,6 +53,10 @@ public static class DbSeeder
         TryExec(db, "ALTER TABLE Properties ADD COLUMN OvernightPrice TEXT NOT NULL DEFAULT '180000'");
         TryExec(db, "ALTER TABLE Properties ADD COLUMN DailyPrice TEXT NOT NULL DEFAULT '250000'");
         TryExec(db, "ALTER TABLE Properties ADD COLUMN RoundingMinutes INTEGER NOT NULL DEFAULT 15");
+        TryExec(db, "ALTER TABLE Properties ADD COLUMN OvernightCheckInHour INTEGER NOT NULL DEFAULT 21");
+        TryExec(db, "ALTER TABLE Properties ADD COLUMN OvernightCheckOutHour INTEGER NOT NULL DEFAULT 12");
+        TryExec(db, "ALTER TABLE Properties ADD COLUMN EarlyCheckInFeePerHour TEXT NOT NULL DEFAULT '20000'");
+        TryExec(db, "ALTER TABLE Properties ADD COLUMN LateCheckOutFeePerHour TEXT NOT NULL DEFAULT '20000'");
         TryExec(db, "ALTER TABLE Tenants ADD COLUMN DateOfBirth TEXT NULL");
         TryExec(db, "ALTER TABLE Tenants ADD COLUMN Gender TEXT NOT NULL DEFAULT ''");
         TryExec(db, "ALTER TABLE Tenants ADD COLUMN OldIdCardNumber TEXT NOT NULL DEFAULT ''");
@@ -155,6 +164,69 @@ public static class DbSeeder
             Status TEXT NOT NULL DEFAULT 'Đang ở',
             Note TEXT NOT NULL DEFAULT ''
         )");
+        TryExec(db, "ALTER TABLE HourlyStays ADD COLUMN PaymentMethod TEXT NOT NULL DEFAULT 'Tiền mặt'");
+
+        TryExec(db, @"CREATE TABLE IF NOT EXISTS MinibarItems (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            PropertyId INTEGER NOT NULL,
+            Name TEXT NOT NULL,
+            Unit TEXT NOT NULL DEFAULT 'Chai',
+            UnitPrice TEXT NOT NULL DEFAULT '10000',
+            StockQty INTEGER NOT NULL DEFAULT 24,
+            MinStockAlert INTEGER NOT NULL DEFAULT 5,
+            IsActive INTEGER NOT NULL DEFAULT 1
+        )");
+
+        TryExec(db, @"CREATE TABLE IF NOT EXISTS ShiftHandovers (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            PropertyId INTEGER NOT NULL,
+            ShiftName TEXT NOT NULL DEFAULT 'Ca ngày',
+            HandoverStaff TEXT NOT NULL DEFAULT '',
+            ReceiverStaff TEXT NOT NULL DEFAULT '',
+            StartTime TEXT NOT NULL,
+            EndTime TEXT NOT NULL,
+            StaysCount INTEGER NOT NULL DEFAULT 0,
+            OpeningCash TEXT NOT NULL DEFAULT '0',
+            CashRevenue TEXT NOT NULL DEFAULT '0',
+            TransferRevenue TEXT NOT NULL DEFAULT '0',
+            CashExpenses TEXT NOT NULL DEFAULT '0',
+            ActualClosingCash TEXT NOT NULL DEFAULT '0',
+            Note TEXT NOT NULL DEFAULT ''
+        )");
+
+        TryExec(db, @"CREATE TABLE IF NOT EXISTS BlacklistedGuests (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            FullName TEXT NOT NULL,
+            IdCardNumber TEXT NOT NULL DEFAULT '',
+            Phone TEXT NOT NULL DEFAULT '',
+            Reason TEXT NOT NULL DEFAULT '',
+            Severity TEXT NOT NULL DEFAULT 'Cấm thuê',
+            CreatedAt TEXT NOT NULL,
+            CreatedBy TEXT NOT NULL DEFAULT ''
+        )");
+
+        TryExec(db, @"CREATE TABLE IF NOT EXISTS RoomAssets (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            PropertyId INTEGER NOT NULL,
+            RoomId INTEGER NOT NULL,
+            AssetName TEXT NOT NULL,
+            Quantity INTEGER NOT NULL DEFAULT 1,
+            Condition TEXT NOT NULL DEFAULT 'Tốt',
+            CompensationValue TEXT NOT NULL DEFAULT '0',
+            Note TEXT NOT NULL DEFAULT '',
+            UpdatedAt TEXT NOT NULL
+        )");
+
+        TryExec(db, @"CREATE TABLE IF NOT EXISTS AuditLogs (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            PropertyId INTEGER NOT NULL DEFAULT 0,
+            Timestamp TEXT NOT NULL,
+            ActorName TEXT NOT NULL DEFAULT 'Hệ thống',
+            ActorRole TEXT NOT NULL DEFAULT 'Quản lý',
+            Action TEXT NOT NULL,
+            Target TEXT NOT NULL DEFAULT '',
+            Details TEXT NOT NULL DEFAULT ''
+        )");
 
         if (!db.Properties.Any())
         {
@@ -259,11 +331,73 @@ public static class DbSeeder
             db.SaveChanges();
         }
 
-        // Seed PCCC & ANTT checklist for any property that doesn't have one yet
+        // Seed PCCC & ANTT checklist and default Minibar / RoomAssets for any property that doesn't have them yet
         foreach (var prop in db.Properties.ToList())
         {
             EnsureSafetyChecklist(db, prop.Id);
+            EnsureMinibarDefaults(db, prop.Id);
+            EnsureRoomAssetsDefaults(db, prop.Id);
         }
+    }
+
+    public static void EnsureMinibarDefaults(AppDbContext db, int propertyId)
+    {
+        if (db.MinibarItems.Any(m => m.PropertyId == propertyId)) return;
+        db.MinibarItems.AddRange(
+            new MinibarItem { PropertyId = propertyId, Name = "Nước suối Aquafina 500ml", Unit = "Chai", UnitPrice = 10000, StockQty = 48, MinStockAlert = 10 },
+            new MinibarItem { PropertyId = propertyId, Name = "Bò húc RedBull", Unit = "Lon", UnitPrice = 18000, StockQty = 24, MinStockAlert = 6 },
+            new MinibarItem { PropertyId = propertyId, Name = "Coca-Cola / Pepsi", Unit = "Lon", UnitPrice = 15000, StockQty = 24, MinStockAlert = 6 },
+            new MinibarItem { PropertyId = propertyId, Name = "Trà xanh C2 / Ô Long", Unit = "Chai", UnitPrice = 15000, StockQty = 24, MinStockAlert = 6 },
+            new MinibarItem { PropertyId = propertyId, Name = "Mì ly Hảo Hảo / Modern", Unit = "Ly", UnitPrice = 15000, StockQty = 20, MinStockAlert = 5 },
+            new MinibarItem { PropertyId = propertyId, Name = "Khăn lạnh cao cấp", Unit = "Cái", UnitPrice = 5000, StockQty = 50, MinStockAlert = 10 },
+            new MinibarItem { PropertyId = propertyId, Name = "Giặt sấy quần áo", Unit = "Lượt", UnitPrice = 35000, StockQty = 999, MinStockAlert = 0 }
+        );
+        db.SaveChanges();
+    }
+
+    public static void EnsureRoomAssetsDefaults(AppDbContext db, int propertyId)
+    {
+        if (db.RoomAssets.Any(a => a.PropertyId == propertyId)) return;
+        var rooms = db.Rooms.Where(r => r.PropertyId == propertyId).Take(12).ToList();
+        foreach (var r in rooms)
+        {
+            db.RoomAssets.Add(new RoomAsset
+            {
+                PropertyId = propertyId,
+                RoomId = r.Id,
+                AssetName = "Chìa khoá phòng & Thẻ cổng",
+                Quantity = 2,
+                Condition = "Tốt",
+                CompensationValue = 100000,
+                Note = "Bàn giao đủ 2 bộ khi nhận phòng"
+            });
+            if (r.Amenities.Contains("Máy lạnh", StringComparison.OrdinalIgnoreCase) || r.MonthlyRent >= 3400000)
+            {
+                db.RoomAssets.Add(new RoomAsset
+                {
+                    PropertyId = propertyId,
+                    RoomId = r.Id,
+                    AssetName = "Máy lạnh Inverter 1HP + Remote",
+                    Quantity = 1,
+                    Condition = "Tốt",
+                    CompensationValue = 5500000,
+                    Note = "Đã vệ sinh sạch, hoạt động êm"
+                });
+            }
+            if (r.Amenities.Contains("Tủ lạnh", StringComparison.OrdinalIgnoreCase) || r.Amenities.Contains("Full", StringComparison.OrdinalIgnoreCase))
+            {
+                db.RoomAssets.Add(new RoomAsset
+                {
+                    PropertyId = propertyId,
+                    RoomId = r.Id,
+                    AssetName = "Tủ lạnh 120L",
+                    Quantity = 1,
+                    Condition = "Tốt",
+                    CompensationValue = 2800000
+                });
+            }
+        }
+        db.SaveChanges();
     }
 
     public static void EnsureSafetyChecklist(AppDbContext db, int propertyId)

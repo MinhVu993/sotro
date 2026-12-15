@@ -17,10 +17,13 @@
           <WrapPanel x:Name="RatePillsPanel" Orientation="Horizontal"/>
         </StackPanel>
 
-        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Top">
-          <Button Content="Cấu hình giá" CornerRadius="16" Padding="14,7" FontSize="12" Click="ConfigurePricing_Click"/>
-          <Button Content="Xuất sổ CA (.csv)" CornerRadius="16" Padding="14,7" FontSize="12" Click="ExportPoliceLog_Click"/>
-          <Button Content="＋ Nhận phòng nhanh" Classes="accent" Padding="16,7" FontSize="12" Click="QuickCheckIn_Click"/>
+        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Top">
+          <Button Content="Giao ca &amp; Chốt két" CornerRadius="16" Padding="12,7" FontSize="11.5" Click="ShiftHandover_Click"/>
+          <Button Content="Kho đồ uống" CornerRadius="16" Padding="12,7" FontSize="11.5" Click="OpenMinibarStock_Click"/>
+          <Button Content="Danh sách đen" CornerRadius="16" Padding="12,7" FontSize="11.5" Click="OpenBlacklist_Click"/>
+          <Button Content="Cấu hình giá" CornerRadius="16" Padding="12,7" FontSize="11.5" Click="ConfigurePricing_Click"/>
+          <Button Content="Xuất chuẩn ASM (.csv)" CornerRadius="16" Padding="12,7" FontSize="11.5" Click="ExportPoliceLog_Click"/>
+          <Button Content="＋ Nhận phòng nhanh" Classes="accent" Padding="14,7" FontSize="11.5" Click="QuickCheckIn_Click"/>
         </StackPanel>
       </DockPanel>
 

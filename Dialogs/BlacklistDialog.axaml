@@ -1,0 +1,85 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.BlacklistDialog"
+        Title="Danh sách đen (Cảnh báo khách vi phạm)"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="860" Height="600" MinWidth="720" MinHeight="480"
+        CanResize="True" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
+      <StackPanel Spacing="2">
+        <TextBlock Text="Danh sách đen (Blacklist CCCD &amp; SĐT)" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+        <TextBlock Text="Tự động bật cảnh báo đỏ ngay khi quét QR CCCD hoặc nhập SĐT của khách từng quỵt tiền, gây rối, hư hỏng tài sản"
+                   FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+      </StackPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource CanvasBgBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+      <DockPanel>
+        <TextBlock x:Name="StatusMsgText" FontSize="11.5" Foreground="{DynamicResource ForestBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <Button Content="Đóng" Classes="dark-pill" HorizontalAlignment="Right" Padding="20,7" Click="Close_Click"/>
+      </DockPanel>
+    </Border>
+
+    <DockPanel Margin="22,16">
+      <!-- Add Blacklist Form -->
+      <Border DockPanel.Dock="Top" Background="{DynamicResource ToolbarSurfaceBrush}"
+              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,14">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="1.2*,10,1.0*,10,0.9*,10,0.9*">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="Họ và tên *" FontSize="11.5" FontWeight="SemiBold"/>
+              <TextBox x:Name="FullNameBox" Watermark="VD: Nguyễn Văn X"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="4">
+              <TextBlock Text="Số CCCD / CMND" FontSize="11.5" FontWeight="SemiBold"/>
+              <TextBox x:Name="IdCardBox" Watermark="12 số CCCD"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4" Spacing="4">
+              <TextBlock Text="Số điện thoại" FontSize="11.5" FontWeight="SemiBold"/>
+              <TextBox x:Name="PhoneBox" Watermark="09xxxxxxxx"/>
+            </StackPanel>
+            <StackPanel Grid.Column="6" Spacing="4">
+              <TextBlock Text="Mức độ" FontSize="11.5" FontWeight="SemiBold"/>
+              <ComboBox x:Name="SeverityCombo" HorizontalAlignment="Stretch" SelectedIndex="0">
+                <ComboBoxItem Content="Cấm thuê"/>
+                <ComboBoxItem Content="Cảnh báo"/>
+              </ComboBox>
+            </StackPanel>
+          </Grid>
+
+          <Grid ColumnDefinitions="*,10,Auto">
+            <TextBox x:Name="ReasonBox" Grid.Column="0" Watermark="Lý do đưa vào danh sách đen (VD: Quỵt tiền phòng T11/2026, làm vỡ tivi, gây mất ANTT...)"/>
+            <Button Grid.Column="2" Content="+ Thêm vào Danh sách đen" Classes="danger" Padding="16,7" FontSize="12" Click="Add_Click"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Blacklist Table -->
+      <Border Classes="card" Padding="0" ClipToBounds="True">
+        <DataGrid x:Name="BlacklistGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                  GridLinesVisibility="Horizontal" RowHeight="42">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="48"/>
+            <DataGridTextColumn Header="HỌ TÊN" Binding="{Binding FullName}" Width="155"/>
+            <DataGridTextColumn Header="SỐ CCCD" Binding="{Binding IdCardNumber}" Width="128"/>
+            <DataGridTextColumn Header="ĐIỆN THOẠI" Binding="{Binding Phone}" Width="110"/>
+            <DataGridTextColumn Header="MỨC ĐỘ" Binding="{Binding Severity}" Width="98"/>
+            <DataGridTextColumn Header="LÝ DO VI PHẠM" Binding="{Binding Reason}" Width="1.4*" MinWidth="180"/>
+            <DataGridTextColumn Header="NGÀY GHI" Binding="{Binding DateStr}" Width="105"/>
+            <DataGridTemplateColumn Header="THAO TÁC" Width="85">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <Button Content="Gỡ bỏ" Classes="ghost" Foreground="{DynamicResource DangerTextBrush}"
+                          Padding="8,3" FontSize="11.5" Tag="{Binding Id}" Click="Remove_Click"/>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Border>
+    </DockPanel>
+  </DockPanel>
+</Window>

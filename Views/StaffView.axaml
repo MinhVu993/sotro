@@ -5,14 +5,25 @@
     <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,14">
       <DockPanel>
         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-          <TextBlock Text="Nhân viên &amp; Phân quyền" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-          <TextBlock x:Name="QuotaText" Text="0/3 tài khoản theo gói Kinh doanh" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+          <TextBlock Text="Nhân viên, Phân quyền &amp; Nhật ký" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <Border Classes="pill-bar" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button x:Name="TabStaffBtn" Content="Tài khoản nhân viên" Classes="pill-tab active" Click="ShowStaffTab_Click"/>
+              <Button x:Name="TabAuditBtn" Content="Nhật ký hoạt động (Audit Log)" Classes="pill-tab" Click="ShowAuditTab_Click"/>
+            </StackPanel>
+          </Border>
         </StackPanel>
-        <Button Content="＋ Thêm nhân viên" Classes="accent" HorizontalAlignment="Right" Click="AddStaff_Click"/>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <TextBox x:Name="AuditSearchBox" Width="260" Watermark="Tìm người thao tác, hành động, phòng..."
+                   IsVisible="False" TextChanged="AuditSearch_Changed"/>
+          <Button x:Name="ExportAuditBtn" Content="Xuất nhật ký (.csv)" IsVisible="False" Click="ExportAudit_Click"/>
+          <Button x:Name="AddStaffBtn" Content="＋ Thêm nhân viên" Classes="accent" Click="AddStaff_Click"/>
+        </StackPanel>
       </DockPanel>
 
-      <!-- Borderless Gradient Role Permission Matrix Summary -->
-      <UniformGrid Columns="3">
+      <!-- Borderless Gradient Role Permission Matrix Summary (Staff Tab) -->
+      <UniformGrid x:Name="RoleCardsPanel" Columns="3">
         <Border CornerRadius="12" Padding="14" Margin="0,0,12,0" BoxShadow="0 2 8 0 #1211221A">
           <Border.Background>
             <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
@@ -22,7 +33,7 @@
           </Border.Background>
           <StackPanel Spacing="3">
             <TextBlock Text="Quản lý (Toàn quyền)" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
-            <TextBlock Text="Truy cập đầy đủ mọi chức năng, cài đặt cơ sở &amp; quản lý nhân sự." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+            <TextBlock Text="Truy cập đầy đủ mọi chức năng, cài đặt cơ sở, quản lý nhân sự &amp; xem Nhật ký hoạt động." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
           </StackPanel>
         </Border>
         <Border CornerRadius="12" Padding="14" Margin="0,0,12,0" BoxShadow="0 2 8 0 #1211221A">
@@ -46,13 +57,14 @@
           </Border.Background>
           <StackPanel Spacing="3">
             <TextBlock Text="Vận hành" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-            <TextBlock Text="Tổng quan, Phòng, Thuê giờ, Người thuê, Scan công-tơ, Cư trú &amp; PCCC." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+            <TextBlock Text="Tổng quan, Phòng, Thuê giờ, Giao ca, Người thuê, Scan công-tơ, Cư trú &amp; PCCC." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
           </StackPanel>
         </Border>
       </UniformGrid>
     </StackPanel>
 
-    <Border Classes="card" Padding="0" ClipToBounds="True">
+    <!-- TAB 1: STAFF GRID -->
+    <Border x:Name="StaffPanel" Classes="card" Padding="0" ClipToBounds="True">
       <DataGrid x:Name="StaffGrid" AutoGenerateColumns="False" IsReadOnly="True"
                 CanUserResizeColumns="True" GridLinesVisibility="Horizontal" RowHeight="44">
         <DataGrid.Columns>
@@ -74,6 +86,22 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+
+    <!-- TAB 2: AUDIT LOGS GRID -->
+    <Border x:Name="AuditPanel" Classes="card" Padding="0" ClipToBounds="True" IsVisible="False">
+      <DataGrid x:Name="AuditGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                CanUserResizeColumns="True" GridLinesVisibility="Horizontal" RowHeight="42">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="48"/>
+          <DataGridTextColumn Header="THỜI GIAN" Binding="{Binding TimeStr}" Width="140"/>
+          <DataGridTextColumn Header="NGƯỜI THỰC HIỆN" Binding="{Binding ActorName}" Width="155"/>
+          <DataGridTextColumn Header="VAI TRÒ" Binding="{Binding ActorRole}" Width="95"/>
+          <DataGridTextColumn Header="HÀNH ĐỘNG" Binding="{Binding Action}" Width="175"/>
+          <DataGridTextColumn Header="ĐỐI TƯỢNG" Binding="{Binding Target}" Width="165"/>
+          <DataGridTextColumn Header="CHI TIẾT THAY ĐỔI" Binding="{Binding Details}" Width="*" MinWidth="220"/>
         </DataGrid.Columns>
       </DataGrid>
     </Border>

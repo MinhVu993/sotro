@@ -1,10 +1,9 @@
 {
-    "version": "1.0.0",
-    "releaseNotes": "Phiên bản đầu tiên của UniStay Desktop.",
-    "mandatory": false,
-    "winDownloadUrl": "UniStayDesktop-v1.0.0-win-x64.zip",
-    "winSha256": "",
-    "downloadUrl": "UniStayDesktop-v1.0.0-win-x64.zip",
-    "sha256": ""
+    "version":  "1.1.0",
+    "releaseNotes":  "Sổ Trọ v1.1.0 — Bổ sung trọn bộ nghiệp vụ Nhà nghỉ (Giao ca, Minibar, Đổi phòng, Phụ thu sớm/muộn, Danh sách đen), Nhà trọ (Bàn giao tài sản, Chuyển phòng, Tính lẻ ngày), Copy ảnh Phiếu thu Zalo, Đối soát sao kê, Xuất ASM, Audit Log, Auto-Backup và Bản quyền.",
+    "mandatory":  false,
+    "winDownloadUrl":  "SoTro-v1.1.0-win-x64.zip",
+    "winSha256":  "91ABA9A166712698088B06DC1BFA08D333925E7470499F46128758C670039793",
+    "downloadUrl":  "SoTro-v1.1.0-win-x64.zip",
+    "sha256":  "91ABA9A166712698088B06DC1BFA08D333925E7470499F46128758C670039793"
 }
-

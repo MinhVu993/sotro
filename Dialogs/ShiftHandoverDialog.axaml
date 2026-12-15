@@ -1,0 +1,128 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.ShiftHandoverDialog"
+        Title="Giao ca &amp; Chốt két lễ tân"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="920" Height="670" MinWidth="780" MinHeight="540"
+        CanResize="True" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
+      <DockPanel>
+        <Border DockPanel.Dock="Right" Background="{DynamicResource ForestSoftBrush}" CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
+          <TextBlock x:Name="ShiftWindowBadge" Text="Ca hiện tại" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+        </Border>
+        <StackPanel Spacing="2">
+          <TextBlock Text="Giao ca &amp; Chốt két tiền lễ tân" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock Text="Tự động đối chiếu doanh thu tiền mặt, chuyển khoản VietQR và chi vặt trong ca trực — chống thất thoát tại quầy"
+                     FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource CanvasBgBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+      <DockPanel>
+        <TextBlock x:Name="StatusMsgText" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+          <Button Content="Đóng" Padding="16,7" Click="Close_Click"/>
+          <Button Content="Xác nhận chốt ca &amp; Bàn giao két" Classes="accent" Padding="20,7" Click="ConfirmHandover_Click"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <DockPanel Margin="22,14">
+      <!-- CURRENT SHIFT SUMMARY & FORM -->
+      <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,14">
+        <!-- 4 KPI boxes for shift -->
+        <Border Classes="card" Padding="0">
+          <UniformGrid Columns="4">
+            <Border Padding="14,10" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+              <StackPanel Spacing="2">
+                <TextBlock Text="THU TIỀN MẶT TRONG CA" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock x:Name="KpiCashRev" Text="0đ" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+                <TextBlock x:Name="KpiStaysSub" Text="0 lượt trả phòng" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+              </StackPanel>
+            </Border>
+            <Border Padding="14,10" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+              <StackPanel Spacing="2">
+                <TextBlock Text="THU CHUYỂN KHOẢN (VIETQR)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock x:Name="KpiTransferRev" Text="0đ" FontSize="18" FontWeight="Bold" Foreground="#0284C7"/>
+                <TextBlock Text="Vào thẳng TK chủ nhà" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+              </StackPanel>
+            </Border>
+            <Border Padding="14,10" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+              <StackPanel Spacing="2">
+                <TextBlock Text="CHI TIỀN MẶT TRONG CA" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock x:Name="KpiCashExp" Text="0đ" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource DangerTextBrush}"/>
+                <TextBlock Text="Từ phiếu chi hôm nay" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+              </StackPanel>
+            </Border>
+            <Border Padding="14,10" Background="{DynamicResource ForestSoftBrush}">
+              <StackPanel Spacing="2">
+                <TextBlock Text="TIỀN MẶT LÝ THUYẾT TRONG KÉT" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+                <TextBlock x:Name="KpiExpectedCash" Text="0đ" FontSize="18" FontWeight="ExtraBold" Foreground="{DynamicResource ForestBrush}"/>
+                <TextBlock x:Name="KpiDiffText" Text="Chênh lệch: 0đ (Khớp két)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource ForestBrush}"/>
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+        </Border>
+
+        <!-- Handover Input Fields -->
+        <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                BorderThickness="1" CornerRadius="10" Padding="14,12">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="0.85*,10,1.1*,10,1.1*,10,1.0*,10,1.0*">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Ca trực" FontSize="11.5" FontWeight="SemiBold"/>
+                <ComboBox x:Name="ShiftNameCombo" HorizontalAlignment="Stretch" SelectedIndex="0">
+                  <ComboBoxItem Content="Ca sáng"/>
+                  <ComboBoxItem Content="Ca chiều"/>
+                  <ComboBoxItem Content="Ca đêm"/>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="4">
+                <TextBlock Text="Nhân viên giao ca" FontSize="11.5" FontWeight="SemiBold"/>
+                <TextBox x:Name="HandoverStaffBox"/>
+              </StackPanel>
+              <StackPanel Grid.Column="4" Spacing="4">
+                <TextBlock Text="Nhân viên nhận ca" FontSize="11.5" FontWeight="SemiBold"/>
+                <ComboBox x:Name="ReceiverStaffCombo" HorizontalAlignment="Stretch"/>
+              </StackPanel>
+              <StackPanel Grid.Column="6" Spacing="4">
+                <TextBlock Text="Tiền mặt đầu ca (đ)" FontSize="11.5" FontWeight="SemiBold"/>
+                <TextBox x:Name="OpeningCashBox" Text="0" TextChanged="CashBox_Changed"/>
+              </StackPanel>
+              <StackPanel Grid.Column="8" Spacing="4">
+                <TextBlock Text="Tiền kiểm thực tế (đ)" FontSize="11.5" FontWeight="SemiBold"/>
+                <TextBox x:Name="ActualCashBox" Text="0" TextChanged="CashBox_Changed"/>
+              </StackPanel>
+            </Grid>
+            <TextBox x:Name="NoteBox" Watermark="Ghi chú bàn giao ca (VD: Phòng 201 khách gửi CMND tại quầy, đã rút 1,000,000đ nộp chủ nhà...)"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- SHIFT HISTORY TABLE -->
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Lịch sử bàn giao ca &amp; đối soát két" FontSize="13.5" FontWeight="Bold" Margin="0,0,0,8"/>
+        <Border Classes="card" Padding="0" ClipToBounds="True">
+          <DataGrid x:Name="HistoryGrid" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" RowHeight="40">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="46"/>
+              <DataGridTextColumn Header="THỜI GIAN CHỐT" Binding="{Binding TimeStr}" Width="132"/>
+              <DataGridTextColumn Header="CA" Binding="{Binding ShiftName}" Width="82"/>
+              <DataGridTextColumn Header="NV GIAO → NHẬN" Binding="{Binding StaffPair}" Width="175"/>
+              <DataGridTextColumn Header="ĐẦU CA" Binding="{Binding OpenStr}" Width="98"/>
+              <DataGridTextColumn Header="THU MẶT" Binding="{Binding CashRevStr}" Width="98"/>
+              <DataGridTextColumn Header="THU CK" Binding="{Binding TransRevStr}" Width="98"/>
+              <DataGridTextColumn Header="THỰC BÀN GIAO" Binding="{Binding ActualStr}" Width="115"/>
+              <DataGridTextColumn Header="CHÊNH LỆCH" Binding="{Binding DiffStr}" Width="105"/>
+              <DataGridTextColumn Header="GHI CHÚ" Binding="{Binding Note}" Width="*" MinWidth="130"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Border>
+      </DockPanel>
+    </DockPanel>
+  </DockPanel>
+</Window>
