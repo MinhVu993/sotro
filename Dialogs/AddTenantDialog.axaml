@@ -30,7 +30,7 @@
       <StackPanel Spacing="14">
         <!-- CCCD QR SCANNER BANNER -->
         <Border Background="{DynamicResource ForestSoftBrush}" BorderBrush="{DynamicResource ForestBrush}"
-                BorderThickness="1" CornerRadius="10" Padding="14,10">
+                BorderThickness="1" CornerRadius="6" Padding="14,10">
           <StackPanel Spacing="8">
             <DockPanel>
               <Button DockPanel.Dock="Right" Content="Chọn ảnh QR" Classes="dark-pill" Padding="12,5" FontSize="11.5" Click="ScanQrImage_Click"/>
@@ -45,7 +45,7 @@
             </Grid>
             <TextBlock x:Name="QrStatusText" FontSize="11.5" Foreground="{DynamicResource ForestBrush}" IsVisible="False" TextWrapping="Wrap"/>
             <Border x:Name="BlacklistAlertBanner" Background="#FEF2F2" BorderBrush="#DC2626" BorderThickness="1.5"
-                    CornerRadius="8" Padding="10,7" IsVisible="False">
+                    CornerRadius="5" Padding="10,7" IsVisible="False">
               <TextBlock x:Name="BlacklistAlertText" FontSize="11.5" FontWeight="Bold" Foreground="#DC2626" TextWrapping="Wrap"/>
             </Border>
           </StackPanel>

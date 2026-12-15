@@ -196,3 +196,4 @@ public partial class TransferRoomDialog : Window
 
     private void Cancel_Click(object? sender, RoutedEventArgs e) => Close(false);
 }
+

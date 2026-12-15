@@ -75,7 +75,7 @@
     <!-- Footer -->
     <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
-        <Button Content="Huỷ" CornerRadius="18" Padding="16,8" Click="Cancel_Click"/>
+        <Button Content="Huỷ" CornerRadius="5" Padding="16,8" Click="Cancel_Click"/>
         <Button Content="✓  Tạo hợp đồng" Classes="dark-pill" Click="Create_Click"/>
       </StackPanel>
     </Border>

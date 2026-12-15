@@ -17,7 +17,7 @@
     </DockPanel>
 
     <!-- TOP COMPACT CARD: SCAN CÔNG-TƠ (FULL WIDTH, 2 INTERNAL COLUMNS) -->
-    <Border DockPanel.Dock="Top" Classes="card" CornerRadius="14" Padding="18,16" Margin="0,0,0,14">
+    <Border DockPanel.Dock="Top" Classes="card" CornerRadius="6" Padding="18,16" Margin="0,0,0,14">
       <Grid ColumnDefinitions="*,18,1.25*">
 
         <!-- LEFT: UPLOAD DROPZONE & QUICK ACTIONS -->
@@ -33,10 +33,10 @@
                   Click="PickImages_Click">
             <Border Background="{DynamicResource ToolbarSurfaceBrush}"
                     BorderBrush="{DynamicResource BorderStrongBrush}"
-                    BorderThickness="1.5" CornerRadius="10" Padding="14,12">
+                    BorderThickness="1.5" CornerRadius="6" Padding="14,12">
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="14">
                 <!-- Stylized Meter Graphic -->
-                <Border Background="White" BorderBrush="#DCE5DF" BorderThickness="1" CornerRadius="8" Padding="8,6" Width="108">
+                <Border Background="White" BorderBrush="#DCE5DF" BorderThickness="1" CornerRadius="5" Padding="8,6" Width="108">
                   <StackPanel Spacing="5" HorizontalAlignment="Center">
                     <Border x:Name="MeterTagBadge" Background="#F2A829" CornerRadius="3" Padding="7,1" HorizontalAlignment="Center">
                       <TextBlock x:Name="MeterTagText" Text="A01" FontSize="9.5" FontWeight="Bold" Foreground="#111613"/>
@@ -68,9 +68,9 @@
           <DockPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Content="Chọn / Chụp ảnh" Classes="dark-pill" Padding="14,7" FontSize="12" Click="PickImages_Click"/>
-              <Button Content="＋ Nhập tay" CornerRadius="18" Padding="14,7" FontSize="12" Click="ManualEntry_Click"/>
+              <Button Content="＋ Nhập tay" CornerRadius="5" Padding="14,7" FontSize="12" Click="ManualEntry_Click"/>
             </StackPanel>
-            <ComboBox x:Name="PeriodCombo" HorizontalAlignment="Right" Width="155" CornerRadius="14"
+            <ComboBox x:Name="PeriodCombo" HorizontalAlignment="Right" Width="155" CornerRadius="5"
                       SelectionChanged="PeriodCombo_SelectionChanged">
               <ComboBoxItem Content="Tháng 12/2026" Tag="12/2026"/>
               <ComboBoxItem Content="Tháng 1/2027" Tag="01/2027"/>
@@ -88,12 +88,12 @@
           </DockPanel>
 
           <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
-            <Button Content="Xoá hàng đợi" CornerRadius="16" Padding="13,6" FontSize="12" Click="ClearQueue_Click"/>
-            <Button Content="Lưu tạm" CornerRadius="16" Padding="13,6" FontSize="12" Click="SaveDraft_Click"/>
-            <Button Content="✓  Lưu chỉ số đã chọn" Classes="accent" CornerRadius="16" Padding="15,6" FontSize="12" Click="SaveSelected_Click"/>
+            <Button Content="Xoá hàng đợi" CornerRadius="5" Padding="13,6" FontSize="12" Click="ClearQueue_Click"/>
+            <Button Content="Lưu tạm" CornerRadius="5" Padding="13,6" FontSize="12" Click="SaveDraft_Click"/>
+            <Button Content="✓  Lưu chỉ số đã chọn" Classes="accent" CornerRadius="5" Padding="15,6" FontSize="12" Click="SaveSelected_Click"/>
           </StackPanel>
 
-          <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+          <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
             <DockPanel>
               <Border DockPanel.Dock="Top" Background="#EFF5F1" BorderBrush="{DynamicResource BorderSubtleBrush}"
                       BorderThickness="0,0,0,1" Padding="10,7">
@@ -143,11 +143,11 @@
     </Border>
 
     <!-- BOTTOM FULL-WIDTH CARD: BẢNG CHỈ SỐ ĐIỆN (FILLS 100% REMAINING HEIGHT & WIDTH) -->
-    <Border Classes="card" CornerRadius="14" Padding="0" ClipToBounds="True">
+    <Border Classes="card" CornerRadius="6" Padding="0" ClipToBounds="True">
       <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="18,14,18,10">
           <TextBlock x:Name="TableTitleLabel" Text="Bảng chỉ số điện · Tháng 12/2026" FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-          <Border DockPanel.Dock="Right" Background="{DynamicResource ForestSoftBrush}" CornerRadius="10" Padding="10,3" VerticalAlignment="Center">
+          <Border DockPanel.Dock="Right" Background="{DynamicResource ForestSoftBrush}" CornerRadius="6" Padding="10,3" VerticalAlignment="Center">
             <TextBlock x:Name="RecordedCountLabel" Text="0/0 phòng đã ghi" FontSize="11.5" FontWeight="SemiBold"
                        Foreground="{DynamicResource ForestBrush}"/>
           </Border>
@@ -168,7 +168,7 @@
                     <Button IsVisible="{Binding HasPhoto}" Background="Transparent" BorderThickness="0" Padding="0"
                             Cursor="Hand" ToolTip.Tip="Bấm để phóng to ảnh đối chứng công-tơ"
                             Tag="{Binding Id}" Click="ViewPhoto_Click">
-                      <Border Width="56" Height="36" CornerRadius="6" ClipToBounds="True"
+                      <Border Width="56" Height="36" CornerRadius="5" ClipToBounds="True"
                               BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
                         <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"/>
                       </Border>

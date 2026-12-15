@@ -30,7 +30,7 @@
     <DockPanel Margin="22,14">
       <!-- Add Asset Form -->
       <Border DockPanel.Dock="Top" Background="{DynamicResource ToolbarSurfaceBrush}"
-              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
         <StackPanel Spacing="8">
           <Grid ColumnDefinitions="1.5*,10,0.55*,10,0.95*,10,0.95*,10,Auto">
             <StackPanel Grid.Column="0" Spacing="4">
@@ -88,3 +88,4 @@
     </DockPanel>
   </DockPanel>
 </Window>
+

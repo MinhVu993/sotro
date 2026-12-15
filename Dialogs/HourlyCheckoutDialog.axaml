@@ -15,14 +15,14 @@
         <TextBlock x:Name="SubInfoText" Text="" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
       </StackPanel>
       <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}"
-              BorderThickness="1" CornerRadius="8" Padding="10,4" VerticalAlignment="Center">
+              BorderThickness="1" CornerRadius="5" Padding="10,4" VerticalAlignment="Center">
         <TextBlock x:Name="DurationBadgeText" Text="01 giờ 30 phút" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
       </Border>
     </DockPanel>
 
     <!-- SURCHARGE NOTICE IF ANY -->
     <Border x:Name="SurchargeBanner" Background="#FFF7ED" BorderBrush="#FDBA74" BorderThickness="1"
-            CornerRadius="8" Padding="10,7" IsVisible="False">
+            CornerRadius="5" Padding="10,7" IsVisible="False">
       <TextBlock x:Name="SurchargeText" FontSize="11.5" FontWeight="SemiBold" Foreground="#C2410C" TextWrapping="Wrap"/>
     </Border>
 
@@ -30,7 +30,7 @@
     <Grid ColumnDefinitions="*,14,*">
       <StackPanel Grid.Column="0" Spacing="5">
         <TextBlock Text="Hình thức tính tiền" FontSize="12" FontWeight="SemiBold"/>
-        <ComboBox x:Name="StayTypeCombo" HorizontalAlignment="Stretch" CornerRadius="8" SelectionChanged="StayType_Changed">
+        <ComboBox x:Name="StayTypeCombo" HorizontalAlignment="Stretch" CornerRadius="5" SelectionChanged="StayType_Changed">
           <ComboBoxItem Content="Theo giờ"/>
           <ComboBoxItem Content="Qua đêm"/>
           <ComboBoxItem Content="Theo ngày"/>
@@ -39,7 +39,7 @@
 
       <StackPanel Grid.Column="2" Spacing="5">
         <TextBlock Text="Tiền phòng (VNĐ)" FontSize="12" FontWeight="SemiBold"/>
-        <TextBox x:Name="RoomChargeBox" CornerRadius="8" TextChanged="Recalc_Changed"/>
+        <TextBox x:Name="RoomChargeBox" CornerRadius="5" TextChanged="Recalc_Changed"/>
       </StackPanel>
     </Grid>
 
@@ -51,12 +51,12 @@
           <Button Content="+ Gọi món" Classes="ghost" Foreground="{DynamicResource ForestBrush}" FontWeight="Bold"
                   Padding="6,1" FontSize="11.5" HorizontalAlignment="Right" Click="OrderMinibar_Click"/>
         </DockPanel>
-        <TextBox x:Name="ServiceChargeBox" Text="0" CornerRadius="8" TextChanged="Recalc_Changed"/>
+        <TextBox x:Name="ServiceChargeBox" Text="0" CornerRadius="5" TextChanged="Recalc_Changed"/>
       </StackPanel>
 
       <StackPanel Grid.Column="2" Spacing="5">
         <TextBlock Text="Hình thức thanh toán (Chốt ca)" FontSize="12" FontWeight="SemiBold"/>
-        <ComboBox x:Name="PaymentMethodCombo" HorizontalAlignment="Stretch" SelectedIndex="0" CornerRadius="8">
+        <ComboBox x:Name="PaymentMethodCombo" HorizontalAlignment="Stretch" SelectedIndex="0" CornerRadius="5">
           <ComboBoxItem Content="Tiền mặt"/>
           <ComboBoxItem Content="Chuyển khoản"/>
         </ComboBox>
@@ -66,7 +66,7 @@
     <TextBlock x:Name="ServicesSummaryText" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="False" TextWrapping="Wrap"/>
 
     <!-- TOTAL SUMMARY -->
-    <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="10" Padding="14,12">
+    <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="6" Padding="14,12">
       <DockPanel>
         <StackPanel Spacing="1" VerticalAlignment="Center">
           <TextBlock Text="TỔNG THANH TOÁN" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>

@@ -5,10 +5,10 @@
     <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,14">
       <DockPanel>
         <TextBlock Text="Bảo trì / Sửa chữa &amp; Cọc giữ phòng" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-        <Border Classes="card" CornerRadius="12" Padding="4" HorizontalAlignment="Right">
+        <Border Classes="card" CornerRadius="6" Padding="4" HorizontalAlignment="Right">
           <StackPanel Orientation="Horizontal" Spacing="4">
             <Button x:Name="TabMaintBtn" Content="Sự cố &amp; Sửa chữa" Classes="dark-pill" Padding="14,6" FontSize="12" Click="ShowMaint_Click"/>
-            <Button x:Name="TabBookBtn" Content="Cọc giữ phòng (Booking)" Classes="ghost" CornerRadius="18" Padding="14,6" FontSize="12" Click="ShowBooking_Click"/>
+            <Button x:Name="TabBookBtn" Content="Cọc giữ phòng (Booking)" Classes="ghost" CornerRadius="5" Padding="14,6" FontSize="12" Click="ShowBooking_Click"/>
           </StackPanel>
         </Border>
       </DockPanel>

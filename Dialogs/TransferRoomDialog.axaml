@@ -42,7 +42,7 @@
         </StackPanel>
       </Grid>
 
-      <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="10" Padding="14,10">
+      <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="6" Padding="14,10">
         <StackPanel Spacing="4">
           <DockPanel>
             <TextBlock Text="Chênh lệch tiền đặt cọc:" FontSize="12" Foreground="{DynamicResource ForestBrush}"/>
@@ -72,3 +72,4 @@
     </Border>
   </StackPanel>
 </Window>
+

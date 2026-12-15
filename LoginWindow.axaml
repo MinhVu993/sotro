@@ -52,13 +52,13 @@
 
         <StackPanel Spacing="6" Margin="0,4,0,0">
           <TextBlock Text="Số điện thoại" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
-          <TextBox x:Name="PhoneBox" Text="0911112119" Padding="12,10" CornerRadius="8"/>
+          <TextBox x:Name="PhoneBox" Text="0911112119" Padding="12,10" CornerRadius="5"/>
         </StackPanel>
 
         <StackPanel Spacing="6">
           <TextBlock Text="Mật khẩu" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
           <Grid>
-            <TextBox x:Name="PasswordBox" Text="12345678" PasswordChar="●" Padding="12,10,48,10" CornerRadius="8"/>
+            <TextBox x:Name="PasswordBox" Text="12345678" PasswordChar="●" Padding="12,10,48,10" CornerRadius="5"/>
             <Button x:Name="TogglePassBtn" Content="Hiện" Classes="ghost" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"
                     Margin="0,0,4,0" Padding="8,4" Foreground="{DynamicResource TextMutedBrush}"
                     ToolTip.Tip="Hiện / Ẩn mật khẩu" Click="TogglePassword_Click"/>

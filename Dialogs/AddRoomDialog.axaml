@@ -64,7 +64,7 @@
     <!-- Footer -->
     <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,14">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
-        <Button Content="Huỷ" IsCancel="True" CornerRadius="18" Padding="18,8" Click="Cancel_Click"/>
+        <Button Content="Huỷ" IsCancel="True" CornerRadius="5" Padding="18,8" Click="Cancel_Click"/>
         <Button x:Name="SubmitBtn" Content="Tạo phòng" IsDefault="True" Classes="dark-pill" Click="Create_Click"/>
       </StackPanel>
     </Border>

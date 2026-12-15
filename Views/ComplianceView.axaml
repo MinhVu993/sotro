@@ -7,12 +7,15 @@
       <DockPanel>
         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
           <TextBlock Text="Quản lý Cư trú &amp; An toàn PCCC" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-          <Border Background="{DynamicResource DangerSoftBrush}" CornerRadius="6" Padding="8,2" VerticalAlignment="Center">
+          <Border Background="{DynamicResource DangerSoftBrush}" CornerRadius="5" Padding="8,2" VerticalAlignment="Center">
             <TextBlock Text="Chuẩn CA Phường/Xã" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource DangerTextBrush}"/>
           </Border>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="Sổ &amp; Biểu mẫu (01b, 08, 02, NA17)"
+                  ToolTip.Tip="Xuất Báo cáo quý (Mẫu 01b), Sổ quản lý lưu trú (Mẫu 08), Bản khai lý lịch &amp; DS nhân sự (Mẫu 02), Tạm trú nước ngoài (Mẫu NA17)"
+                  Click="OpenLegalForms_Click"/>
           <Button Content="Xuất chuẩn ASM (.csv)" ToolTip.Tip="Xuất file CSV đúng cấu trúc mẫu khai báo cổng ASM Bộ Công an" Click="ExportAsmCsv_Click"/>
           <Button Content="Xuất Sổ tạm trú (Excel)" Click="ExportResidentsCsv_Click"/>
           <Button Content="In Sổ nhân khẩu A4" Click="PrintResidentsA4_Click"/>
@@ -56,10 +59,10 @@
 
       <!-- Tab Switcher -->
       <DockPanel>
-        <Border Classes="card" CornerRadius="12" Padding="4" HorizontalAlignment="Left">
+        <Border Classes="card" CornerRadius="6" Padding="4" HorizontalAlignment="Left">
           <StackPanel Orientation="Horizontal" Spacing="4">
             <Button x:Name="TabResidentsBtn" Content="Sổ quản lý nhân khẩu &amp; Tạm trú" Classes="dark-pill" Padding="14,6" FontSize="12" Click="ShowResidentsTab_Click"/>
-            <Button x:Name="TabPcccBtn" Content="Checklist Tự kiểm tra PCCC &amp; ANTT" Classes="ghost" CornerRadius="18" Padding="14,6" FontSize="12" Click="ShowPcccTab_Click"/>
+            <Button x:Name="TabPcccBtn" Content="Checklist Tự kiểm tra PCCC &amp; ANTT" Classes="ghost" CornerRadius="5" Padding="14,6" FontSize="12" Click="ShowPcccTab_Click"/>
           </StackPanel>
         </Border>
         <TextBlock x:Name="ActionStatusText" Foreground="{DynamicResource ForestBrush}" FontSize="12"

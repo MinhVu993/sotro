@@ -38,7 +38,7 @@
 
     <!-- TAB 1: ORDER ITEMS INTO ACTIVE ROOM -->
     <DockPanel x:Name="OrderPanel" Margin="22,16">
-      <Border DockPanel.Dock="Bottom" Background="{DynamicResource ForestSoftBrush}" CornerRadius="10" Padding="14,10" Margin="0,12,0,0">
+      <Border DockPanel.Dock="Bottom" Background="{DynamicResource ForestSoftBrush}" CornerRadius="6" Padding="14,10" Margin="0,12,0,0">
         <DockPanel>
           <TextBlock x:Name="CurrentServicesText" Text="Chưa chọn món mới" FontSize="12" Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
           <TextBlock x:Name="OrderTotalText" Text="+0đ" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
@@ -77,7 +77,7 @@
     <!-- TAB 2: INVENTORY & MENU MANAGEMENT -->
     <DockPanel x:Name="StockPanel" Margin="22,16" IsVisible="False">
       <Border DockPanel.Dock="Top" Background="{DynamicResource ToolbarSurfaceBrush}"
-              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
         <Grid ColumnDefinitions="1.6*,10,0.7*,10,0.9*,10,0.7*,10,Auto">
           <StackPanel Grid.Column="0" Spacing="4">
             <TextBlock Text="Tên đồ uống / dịch vụ" FontSize="11.5" FontWeight="SemiBold"/>
@@ -124,3 +124,4 @@
     </DockPanel>
   </DockPanel>
 </Window>
+

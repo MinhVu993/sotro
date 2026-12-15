@@ -58,7 +58,7 @@ public partial class RevenueView : UserControl
 
         KpiTaxableHeader.Text = $"DOANH THU TÍNH THUẾ {_selectedYear}";
         ChartHeaderText.Text = $"Doanh thu theo tháng {_selectedYear}";
-        Todo1Text.Text = $"• Thông báo doanh thu năm {_selectedYear} với cơ quan thuế (app eTax Mobile, đăng nhập VNeID mức 2) — chậm nhất 31/01/{int.Parse(_selectedYear) + 1}.";
+        //Todo1Text.Text = $"• Thông báo doanh thu năm {_selectedYear} với cơ quan thuế (app eTax Mobile, đăng nhập VNeID mức 2) — chậm nhất 31/01/{int.Parse(_selectedYear) + 1}.";
 
         KpiTaxable.Text = $"{taxable:N0}đ";
         KpiTaxableSub.Text = $"{invoices.Count} hoá đơn";
@@ -70,17 +70,17 @@ public partial class RevenueView : UserControl
 
         // Progress bar (0 -> 1 tỷ = 100%)
         double pctOfBillion = Math.Min(1.0, (double)(taxable / 1_000_000_000m));
-        TaxProgressFill.Width = Math.Max(8, pctOfBillion * 420);
+        //TaxProgressFill.Width = Math.Max(8, pctOfBillion * 420);
 
         decimal remainingTo500 = Math.Max(0, threshold - taxable);
-        ThresholdNoteText.Text = remainingTo500 > 0
-            ? $"Còn {remainingTo500:N0}đ nữa mới tới ngưỡng 500 triệu/năm. Dưới ngưỡng: không phải nộp thuế GTGT, TNCN — chỉ cần thông báo doanh thu với cơ quan thuế."
-            : $"Đã vượt ngưỡng 500 triệu/năm ({taxable:N0}đ). Cần kê khai và nộp thuế GTGT + TNCN theo quy định.";
+        //ThresholdNoteText.Text = remainingTo500 > 0
+        //    ? $"Còn {remainingTo500:N0}đ nữa mới tới ngưỡng 500 triệu/năm. Dưới ngưỡng: không phải nộp thuế GTGT, TNCN — chỉ cần thông báo doanh thu với cơ quan thuế."
+        //    : $"Đã vượt ngưỡng 500 triệu/năm ({taxable:N0}đ). Cần kê khai và nộp thuế GTGT + TNCN theo quy định.";
 
         decimal monthlyAvg = taxable; // 1 active month seeded
         decimal forecastYear = monthlyAvg * 12;
         decimal forecastTax = forecastYear > threshold ? (forecastYear - threshold) * 0.10m : 0m;
-        ForecastText.Text = $"Dự báo cả năm khoảng {forecastYear:N0}đ (bình quân {monthlyAvg:N0}đ/tháng). Thuế ước tính cả năm: {forecastTax:N0}đ.";
+        //ForecastText.Text = $"Dự báo cả năm khoảng {forecastYear:N0}đ (bình quân {monthlyAvg:N0}đ/tháng). Thuế ước tính cả năm: {forecastTax:N0}đ.";
 
         // Build 12 months summary + Apache ECharts arrays
         var monthLabels = new string[12];

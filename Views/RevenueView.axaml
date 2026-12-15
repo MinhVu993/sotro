@@ -7,14 +7,14 @@
 
       <!-- TOP TOOLBAR -->
       <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-        <ComboBox x:Name="YearCombo" Width="96" CornerRadius="16" SelectedIndex="0" SelectionChanged="YearCombo_SelectionChanged">
+        <ComboBox x:Name="YearCombo" Width="96" CornerRadius="5" SelectedIndex="0" SelectionChanged="YearCombo_SelectionChanged">
           <ComboBoxItem Content="2026"/>
           <ComboBoxItem Content="2025"/>
           <ComboBoxItem Content="2027"/>
         </ComboBox>
         <CheckBox x:Name="IncludeServicesCheck" Content="Tính cả điện, nước, phí dịch vụ" IsChecked="True"
                   VerticalAlignment="Center" IsCheckedChanged="Recalc_Changed"/>
-        <Button Content="⬇  Tải file Excel" CornerRadius="16" Padding="14,7" Click="ExportExcel_Click"/>
+        <Button Content="⬇  Tải file Excel" CornerRadius="5" Padding="14,7" Click="ExportExcel_Click"/>
         <TextBlock x:Name="ExportStatusText" Foreground="{DynamicResource ForestBrush}" FontSize="12"
                    FontWeight="SemiBold" VerticalAlignment="Center" IsVisible="False"/>
       </StackPanel>
@@ -53,44 +53,7 @@
         </UniformGrid>
       </Border>
 
-      <!-- TAX THRESHOLD & CHECKLIST ROW -->
-      <Grid ColumnDefinitions="*,14,*">
-        <Border Grid.Column="0" Classes="card">
-          <StackPanel Spacing="10">
-            <DockPanel>
-              <TextBlock Text="Ngưỡng thuế cho thuê nhà" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-              <TextBlock Text="cá nhân cho thuê tài sản" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-            </DockPanel>
-
-            <!-- Threshold Progress Bar (0 -> 500tr -> 1 tỷ) -->
-            <StackPanel Spacing="4">
-              <Border Height="10" Background="{DynamicResource HoverSurfaceBrush}" CornerRadius="5" ClipToBounds="True">
-                <Border x:Name="TaxProgressFill" Background="{DynamicResource ForestBrush}" CornerRadius="5" HorizontalAlignment="Left" Width="12"/>
-              </Border>
-              <Grid ColumnDefinitions="*,*">
-                <TextBlock Grid.Column="0" Text="500tr" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right"/>
-                <TextBlock Grid.Column="1" Text="1 tỷ" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right"/>
-              </Grid>
-            </StackPanel>
-
-            <TextBlock x:Name="ThresholdNoteText" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
-            <TextBlock x:Name="ForecastText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
-          </StackPanel>
-        </Border>
-
-        <Border Grid.Column="2" Classes="card">
-          <StackPanel Spacing="10">
-            <DockPanel>
-              <TextBlock Text="Việc cần làm" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-              <TextBlock Text="mốc khai báo" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-            </DockPanel>
-            <TextBlock x:Name="Todo1Text" Text="• Thông báo doanh thu năm 2026 với cơ quan thuế (app eTax Mobile, đăng nhập VNeID mức 2) — chậm nhất 31/01/2027."
-                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="18"/>
-            <TextBlock Text="• Bảng kê theo phòng bên dưới (nút Tải file Excel) dùng làm bảng kê hợp đồng khi khai hoặc gửi kế toán."
-                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="18"/>
-          </StackPanel>
-        </Border>
-      </Grid>
+    
 
       <!-- APACHE ECHARTS 12-MONTH CHART -->
       <Border Classes="card">

@@ -240,3 +240,4 @@ public partial class MinibarDialog : Window
 
     private void Close_Click(object? sender, RoutedEventArgs e) => Close(OrderApplied);
 }
+

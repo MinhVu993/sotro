@@ -5,7 +5,7 @@
     <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,14">
       <DockPanel>
         <TextBlock Text="Sổ Thu – Chi &amp; Lợi nhuận ròng" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-        <ComboBox x:Name="PeriodCombo" HorizontalAlignment="Right" Width="155" CornerRadius="16" SelectionChanged="PeriodCombo_SelectionChanged">
+        <ComboBox x:Name="PeriodCombo" HorizontalAlignment="Right" Width="155" CornerRadius="5" SelectionChanged="PeriodCombo_SelectionChanged">
           <ComboBoxItem Content="Kỳ 12/2026" Tag="12/2026"/>
           <ComboBoxItem Content="Kỳ 01/2027" Tag="01/2027"/>
           <ComboBoxItem Content="Tất cả các kỳ" Tag="ALL"/>

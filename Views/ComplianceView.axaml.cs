@@ -340,6 +340,13 @@ public partial class ComplianceView : UserControl
         Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
     }
 
+    private async void OpenLegalForms_Click(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+        var dlg = new UniStayDesktop.Dialogs.LegalFormsDialog(_propertyId);
+        await dlg.ShowDialog(owner);
+    }
+
     private void ShowStatus(string msg)
     {
         ActionStatusText.Text = msg;

@@ -1,0 +1,86 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.PropertyEditDialog"
+        Title="Thông tin Cơ sở cho thuê"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="600" SizeToContent="Height"
+        CanResize="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <StackPanel>
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
+      <StackPanel Spacing="2">
+        <TextBlock x:Name="TitleText" Text="Thêm cơ sở cho thuê mới" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+        <TextBlock Text="Thiết lập tên nhà trọ / nhà nghỉ, địa chỉ in trên phiếu thu và tài khoản nhận VietQR riêng cho từng cơ sở"
+                   FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+
+    <StackPanel Margin="22,16" Spacing="13">
+      <Grid ColumnDefinitions="1.6*,12,0.7*">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock Text="Tên cơ sở (Nhà trọ / CHDV / Nhà nghỉ) *" FontSize="12" FontWeight="SemiBold"/>
+          <TextBox x:Name="NameBox" Watermark="VD: Nhà trọ Khánh Duy - Cơ sở 2"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock Text="Mã viết tắt" FontSize="12" FontWeight="SemiBold"/>
+          <TextBox x:Name="CodeBox" Watermark="VD: CS2"/>
+        </StackPanel>
+      </Grid>
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="Địa chỉ cơ sở (hiển thị trên hợp đồng &amp; phiếu thu K80)" FontSize="12" FontWeight="SemiBold"/>
+        <TextBox x:Name="AddressBox" Watermark="VD: Số 59, Khu phố Bình Linh, Phường Ninh Thạnh, Tây Ninh"/>
+      </StackPanel>
+
+      <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+      <TextBlock Text="TÀI KHOẢN NGÂN HÀNG NHẬN VIETQR CỦA CƠ SỞ" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}" LetterSpacing="0.8"/>
+
+      <Grid ColumnDefinitions="*,12,1.1*,12,1.2*">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock Text="Ngân hàng" FontSize="12" FontWeight="SemiBold"/>
+          <TextBox x:Name="BankNameBox" Text="Vietcombank"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock Text="Số tài khoản" FontSize="12" FontWeight="SemiBold"/>
+          <TextBox x:Name="BankAccBox" Watermark="1029384756"/>
+        </StackPanel>
+        <StackPanel Grid.Column="4" Spacing="5">
+          <TextBlock Text="Chủ tài khoản (không dấu)" FontSize="12" FontWeight="SemiBold"/>
+          <TextBox x:Name="BankHolderBox" Watermark="NGUYEN VAN A"/>
+        </StackPanel>
+      </Grid>
+
+      <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+      <TextBlock Text="ĐƠN GIÁ DỊCH VỤ MẶC ĐỊNH" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}" LetterSpacing="0.8"/>
+
+      <Grid ColumnDefinitions="*,10,*,10,*,10,*">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock Text="Giá điện (đ/kWh)" FontSize="11.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="ElecPriceBox" Text="4000"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock Text="Nước (đ/người)" FontSize="11.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="WaterPriceBox" Text="100000"/>
+        </StackPanel>
+        <StackPanel Grid.Column="4" Spacing="5">
+          <TextBlock Text="Wifi (đ/phòng)" FontSize="11.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="WifiFeeBox" Text="100000"/>
+        </StackPanel>
+        <StackPanel Grid.Column="6" Spacing="5">
+          <TextBlock Text="Rác (đ/phòng)" FontSize="11.5" FontWeight="SemiBold"/>
+          <TextBox x:Name="TrashFeeBox" Text="30000"/>
+        </StackPanel>
+      </Grid>
+
+      <TextBlock x:Name="ErrorText" FontSize="12" Foreground="{DynamicResource DangerTextBrush}" IsVisible="False"/>
+    </StackPanel>
+
+    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button Content="Huỷ" Padding="16,8" Click="Cancel_Click"/>
+        <Button x:Name="SaveBtn" Content="Lưu cơ sở" Classes="accent" Padding="20,8" Click="Save_Click"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</Window>
+

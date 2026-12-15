@@ -9,7 +9,7 @@
   <DockPanel>
     <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
       <DockPanel>
-        <Border DockPanel.Dock="Right" Background="{DynamicResource ForestSoftBrush}" CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
+        <Border DockPanel.Dock="Right" Background="{DynamicResource ForestSoftBrush}" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
           <TextBlock x:Name="ShiftWindowBadge" Text="Ca hiện tại" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
         </Border>
         <StackPanel Spacing="2">
@@ -70,7 +70,7 @@
 
         <!-- Handover Input Fields -->
         <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
-                BorderThickness="1" CornerRadius="10" Padding="14,12">
+                BorderThickness="1" CornerRadius="6" Padding="14,12">
           <StackPanel Spacing="10">
             <Grid ColumnDefinitions="0.85*,10,1.1*,10,1.1*,10,1.0*,10,1.0*">
               <StackPanel Grid.Column="0" Spacing="4">
@@ -126,3 +126,4 @@
     </DockPanel>
   </DockPanel>
 </Window>
+

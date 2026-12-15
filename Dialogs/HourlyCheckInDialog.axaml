@@ -18,7 +18,7 @@
     <TextBlock x:Name="QrStatusText" FontSize="11.5" Foreground="{DynamicResource ForestBrush}" IsVisible="False" TextWrapping="Wrap"/>
 
     <Border x:Name="BlacklistAlertBanner" Background="#FEF2F2" BorderBrush="#DC2626" BorderThickness="1.5"
-            CornerRadius="9" Padding="12,9" IsVisible="False">
+            CornerRadius="5" Padding="12,9" IsVisible="False">
       <StackPanel Spacing="2">
         <TextBlock x:Name="BlacklistAlertTitle" Text="CẢNH BÁO DANH SÁCH ĐEN!" FontSize="12" FontWeight="Bold" Foreground="#DC2626"/>
         <TextBlock x:Name="BlacklistAlertDetail" Text="" FontSize="11.5" Foreground="#991B1B" TextWrapping="Wrap"/>
@@ -28,7 +28,7 @@
     <Grid ColumnDefinitions="*,14,*">
       <StackPanel Grid.Column="0" Spacing="5">
         <TextBlock Text="Chọn phòng trống" FontSize="12" FontWeight="SemiBold"/>
-        <ComboBox x:Name="RoomCombo" HorizontalAlignment="Stretch" CornerRadius="8">
+        <ComboBox x:Name="RoomCombo" HorizontalAlignment="Stretch" CornerRadius="5">
           <ComboBox.ItemTemplate>
             <DataTemplate>
               <TextBlock Text="{Binding Name, StringFormat='Phòng {0}'}"/>
@@ -39,7 +39,7 @@
 
       <StackPanel Grid.Column="2" Spacing="5">
         <TextBlock Text="Hình thức thuê" FontSize="12" FontWeight="SemiBold"/>
-        <ComboBox x:Name="StayTypeCombo" HorizontalAlignment="Stretch" SelectedIndex="0" CornerRadius="8">
+        <ComboBox x:Name="StayTypeCombo" HorizontalAlignment="Stretch" SelectedIndex="0" CornerRadius="5">
           <ComboBoxItem Content="Theo giờ"/>
           <ComboBoxItem Content="Qua đêm"/>
           <ComboBoxItem Content="Theo ngày"/>
@@ -50,30 +50,30 @@
     <Grid ColumnDefinitions="*,14,*">
       <StackPanel Grid.Column="0" Spacing="5">
         <TextBlock Text="Họ tên khách lưu trú" FontSize="12" FontWeight="SemiBold"/>
-        <TextBox x:Name="GuestNameBox" Watermark="VD: Nguyễn Văn A (hoặc Khách lẻ)" CornerRadius="8"/>
+        <TextBox x:Name="GuestNameBox" Watermark="VD: Nguyễn Văn A (hoặc Khách lẻ)" CornerRadius="5"/>
       </StackPanel>
 
       <StackPanel Grid.Column="2" Spacing="5">
         <TextBlock Text="Số CCCD / CMND" FontSize="12" FontWeight="SemiBold"/>
-        <TextBox x:Name="IdCardBox" Watermark="12 số CCCD (ghi sổ CA)" CornerRadius="8" TextChanged="IdentityInput_Changed"/>
+        <TextBox x:Name="IdCardBox" Watermark="12 số CCCD (ghi sổ CA)" CornerRadius="5" TextChanged="IdentityInput_Changed"/>
       </StackPanel>
     </Grid>
 
     <Grid ColumnDefinitions="*,14,*">
       <StackPanel Grid.Column="0" Spacing="5">
         <TextBlock Text="Số điện thoại" FontSize="12" FontWeight="SemiBold"/>
-        <TextBox x:Name="PhoneBox" Watermark="Không bắt buộc" CornerRadius="8" TextChanged="IdentityInput_Changed"/>
+        <TextBox x:Name="PhoneBox" Watermark="Không bắt buộc" CornerRadius="5" TextChanged="IdentityInput_Changed"/>
       </StackPanel>
 
       <StackPanel Grid.Column="2" Spacing="5">
         <TextBlock Text="Giờ nhận phòng" FontSize="12" FontWeight="SemiBold"/>
-        <TextBox x:Name="CheckInTimeBox" IsReadOnly="True" CornerRadius="8" Background="{DynamicResource ToolbarSurfaceBrush}"/>
+        <TextBox x:Name="CheckInTimeBox" IsReadOnly="True" CornerRadius="5" Background="{DynamicResource ToolbarSurfaceBrush}"/>
       </StackPanel>
     </Grid>
 
     <StackPanel Spacing="5">
       <TextBlock Text="Ghi chú (biển số xe, yêu cầu...)" FontSize="12" FontWeight="SemiBold"/>
-      <TextBox x:Name="NoteBox" Watermark="VD: Xe 59X1-123.45, gửi chìa khoá lễ tân..." CornerRadius="8"/>
+      <TextBox x:Name="NoteBox" Watermark="VD: Xe 59X1-123.45, gửi chìa khoá lễ tân..." CornerRadius="5"/>
     </StackPanel>
 
     <TextBlock x:Name="ErrorText" Foreground="{DynamicResource DangerTextBrush}" FontSize="12" IsVisible="False"/>

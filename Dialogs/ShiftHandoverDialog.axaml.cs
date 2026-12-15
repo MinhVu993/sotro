@@ -181,3 +181,4 @@ public partial class ShiftHandoverDialog : Window
 
     private void Close_Click(object? sender, RoutedEventArgs e) => Close();
 }
+

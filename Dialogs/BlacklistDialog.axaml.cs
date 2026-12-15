@@ -88,3 +88,4 @@ public partial class BlacklistDialog : Window
 
     private void Close_Click(object? sender, RoutedEventArgs e) => Close();
 }
+

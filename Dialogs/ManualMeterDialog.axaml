@@ -34,7 +34,7 @@
         </StackPanel>
       </Grid>
 
-      <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="8" Padding="12,8">
+      <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="5" Padding="12,8">
         <DockPanel>
           <TextBlock x:Name="ConsumptionLabel" Text="Điện tiêu thụ kỳ này:" FontSize="12" Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
           <TextBlock x:Name="ConsumptionText" Text="0 kWh" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}" HorizontalAlignment="Right"/>
@@ -50,7 +50,7 @@
         </DockPanel>
 
         <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
-                BorderThickness="1" CornerRadius="10" Height="150" ClipToBounds="True">
+                BorderThickness="1" CornerRadius="6" Height="150" ClipToBounds="True">
           <Grid>
             <TextBlock x:Name="NoPhotoText" Text="Chưa có ảnh công-tơ (bấm 'Chọn / Đổi ảnh' để tải lên)"
                        FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
@@ -69,7 +69,7 @@
     <!-- Footer -->
     <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
-        <Button Content="Huỷ" CornerRadius="18" Padding="16,8" Click="Cancel_Click"/>
+        <Button Content="Huỷ" CornerRadius="5" Padding="16,8" Click="Cancel_Click"/>
         <Button Content="✓  Lưu chỉ số" Classes="dark-pill" Click="Save_Click"/>
       </StackPanel>
     </Border>

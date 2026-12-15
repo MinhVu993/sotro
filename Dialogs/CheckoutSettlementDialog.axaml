@@ -17,7 +17,7 @@
     <StackPanel Margin="22,16" Spacing="13">
       <!-- Deposit & Old Debt Summary -->
       <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
-              BorderThickness="1" CornerRadius="10" Padding="14">
+              BorderThickness="1" CornerRadius="6" Padding="14">
         <StackPanel Spacing="6">
           <DockPanel>
             <TextBlock Text="(+) Tiền đặt cọc đang giữ:" FontSize="12.5"/>
@@ -65,7 +65,7 @@
 
       <!-- Net Refund Result -->
       <Border x:Name="ResultCard" Background="{DynamicResource ForestSoftBrush}" BorderBrush="{DynamicResource ForestBrush}"
-              BorderThickness="1" CornerRadius="10" Padding="14">
+              BorderThickness="1" CornerRadius="6" Padding="14">
         <DockPanel>
           <TextBlock x:Name="ResultLabel" Text="SỐ TIỀN HOÀN TRẢ KHÁCH:" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
           <TextBlock x:Name="ResultAmountText" Text="0đ" FontSize="18" FontWeight="ExtraBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
@@ -80,7 +80,7 @@
       <DockPanel>
         <Button Content="In Biên bản thanh lý A4" Click="PrintSettlementA4_Click"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
-          <Button Content="Huỷ" CornerRadius="18" Padding="16,8" Click="Cancel_Click"/>
+          <Button Content="Huỷ" CornerRadius="5" Padding="16,8" Click="Cancel_Click"/>
           <Button Content="Xác nhận trả phòng" Classes="dark-pill" Click="Confirm_Click"/>
         </StackPanel>
       </DockPanel>

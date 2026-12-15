@@ -1,0 +1,434 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="UniStayDesktop.Dialogs.LegalFormsDialog"
+        Title="Xuất sổ quản lý &amp; Biểu mẫu Công an (NĐ 96/2016 &amp; TT 04/2015)"
+        Icon="avares://UniStayDesktop/Assets/logo.ico"
+        Width="1060" Height="740" MinWidth="900" MinHeight="600"
+        CanResize="True" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PanelSurfaceBrush}">
+  <DockPanel>
+    <!-- HEADER -->
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
+      <DockPanel>
+        <Border DockPanel.Dock="Right" Background="{DynamicResource ForestSoftBrush}" CornerRadius="5" Padding="10,4" VerticalAlignment="Center">
+          <TextBlock x:Name="PropertyBadgeText" Text="Cơ sở" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+        </Border>
+        <StackPanel Spacing="2">
+          <TextBlock Text="Xuất biểu mẫu pháp lý &amp; Sổ quản lý cơ sở lưu trú" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock Text="Tự động tổng hợp dữ liệu phòng, khách lưu trú, nhân sự theo Mẫu 01b, Mẫu 08, Mẫu 02 (NĐ 96/2016/NĐ-CP) và Mẫu NA17 (TT 04/2015/TT-BCA)"
+                     FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- FOOTER -->
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource CanvasBgBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+      <DockPanel>
+        <TextBlock x:Name="StatusText" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="Đóng" Padding="16,7" Click="Close_Click"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- MAIN CONTENT -->
+    <DockPanel Margin="22,14">
+      <!-- PILL TAB BAR -->
+      <Border DockPanel.Dock="Top" Classes="pill-bar" HorizontalAlignment="Left" Margin="0,0,0,14">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <Button x:Name="TabBtn01b" Content="Mẫu 01b · Báo cáo quý ANTT" Classes="pill-tab active" Click="SelectTab_Click" Tag="0"/>
+          <Button x:Name="TabBtn08" Content="Mẫu 08 · Sổ quản lý lưu trú" Classes="pill-tab" Click="SelectTab_Click" Tag="1"/>
+          <Button x:Name="TabBtn02" Content="Mẫu 02 · Lý lịch &amp; Nhân sự" Classes="pill-tab" Click="SelectTab_Click" Tag="2"/>
+          <Button x:Name="TabBtnNa17" Content="Mẫu NA17 · Người nước ngoài" Classes="pill-tab" Click="SelectTab_Click" Tag="3"/>
+        </StackPanel>
+      </Border>
+
+      <!-- TAB 0: MẪU 01b -->
+      <ScrollViewer x:Name="Panel01b" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="12">
+          <Border Classes="card" Padding="16">
+            <StackPanel Spacing="12">
+              <DockPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" DockPanel.Dock="Right">
+                  <Button Content="Xuất file Word (.doc)" Click="Export01bWord_Click"/>
+                  <Button Content="In / Xuất Mẫu 01b (A4)" Classes="accent" Click="Print01bA4_Click"/>
+                </StackPanel>
+                <StackPanel Spacing="2">
+                  <TextBlock Text="Báo cáo định kỳ hàng quý về tình hình, kết quả thực hiện quy định ANTT (Mẫu số 01b / ĐK13)" FontSize="14" FontWeight="Bold"/>
+                  <TextBlock Text="Ban hành kèm theo Thông tư hướng dẫn Nghị định 96/2016/NĐ-CP · Nộp trước ngày 02 tháng đầu tiên của quý sau" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                </StackPanel>
+              </DockPanel>
+
+              <Grid ColumnDefinitions="240,12,120,12,*,12,260">
+                <StackPanel Grid.Column="0" Spacing="4">
+                  <TextBlock Text="Kỳ báo cáo (Quý)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <ComboBox x:Name="Q01bQuarterCombo" HorizontalAlignment="Stretch" SelectionChanged="Q01bPeriod_Changed">
+                    <ComboBoxItem Content="Quý I (01/12 - hết tháng 02)"/>
+                    <ComboBoxItem Content="Quý II (01/03 - 31/05)"/>
+                    <ComboBoxItem Content="Quý III (01/06 - 31/08)"/>
+                    <ComboBoxItem Content="Quý IV (01/09 - 30/11)"/>
+                  </ComboBox>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                  <TextBlock Text="Năm" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Q01bYearBox" Text="2026" TextChanged="Q01bYear_Changed"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4" Spacing="4">
+                  <TextBlock Text="Kính gửi cơ quan Công an" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Q01bPoliceUnitBox" Text="Công an phường/xã (Đội Cảnh sát QLHC về TTXH)"/>
+                </StackPanel>
+                <StackPanel Grid.Column="6" Spacing="4">
+                  <TextBlock Text="Số GCN đủ ĐK ANTT / ĐKKD" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Q01bGcnBox" Watermark="VD: 123/GCN-CAQ..."/>
+                </StackPanel>
+              </Grid>
+
+              <!-- Live summary from DB -->
+              <Border Background="{DynamicResource CanvasBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="5" Padding="12,10">
+                <TextBlock x:Name="Q01bLiveSummaryText" Text="Đang tổng hợp số liệu từ hệ thống..." FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              </Border>
+
+              <Grid ColumnDefinitions="*,14,*" RowDefinitions="Auto,12,Auto">
+                <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+                  <TextBlock Text="1. Tình hình hoạt động &amp; Thay đổi so với kỳ trước" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Q01bChangesBox" AcceptsReturn="True" TextWrapping="Wrap" Height="82"
+                           Text="Cơ sở hoạt động ổn định, không thay đổi người đứng đầu, địa điểm và ngành nghề kinh doanh; công tác tiếp nhận, kiểm tra giấy tờ và khai báo lưu trú qua cổng ASM được thực hiện đầy đủ hàng ngày."/>
+                </StackPanel>
+                <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4">
+                  <TextBlock Text="2. Vụ việc ANTT, cháy nổ, tệ nạn phát sinh trong quý" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Q01bIncidentsBox" AcceptsReturn="True" TextWrapping="Wrap" Height="82"
+                           Text="Trong kỳ báo cáo không xảy ra vụ việc vi phạm pháp luật, mất an ninh trật tự, cháy nổ, sử dụng chất cấm hoặc tệ nạn xã hội liên quan đến nhân viên và khách lưu trú."/>
+                </StackPanel>
+                <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Spacing="4">
+                  <TextBlock Text="3. Kết quả chấp hành quy định &amp; Kiến nghị, đề xuất" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Q01bProposalsBox" AcceptsReturn="True" TextWrapping="Wrap" Height="64"
+                           Text="Chấp hành nghiêm quy định tại Nghị định 96/2016/NĐ-CP và quy định PCCC tại cơ sở. Kính đề nghị Công an địa phương tiếp tục hỗ trợ cập nhật thông tin cảnh báo đối tượng qua phần mềm khai báo tạm trú."/>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- TAB 1: MẪU 08 -->
+      <DockPanel x:Name="Panel08" IsVisible="False">
+        <Border DockPanel.Dock="Top" Classes="card" Padding="16" Margin="0,0,0,12">
+          <StackPanel Spacing="12">
+            <DockPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8" DockPanel.Dock="Right">
+                <Button Content="Xuất Sổ Mẫu 08 (Excel .csv)" Click="Export08Csv_Click"/>
+                <Button Content="In Sổ Mẫu 08 (A4 ngang)" Classes="accent" Click="Print08A4_Click"/>
+              </StackPanel>
+              <StackPanel Spacing="2">
+                <TextBlock Text="Sổ quản lý kinh doanh dịch vụ lưu trú (Mẫu số 08 / ĐK26)" FontSize="14" FontWeight="Bold"/>
+                <TextBlock Text="Tổng hợp đồng thời khách thuê trọ dài hạn, người ở cùng và khách lưu trú theo giờ / qua đêm" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+              </StackPanel>
+            </DockPanel>
+
+            <Grid ColumnDefinitions="250,14,Auto,10,160,10,160,14,*">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Phạm vi đối tượng" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <ComboBox x:Name="M08ScopeCombo" HorizontalAlignment="Stretch" SelectionChanged="M08Filter_Changed">
+                  <ComboBoxItem Content="Tất cả khách (Thuê tháng + Giờ/Đêm)"/>
+                  <ComboBoxItem Content="Chỉ khách đang lưu trú hiện tại"/>
+                  <ComboBoxItem Content="Chỉ khách thuê tháng (Hợp đồng)"/>
+                  <ComboBoxItem Content="Chỉ khách thuê giờ / qua đêm"/>
+                </ComboBox>
+              </StackPanel>
+
+              <CheckBox x:Name="M08UseDateFilterCheck" Grid.Column="2" Content="Lọc ngày đến:" VerticalAlignment="Bottom" Margin="0,0,0,6"
+                        IsCheckedChanged="M08DateCheck_Changed"/>
+
+              <StackPanel Grid.Column="4" Spacing="4">
+                <TextBlock Text="Từ ngày" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <CalendarDatePicker x:Name="M08FromPicker" IsEnabled="False" HorizontalAlignment="Stretch" SelectedDateChanged="M08Date_Changed"/>
+              </StackPanel>
+
+              <StackPanel Grid.Column="6" Spacing="4">
+                <TextBlock Text="Đến ngày" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <CalendarDatePicker x:Name="M08ToPicker" IsEnabled="False" HorizontalAlignment="Stretch" SelectedDateChanged="M08Date_Changed"/>
+              </StackPanel>
+
+              <Border Grid.Column="8" Background="{DynamicResource CanvasBgBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="5" Padding="12,8" VerticalAlignment="Bottom">
+                <TextBlock x:Name="M08CountText" Text="0 lượt lưu trú" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+              </Border>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="0">
+          <DataGrid x:Name="M08PreviewGrid" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="55"/>
+              <DataGridTextColumn Header="Họ và tên" Binding="{Binding FullName}" Width="170"/>
+              <DataGridTextColumn Header="Năm sinh" Binding="{Binding DobStr}" Width="95"/>
+              <DataGridTextColumn Header="Giới" Binding="{Binding Gender}" Width="65"/>
+              <DataGridTextColumn Header="Số CCCD / HC" Binding="{Binding IdCard}" Width="125"/>
+              <DataGridTextColumn Header="Địa chỉ thường trú" Binding="{Binding Address}" Width="200"/>
+              <DataGridTextColumn Header="Phòng" Binding="{Binding RoomName}" Width="90"/>
+              <DataGridTextColumn Header="Ngày giờ đến" Binding="{Binding CheckInStr}" Width="125"/>
+              <DataGridTextColumn Header="Ngày giờ đi" Binding="{Binding CheckOutStr}" Width="125"/>
+              <DataGridTextColumn Header="Ghi chú" Binding="{Binding Note}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Border>
+      </DockPanel>
+
+      <!-- TAB 2: MẪU 02 -->
+      <ScrollViewer x:Name="Panel02" IsVisible="False" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="12">
+          <Border Classes="card" Padding="16">
+            <StackPanel Spacing="12">
+              <DockPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" DockPanel.Dock="Right">
+                  <Button Content="Xuất DS Nhân sự (.csv)" Click="ExportStaffCsv_Click"/>
+                  <Button Content="In DS Nhân sự (A4)" Click="PrintStaffListA4_Click"/>
+                  <Button Content="In Bản khai lý lịch (Mẫu 02 - A4)" Classes="accent" Click="Print02A4_Click"/>
+                </StackPanel>
+                <StackPanel Spacing="2">
+                  <TextBlock Text="Bản khai lý lịch &amp; Danh sách nhân sự (Mẫu số 02 - NĐ 96/2016/NĐ-CP)" FontSize="14" FontWeight="Bold"/>
+                  <TextBlock Text="Dùng cho người đứng đầu cơ sở, nhân viên lễ tân, bảo vệ, quản lý làm việc tại cơ sở lưu trú" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                </StackPanel>
+              </DockPanel>
+
+              <Grid ColumnDefinitions="320,12,*,12,200">
+                <StackPanel Grid.Column="0" Spacing="4">
+                  <TextBlock Text="Chọn nhân sự trong hệ thống (tự điền)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <ComboBox x:Name="M02StaffCombo" HorizontalAlignment="Stretch" SelectionChanged="M02StaffCombo_Changed"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                  <TextBlock Text="Họ và tên (chữ IN HOA khi in)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02FullNameBox"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4" Spacing="4">
+                  <TextBlock Text="Chức vụ / Vị trí công tác" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02RoleBox" Text="Chủ cơ sở / Quản lý"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="*,12,130,12,150,12,220">
+                <StackPanel Grid.Column="0" Spacing="4">
+                  <TextBlock Text="Tên gọi khác (nếu có)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02AliasBox" Text="Không"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                  <TextBlock Text="Giới tính" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <ComboBox x:Name="M02GenderCombo" HorizontalAlignment="Stretch" SelectedIndex="0">
+                    <ComboBoxItem Content="Nam"/>
+                    <ComboBoxItem Content="Nữ"/>
+                  </ComboBox>
+                </StackPanel>
+                <StackPanel Grid.Column="4" Spacing="4">
+                  <TextBlock Text="Ngày tháng năm sinh" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02DobBox" Watermark="dd/MM/yyyy"/>
+                </StackPanel>
+                <StackPanel Grid.Column="6" Spacing="4">
+                  <TextBlock Text="Nơi sinh (Tỉnh/TP)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02BirthPlaceBox"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="180,12,220,12,150,12,*">
+                <StackPanel Grid.Column="0" Spacing="4">
+                  <TextBlock Text="Số CCCD / Định danh" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02CccdBox"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                  <TextBlock Text="Ngày cấp &amp; Nơi cấp" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02CccdIssueBox" Text="Cục CSQLHC về TTXH"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4" Spacing="4">
+                  <TextBlock Text="Số điện thoại" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02PhoneBox"/>
+                </StackPanel>
+                <StackPanel Grid.Column="6" Spacing="4">
+                  <TextBlock Text="Quê quán" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02HometownBox"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="*,12,*,12,220">
+                <StackPanel Grid.Column="0" Spacing="4">
+                  <TextBlock Text="Nơi đăng ký thường trú" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02PermAddrBox"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                  <TextBlock Text="Chỗ ở hiện nay" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02CurrAddrBox"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4" Spacing="4">
+                  <TextBlock Text="Trình độ học vấn / Chuyên môn" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02EduBox" Text="12/12"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="*,14,*">
+                <StackPanel Grid.Column="0" Spacing="4">
+                  <TextBlock Text="Tóm tắt quá trình học tập, công tác (mỗi dòng: Thời gian | Nơi làm việc | Chức vụ)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02WorkHistoryBox" AcceptsReturn="True" TextWrapping="Wrap" Height="82"
+                           Watermark="VD: 2020 - nay | Cơ sở lưu trú Sổ Trọ | Chủ cơ sở / Quản lý"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                  <TextBlock Text="Quan hệ gia đình: Bố, Mẹ, Vợ/Chồng, Con (mỗi dòng: Quan hệ | Họ tên | Năm sinh | Nghề nghiệp, nơi ở)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="M02FamilyBox" AcceptsReturn="True" TextWrapping="Wrap" Height="82"
+                           Watermark="VD: Bố | Nguyễn Văn A | 1965 | Hưu trí, TP.HCM"/>
+                </StackPanel>
+              </Grid>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="Tiền án, tiền sự &amp; Cam đoan lý lịch" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <TextBox x:Name="M02CriminalBox"
+                         Text="Chưa có tiền án, tiền sự; không đang bị truy cứu trách nhiệm hình sự hoặc áp dụng biện pháp xử lý hành chính theo Điều 7 Nghị định 96/2016/NĐ-CP."/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- TAB 3: MẪU NA17 -->
+      <ScrollViewer x:Name="PanelNa17" IsVisible="False" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="12">
+          <!-- Host info + Export actions -->
+          <Border Classes="card" Padding="16">
+            <StackPanel Spacing="10">
+              <DockPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" DockPanel.Dock="Right">
+                  <Button Content="Xuất CSV NA17" Click="ExportNa17Csv_Click"/>
+                  <Button Content="In Phiếu Mẫu NA17 (A4 ngang)" Classes="accent" Click="PrintNa17A4_Click"/>
+                </StackPanel>
+                <StackPanel Spacing="2">
+                  <TextBlock Text="Phiếu khai báo tạm trú cho người nước ngoài (Mẫu NA17 - TT 04/2015/TT-BCA)" FontSize="14" FontWeight="Bold"/>
+                  <TextBlock Text="Khai báo trực tiếp với Công an phường/xã trong vòng 12 giờ (hoặc 24 giờ ở vùng sâu/xa) kể từ khi khách đến tạm trú" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                </StackPanel>
+              </DockPanel>
+
+              <Grid ColumnDefinitions="*,12,*,12,200,12,220">
+                <StackPanel Grid.Column="0" Spacing="4">
+                  <TextBlock Text="Cơ sở lưu trú / Nhà trọ" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17PropNameBox"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                  <TextBlock Text="Địa chỉ cơ sở" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17PropAddrBox"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4" Spacing="4">
+                  <TextBlock Text="Người khai báo / Chủ cơ sở" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17HostNameBox"/>
+                </StackPanel>
+                <StackPanel Grid.Column="6" Spacing="4">
+                  <TextBlock Text="Công an tiếp nhận" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17PoliceUnitBox" Text="Công an phường/xã sở tại"/>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Guest input form -->
+          <Border Classes="card" Padding="16">
+            <StackPanel Spacing="10">
+              <DockPanel>
+                <ComboBox x:Name="Na17PickExistingCombo" DockPanel.Dock="Right" Width="280" SelectionChanged="Na17PickExisting_Changed"/>
+                <TextBlock Text="Thông tin người nước ngoài cần khai báo" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
+              </DockPanel>
+
+              <Grid ColumnDefinitions="*,12,110,12,140,12,160">
+                <StackPanel Grid.Column="0" Spacing="4">
+                  <TextBlock Text="Họ và tên (theo Hộ chiếu)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17FullNameBox" Watermark="VD: KIM MIN JUN"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                  <TextBlock Text="Giới tính" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <ComboBox x:Name="Na17GenderCombo" HorizontalAlignment="Stretch" SelectedIndex="0">
+                    <ComboBoxItem Content="Nam"/>
+                    <ComboBoxItem Content="Nữ"/>
+                  </ComboBox>
+                </StackPanel>
+                <StackPanel Grid.Column="4" Spacing="4">
+                  <TextBlock Text="Ngày sinh" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17DobBox" Watermark="dd/MM/yyyy"/>
+                </StackPanel>
+                <StackPanel Grid.Column="6" Spacing="4">
+                  <TextBlock Text="Quốc tịch" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17NationalityBox" Watermark="VD: Hàn Quốc"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="180,12,170,12,*,12,140">
+                <StackPanel Grid.Column="0" Spacing="4">
+                  <TextBlock Text="Loại giấy tờ" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <ComboBox x:Name="Na17DocTypeCombo" HorizontalAlignment="Stretch" SelectedIndex="0">
+                    <ComboBoxItem Content="Hộ chiếu phổ thông"/>
+                    <ComboBoxItem Content="Hộ chiếu công vụ"/>
+                    <ComboBoxItem Content="Hộ chiếu ngoại giao"/>
+                    <ComboBoxItem Content="Giấy thông hành"/>
+                  </ComboBox>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                  <TextBlock Text="Số hộ chiếu / Giấy tờ" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17PassportNoBox" Watermark="VD: M12345678"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4" Spacing="4">
+                  <TextBlock Text="Thị thực / Thẻ tạm trú / Miễn thị thực (Số, ký hiệu, hạn)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17VisaBox" Watermark="VD: EV123456 - DL (hạn 30/12/2026)"/>
+                </StackPanel>
+                <StackPanel Grid.Column="6" Spacing="4">
+                  <TextBlock Text="Phòng lưu trú" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <ComboBox x:Name="Na17RoomCombo" HorizontalAlignment="Stretch"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="140,12,200,12,160,12,140,12,140,12,Auto">
+                <StackPanel Grid.Column="0" Spacing="4">
+                  <TextBlock Text="Ngày nhập cảnh" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17EntryDateBox" Watermark="dd/MM/yyyy"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                  <TextBlock Text="Cửa khẩu nhập cảnh" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17EntryPortBox" Watermark="VD: Tân Sơn Nhất"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4" Spacing="4">
+                  <TextBlock Text="Mục đích nhập cảnh" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17PurposeBox" Text="Du lịch / Lưu trú"/>
+                </StackPanel>
+                <StackPanel Grid.Column="6" Spacing="4">
+                  <TextBlock Text="Tạm trú từ ngày" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17FromDateBox"/>
+                </StackPanel>
+                <StackPanel Grid.Column="8" Spacing="4">
+                  <TextBlock Text="Đến ngày" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                  <TextBox x:Name="Na17ToDateBox"/>
+                </StackPanel>
+                <Button Grid.Column="10" Content="+ Thêm vào phiếu" VerticalAlignment="Bottom" Click="AddNa17Guest_Click"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Added foreign guests list -->
+          <Border Classes="card" Padding="0">
+            <DataGrid x:Name="Na17Grid" AutoGenerateColumns="False" IsReadOnly="True" MinHeight="140" MaxHeight="200" GridLinesVisibility="Horizontal">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="50"/>
+                <DataGridTextColumn Header="Họ và tên" Binding="{Binding FullName}" Width="165"/>
+                <DataGridTextColumn Header="Ngày sinh" Binding="{Binding Dob}" Width="95"/>
+                <DataGridTextColumn Header="Quốc tịch" Binding="{Binding Nationality}" Width="110"/>
+                <DataGridTextColumn Header="Số hộ chiếu" Binding="{Binding PassportNo}" Width="120"/>
+                <DataGridTextColumn Header="Thị thực / TRC" Binding="{Binding VisaInfo}" Width="185"/>
+                <DataGridTextColumn Header="Nhập cảnh" Binding="{Binding EntrySummary}" Width="170"/>
+                <DataGridTextColumn Header="Phòng" Binding="{Binding RoomName}" Width="80"/>
+                <DataGridTemplateColumn Header="" Width="65">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                      <Button Content="Xoá" Padding="8,2" FontSize="11" Click="RemoveNa17Guest_Click"/>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+              </DataGrid.Columns>
+            </DataGrid>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </DockPanel>
+</Window>
+

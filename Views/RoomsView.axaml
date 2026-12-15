@@ -5,8 +5,8 @@
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
       <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
         <TextBlock Text="Phòng &amp; sơ đồ" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-        <ComboBox x:Name="ZoneFilterCombo" MinWidth="175" CornerRadius="12" SelectionChanged="ZoneFilter_Changed"/>
-        <Border Classes="card" CornerRadius="12" Padding="4">
+        <ComboBox x:Name="ZoneFilterCombo" MinWidth="175" CornerRadius="5" SelectionChanged="ZoneFilter_Changed"/>
+        <Border Classes="card" CornerRadius="6" Padding="4">
           <StackPanel Orientation="Horizontal" Spacing="3">
             <Button x:Name="FilterAllBtn" Content="Tất cả" Classes="dark-pill" Padding="10,5" FontSize="11.5" Tag="All" Click="Filter_Click"/>
             <Button x:Name="FilterOccupiedBtn" Content="Đã thuê" Classes="ghost" Padding="10,5" FontSize="11.5" Tag="Occupied" Click="Filter_Click"/>
@@ -29,7 +29,7 @@
             <StackPanel Spacing="10" Margin="0,0,0,18">
               <!-- ZONE SECTION HEADER -->
               <DockPanel Margin="2,0,12,0">
-                <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="8" Padding="10,4" VerticalAlignment="Center">
+                <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="5" Padding="10,4" VerticalAlignment="Center">
                   <TextBlock Text="{Binding ZoneName}" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
                 </Border>
                 <TextBlock Text="{Binding SummaryText}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
@@ -45,11 +45,11 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Border Margin="0,0,12,12" Classes="card" Background="{Binding CardBg}" BorderThickness="0" BoxShadow="0 2 8 0 #1411221A">
+                    <Border Margin="0,0,12,12" Classes="card" Background="{Binding CardBg}" BorderThickness="0" BoxShadow="0 1 3 0 #0A11221A">
                       <StackPanel Spacing="6">
                         <DockPanel>
                           <TextBlock Text="{Binding Title}" FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                          <Border Background="{Binding BadgeBg}" CornerRadius="6" Padding="8,2" HorizontalAlignment="Right">
+                          <Border Background="{Binding BadgeBg}" CornerRadius="5" Padding="8,2" HorizontalAlignment="Right">
                             <TextBlock Text="{Binding StatusLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding BadgeFg}"/>
                           </Border>
                         </DockPanel>

@@ -41,7 +41,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         UserNameText.Text = $"{userDisplayName} · {role}";
         VersionFooterText.Text = $"Sổ Trọ v{AutoUpdateService.GetCurrentAppVersion()} · Avalonia Fluent UI (.NET 9)";
-        _navButtons = new[] { NavDashboard, NavRooms, NavHourly, NavTenants, NavMeters, NavInvoices, NavExpenses, NavContracts, NavOperations, NavCompliance, NavRevenue, NavSettings, NavStaff };
+        _navButtons = new[] { NavDashboard, NavRooms, NavHourly, NavTenants, NavMeters, NavInvoices, NavExpenses, NavContracts, NavOperations, NavCompliance, NavRevenue, NavProperties, NavSettings, NavStaff };
         ApplyRolePermissions(role);
         RefreshLicenseSidebar();
         LoadProperties();
@@ -202,6 +202,8 @@ public partial class MainWindow : Window
             NavContracts.IsVisible = false;
             NavOperations.IsVisible = false;
             NavCompliance.IsVisible = false;
+            NavProperties.IsVisible = false;
+            TopManagePropsBtn.IsVisible = false;
             NavSettings.IsVisible = false;
             NavStaff.IsVisible = false;
         }
@@ -211,22 +213,29 @@ public partial class MainWindow : Window
             NavExpenses.IsVisible = false;
             NavContracts.IsVisible = false;
             NavRevenue.IsVisible = false;
+            NavProperties.IsVisible = false;
+            TopManagePropsBtn.IsVisible = false;
             NavSettings.IsVisible = false;
             NavStaff.IsVisible = false;
         }
     }
 
-    private void LoadProperties()
+    private void LoadProperties(int? selectPropertyId = null)
     {
         _isLoadingProperties = true;
         using var db = new AppDbContext();
-        _properties = db.Properties.ToList();
+        _properties = db.Properties.OrderBy(p => p.Id).ToList();
         PropertyCombo.ItemsSource = _properties;
         if (_properties.Any())
         {
-            PropertyCombo.SelectedIndex = 0;
-            _currentPropertyId = _properties[0].Id;
-            StatusText.Text = $"Cơ sở đang chọn: {_properties[0].Name} · SQLite (unistay.db)";
+            int targetIdx = selectPropertyId.HasValue
+                ? _properties.FindIndex(p => p.Id == selectPropertyId.Value)
+                : 0;
+            if (targetIdx < 0) targetIdx = 0;
+
+            PropertyCombo.SelectedIndex = targetIdx;
+            _currentPropertyId = _properties[targetIdx].Id;
+            StatusText.Text = $"Cơ sở đang chọn: {_properties[targetIdx].Name} · SQLite (unistay.db)";
         }
         _isLoadingProperties = false;
     }
@@ -271,6 +280,7 @@ public partial class MainWindow : Window
                 "Operations" => new OperationsView(_currentPropertyId),
                 "Compliance" => new ComplianceView(_currentPropertyId),
                 "Revenue" => new RevenueView(_currentPropertyId),
+                "Properties" => new PropertiesView(_currentPropertyId, OnPropertiesUpdated),
                 "Settings" => new SettingsView(_currentPropertyId),
                 "Staff" => new StaffView(),
                 _ => new DashboardView(_currentPropertyId, NavigateTo)
@@ -282,15 +292,11 @@ public partial class MainWindow : Window
         }
     }
 
-    private void AddProperty_Click(object? sender, RoutedEventArgs e)
+    private void OpenPropertiesManager_Click(object? sender, RoutedEventArgs e) => NavigateTo("Properties");
+
+    private void OnPropertiesUpdated(int selectedPropertyId)
     {
-        using var db = new AppDbContext();
-        int idx = db.Properties.Count() + 1;
-        db.Properties.Add(new Property { Name = $"Cơ sở mới #{idx}", Code = $"C{idx}", Address = "TP. Hồ Chí Minh" });
-        db.SaveChanges();
-        LoadProperties();
-        PropertyCombo.SelectedIndex = _properties.Count - 1;
-        StatusText.Text = $"Đã tạo cơ sở mới #{idx}.";
+        LoadProperties(selectedPropertyId);
     }
 
     private async void UpgradePlan_Click(object? sender, RoutedEventArgs e)

@@ -17,57 +17,57 @@
     <Grid ColumnDefinitions="*,14,*">
       <StackPanel Grid.Column="0" Spacing="5">
         <TextBlock Text="Số giờ đầu tiên (giờ)" FontSize="12" FontWeight="SemiBold"/>
-        <TextBox x:Name="FirstHoursCountBox" CornerRadius="8" TextChanged="RecalcPreview_Changed"/>
+        <TextBox x:Name="FirstHoursCountBox" CornerRadius="5" TextChanged="RecalcPreview_Changed"/>
       </StackPanel>
       <StackPanel Grid.Column="2" Spacing="5">
         <TextBlock Text="Giá các giờ đầu (VNĐ)" FontSize="12" FontWeight="SemiBold"/>
-        <TextBox x:Name="FirstHoursPriceBox" CornerRadius="8" TextChanged="RecalcPreview_Changed"/>
+        <TextBox x:Name="FirstHoursPriceBox" CornerRadius="5" TextChanged="RecalcPreview_Changed"/>
       </StackPanel>
     </Grid>
 
     <Grid ColumnDefinitions="*,14,*">
       <StackPanel Grid.Column="0" Spacing="5">
         <TextBlock Text="Giá mỗi giờ tiếp theo (VNĐ/giờ)" FontSize="12" FontWeight="SemiBold"/>
-        <TextBox x:Name="ExtraHourPriceBox" CornerRadius="8" TextChanged="RecalcPreview_Changed"/>
+        <TextBox x:Name="ExtraHourPriceBox" CornerRadius="5" TextChanged="RecalcPreview_Changed"/>
       </StackPanel>
       <StackPanel Grid.Column="2" Spacing="5">
         <TextBlock Text="Làm tròn giờ (quá X phút tính +1h)" FontSize="12" FontWeight="SemiBold"/>
-        <TextBox x:Name="RoundingMinutesBox" CornerRadius="8" TextChanged="RecalcPreview_Changed"/>
+        <TextBox x:Name="RoundingMinutesBox" CornerRadius="5" TextChanged="RecalcPreview_Changed"/>
       </StackPanel>
     </Grid>
 
     <Grid ColumnDefinitions="*,14,*">
       <StackPanel Grid.Column="0" Spacing="5">
         <TextBlock Text="Giá qua đêm (VNĐ)" FontSize="12" FontWeight="SemiBold"/>
-        <TextBox x:Name="OvernightPriceBox" CornerRadius="8" TextChanged="RecalcPreview_Changed"/>
+        <TextBox x:Name="OvernightPriceBox" CornerRadius="5" TextChanged="RecalcPreview_Changed"/>
       </StackPanel>
       <StackPanel Grid.Column="2" Spacing="5">
         <TextBlock Text="Giá theo ngày (24 giờ)" FontSize="12" FontWeight="SemiBold"/>
-        <TextBox x:Name="DailyPriceBox" CornerRadius="8" TextChanged="RecalcPreview_Changed"/>
+        <TextBox x:Name="DailyPriceBox" CornerRadius="5" TextChanged="RecalcPreview_Changed"/>
       </StackPanel>
     </Grid>
 
     <Grid ColumnDefinitions="0.8*,10,0.8*,10,*,10,*">
       <StackPanel Grid.Column="0" Spacing="5">
         <TextBlock Text="Giờ nhận đêm" FontSize="11.5" FontWeight="SemiBold"/>
-        <TextBox x:Name="OvernightInBox" CornerRadius="8" TextChanged="RecalcPreview_Changed"/>
+        <TextBox x:Name="OvernightInBox" CornerRadius="5" TextChanged="RecalcPreview_Changed"/>
       </StackPanel>
       <StackPanel Grid.Column="2" Spacing="5">
         <TextBlock Text="Giờ trả trưa" FontSize="11.5" FontWeight="SemiBold"/>
-        <TextBox x:Name="OvernightOutBox" CornerRadius="8" TextChanged="RecalcPreview_Changed"/>
+        <TextBox x:Name="OvernightOutBox" CornerRadius="5" TextChanged="RecalcPreview_Changed"/>
       </StackPanel>
       <StackPanel Grid.Column="4" Spacing="5">
         <TextBlock Text="Phụ thu nhận sớm/h" FontSize="11.5" FontWeight="SemiBold"/>
-        <TextBox x:Name="EarlyFeeBox" CornerRadius="8" TextChanged="RecalcPreview_Changed"/>
+        <TextBox x:Name="EarlyFeeBox" CornerRadius="5" TextChanged="RecalcPreview_Changed"/>
       </StackPanel>
       <StackPanel Grid.Column="6" Spacing="5">
         <TextBlock Text="Phụ thu trả muộn/h" FontSize="11.5" FontWeight="SemiBold"/>
-        <TextBox x:Name="LateFeeBox" CornerRadius="8" TextChanged="RecalcPreview_Changed"/>
+        <TextBox x:Name="LateFeeBox" CornerRadius="5" TextChanged="RecalcPreview_Changed"/>
       </StackPanel>
     </Grid>
 
     <!-- LIVE FORMULA PREVIEW -->
-    <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="9" Padding="12,9">
+    <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="5" Padding="12,9">
       <StackPanel Spacing="3">
         <TextBlock Text="Ví dụ cách tính tự động:" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
         <TextBlock x:Name="PreviewText" Text="" FontSize="11.5" Foreground="{DynamicResource ForestBrush}" TextWrapping="Wrap"/>

@@ -1,8 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="UniStayDesktop.Dialogs.InvoiceReceiptDialog"
-        Title="In hoá đơn (Khổ K80)"
-        Width="490" Height="750" MinWidth="430" MinHeight="560"
+        Title="In hoá đơn"
+        Width="490" Height="950" MinWidth="430" MinHeight="560"
         CanResize="True"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource AppBackgroundBrush}">
@@ -15,9 +15,9 @@
                    HorizontalAlignment="Center" IsVisible="False"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
           <Button Content="Đóng" Padding="13,7" FontSize="12" Click="Close_Click"/>
-          <Button Content="Lưu ảnh PNG" Padding="13,7" FontSize="12" Click="SavePng_Click"/>
-          <Button Content="Copy ảnh gửi Zalo" Classes="accent" Padding="14,7" FontSize="12" Click="CopyImageZalo_Click"/>
-          <Button Content="In K80" Classes="dark-pill" Padding="15,7" FontSize="12" Click="Print_Click"/>
+          <Button Content="Lưu ảnh" Padding="13,7" FontSize="12" Click="SavePng_Click"/>
+          <Button Content="Sao chép" Classes="accent" Padding="14,7" FontSize="12" Click="CopyImageZalo_Click"/>
+          <Button Content="In" Classes="dark-pill" Padding="15,7" FontSize="12" Click="Print_Click"/>
         </StackPanel>
       </StackPanel>
     </Border>
@@ -47,7 +47,7 @@
             <TextBlock x:Name="RoomText" Text="P.101" FontSize="11.5" FontWeight="Bold" Foreground="#111827" HorizontalAlignment="Right"/>
           </DockPanel>
           <DockPanel>
-            <TextBlock Text="Khách thuê:" FontSize="11.5" Foreground="#52525B"/>
+            <TextBlock Text="Họ tên:" FontSize="11.5" Foreground="#52525B"/>
             <TextBlock x:Name="TenantText" Text="Nguyễn Minh Anh" FontSize="11.5" FontWeight="SemiBold" Foreground="#111827" HorizontalAlignment="Right"/>
           </DockPanel>
           <DockPanel x:Name="DueDateRow">
@@ -81,7 +81,7 @@
             <TextBlock x:Name="WaterAmountText" Text="100,000đ" FontSize="11.5" Foreground="#111827" HorizontalAlignment="Right"/>
           </DockPanel>
           <DockPanel x:Name="WifiRow">
-            <TextBlock Text="Phí Internet / Wifi" FontSize="11.5" Foreground="#111827"/>
+            <TextBlock Text="Phí Internet" FontSize="11.5" Foreground="#111827"/>
             <TextBlock x:Name="WifiAmountText" Text="100,000đ" FontSize="11.5" Foreground="#111827" HorizontalAlignment="Right"/>
           </DockPanel>
           <DockPanel x:Name="TrashRow">
@@ -118,11 +118,11 @@
           <!-- Bank Transfer Info -->
           <TextBlock Text="THÔNG TIN CHUYỂN KHOẢN" FontSize="10.5" FontWeight="Bold" Foreground="#52525B" HorizontalAlignment="Center"/>
           <TextBlock x:Name="BankInfoText" Text="Vietcombank · 1029384756" FontSize="11" FontWeight="SemiBold" Foreground="#111827" HorizontalAlignment="Center"/>
-          <TextBlock x:Name="BankHolderText" Text="NGUYEN HOANG GIA" FontSize="10.5" Foreground="#52525B" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="BankHolderText" Text="HUỲNH MINH VŨ" FontSize="10.5" Foreground="#52525B" HorizontalAlignment="Center"/>
 
           <!-- Scannable VietQR Bank Transfer Code -->
           <StackPanel HorizontalAlignment="Center" Spacing="4" Margin="0,8,0,2">
-            <Border Background="#FFFFFF" BorderBrush="#E4E4E7" BorderThickness="1" CornerRadius="6" Padding="6" HorizontalAlignment="Center">
+            <Border Background="#FFFFFF" BorderBrush="#E4E4E7" BorderThickness="1" CornerRadius="5" Padding="6" HorizontalAlignment="Center">
               <Image x:Name="ReceiptQrImage" Width="156" Height="156" Stretch="Uniform"/>
             </Border>
             <TextBlock x:Name="QrCaptionText" Text="Quét VietQR bằng App Ngân hàng để chuyển khoản" FontSize="10" Foreground="#1D4B32" FontWeight="SemiBold" HorizontalAlignment="Center"/>

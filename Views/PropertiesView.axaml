@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="UniStayDesktop.Views.PropertiesView">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,14">
+      <DockPanel>
+        <StackPanel Spacing="2" VerticalAlignment="Center">
+          <TextBlock Text="Quản lý Cơ sở &amp; Chi nhánh" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock Text="Quản lý tập trung nhiều nhà trọ, căn hộ dịch vụ và nhà nghỉ — mỗi cơ sở có sơ đồ phòng, bảng giá và tài khoản VietQR riêng"
+                     FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <TextBlock x:Name="ToastText" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center" IsVisible="False"/>
+          <Button Content="＋ Thêm cơ sở mới" Classes="accent" Click="AddProperty_Click"/>
+        </StackPanel>
+      </DockPanel>
+
+      <!-- 4-COLUMN MULTI-BRANCH KPI STRIP -->
+      <Border Classes="card" Padding="0">
+        <UniformGrid Columns="4">
+          <Border Padding="18,13" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="3">
+              <TextBlock Text="TỔNG SỐ CƠ SỞ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiBranches" Text="0 cơ sở" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+              <TextBlock x:Name="KpiActiveBranchSub" Text="Đang chọn: —" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,13" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="3">
+              <TextBlock Text="TỔNG QUY MÔ PHÒNG" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiTotalRooms" Text="0 phòng" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock x:Name="KpiRoomsSub" Text="0 đang thuê · 0 trống" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,13" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="3">
+              <TextBlock Text="TỔNG ĐÃ THU TOÀN HỆ THỐNG" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiTotalCollected" Text="0đ" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
+              <TextBlock x:Name="KpiTenantsSub" Text="0 khách đang cư trú" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+            </StackPanel>
+          </Border>
+          <Border Padding="18,13">
+            <StackPanel Spacing="3">
+              <TextBlock Text="TỔNG CÔNG NỢ CÁC CƠ SỞ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+              <TextBlock x:Name="KpiTotalDebt" Text="0đ" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+              <TextBlock Text="Cộng dồn mọi chi nhánh" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+            </StackPanel>
+          </Border>
+        </UniformGrid>
+      </Border>
+    </StackPanel>
+
+    <Border Classes="card" Padding="0" ClipToBounds="True">
+      <DataGrid x:Name="PropertiesGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                CanUserResizeColumns="True" GridLinesVisibility="Horizontal" RowHeight="48">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="50"/>
+          <DataGridTextColumn Header="MÃ" Binding="{Binding Code}" Width="70"/>
+          <DataGridTextColumn Header="TÊN CƠ SỞ" Binding="{Binding NameDisplay}" Width="1.3*" MinWidth="185"/>
+          <DataGridTextColumn Header="ĐỊA CHỈ" Binding="{Binding AddressDisplay}" Width="1.45*" MinWidth="200"/>
+          <DataGridTextColumn Header="QUY MÔ PHÒNG" Binding="{Binding RoomsSummary}" Width="175"/>
+          <DataGridTextColumn Header="ĐIỆN / NƯỚC" Binding="{Binding PricingSummary}" Width="165"/>
+          <DataGridTextColumn Header="TK NHẬN VIETQR" Binding="{Binding BankSummary}" Width="185"/>
+          <DataGridTextColumn Header="ĐÃ THU / NỢ" Binding="{Binding FinanceSummary}" Width="175"/>
+          <DataGridTemplateColumn Header="THAO TÁC" Width="225">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <Button Content="{Binding SelectBtnText}" Classes="ghost" Foreground="{DynamicResource ForestBrush}" FontWeight="Bold"
+                          Padding="8,4" FontSize="11.5" IsEnabled="{Binding CanSelect}"
+                          Tag="{Binding Id}" Click="SelectBranch_Click"/>
+                  <Button Content="Sửa" Classes="ghost" Padding="7,4" FontSize="11.5" Tag="{Binding Id}" Click="EditProperty_Click"/>
+                  <Button Content="Xoá" Classes="ghost" Foreground="{DynamicResource DangerTextBrush}"
+                          Padding="7,4" FontSize="11.5" IsEnabled="{Binding CanDelete}"
+                          Tag="{Binding Id}" Click="DeleteProperty_Click"/>
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+  </DockPanel>
+</UserControl>
+

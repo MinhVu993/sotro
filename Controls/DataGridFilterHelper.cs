@@ -294,7 +294,7 @@ public static class DataGridFilterHelper
         {
             Watermark = "Tìm giá trị (Enter để chọn)...",
             FontSize = 12,
-            CornerRadius = new CornerRadius(8),
+            CornerRadius = new CornerRadius(5),
             Padding = new Thickness(10, 6)
         };
         root.Children.Add(searchBox);
@@ -467,7 +467,7 @@ public static class DataGridFilterHelper
             FontWeight = FontWeight.SemiBold,
             FontSize = 12,
             Padding = new Thickness(14, 6),
-            CornerRadius = new CornerRadius(8),
+            CornerRadius = new CornerRadius(5),
             BorderThickness = new Thickness(0),
             Cursor = new Cursor(StandardCursorType.Hand)
         };
@@ -496,7 +496,7 @@ public static class DataGridFilterHelper
             FontWeight = isActive ? FontWeight.SemiBold : FontWeight.Normal,
             FontSize = 12,
             Padding = new Thickness(8, 6),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(5),
             BorderThickness = new Thickness(0),
             Cursor = new Cursor(StandardCursorType.Hand)
         };
@@ -722,7 +722,7 @@ public static class DataGridFilterHelper
                 ? new SolidColorBrush(Color.Parse("#145338"))
                 : new SolidColorBrush(Color.Parse("#D6DFDA")),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(5),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             Cursor = new Cursor(StandardCursorType.Hand)

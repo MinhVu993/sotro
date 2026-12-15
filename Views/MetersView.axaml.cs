@@ -204,7 +204,7 @@ public partial class MetersView : UserControl
             Background = new SolidColorBrush(Color.Parse("#FFF7ED")),
             BorderBrush = new SolidColorBrush(Color.Parse("#FDBA74")),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8),
+            CornerRadius = new CornerRadius(5),
             Padding = new Thickness(10, 4),
             Child = new TextBlock
             {
@@ -251,7 +251,7 @@ public partial class MetersView : UserControl
         dock.Children.Add(new Border
         {
             Background = new SolidColorBrush(Color.Parse("#18181B")),
-            CornerRadius = new CornerRadius(10),
+            CornerRadius = new CornerRadius(6),
             ClipToBounds = true,
             Child = new Image { Source = fullImg, Stretch = Stretch.Uniform }
         });

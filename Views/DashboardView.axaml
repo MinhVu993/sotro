@@ -6,7 +6,7 @@
     <StackPanel Spacing="14" Margin="0,0,6,20">
 
       <!-- ROW 1: DEEP FOREST EMERALD HERO BANNER -->
-      <Border CornerRadius="14" Padding="22,18" BoxShadow="0 4 14 0 #20145338">
+      <Border CornerRadius="6" Padding="22,18" BoxShadow="0 2 6 0 #12145338">
         <Border.Background>
           <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
             <GradientStop Color="#0E3B27" Offset="0.0"/>
@@ -20,14 +20,14 @@
             <TextBlock x:Name="HeroSummaryText" Text="0/0 phòng đang cho thuê · công nợ 0đ · dùng thử gói Kinh doanh đến 29/12/2026"
                        Foreground="White" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-              <Button Content="Scan công-tơ (AI)" Classes="accent" CornerRadius="18" Padding="15,7" FontSize="12" Click="GoMeters_Click"/>
-              <Button Content="Hoá đơn" Classes="hero-glass" CornerRadius="18" Padding="15,7" FontSize="12" Click="GoInvoices_Click"/>
-              <Button Content="Tạo hợp đồng" Classes="hero-glass" CornerRadius="18" Padding="15,7" FontSize="12" Click="GoContracts_Click"/>
+              <Button Content="Scan công-tơ (AI)" Classes="accent" CornerRadius="5" Padding="15,7" FontSize="12" Click="GoMeters_Click"/>
+              <Button Content="Hoá đơn" Classes="hero-glass" CornerRadius="5" Padding="15,7" FontSize="12" Click="GoInvoices_Click"/>
+              <Button Content="Tạo hợp đồng" Classes="hero-glass" CornerRadius="5" Padding="15,7" FontSize="12" Click="GoContracts_Click"/>
             </StackPanel>
           </StackPanel>
 
           <UniformGrid Grid.Column="1" Columns="2" Rows="3" VerticalAlignment="Center">
-            <Button Classes="hero-glass" CornerRadius="10"
+            <Button Classes="hero-glass" CornerRadius="5"
                     Padding="12,9" Margin="4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     ToolTip.Tip="Bấm để mở màn hình Scan công-tơ điện" Click="GoMeters_Click">
               <DockPanel>
@@ -35,7 +35,7 @@
                 <TextBlock Text="Chưa ghi điện kỳ này" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
               </DockPanel>
             </Button>
-            <Button Classes="hero-glass" CornerRadius="10"
+            <Button Classes="hero-glass" CornerRadius="5"
                     Padding="12,9" Margin="4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     ToolTip.Tip="Bấm để mở màn hình Scan đồng hồ nước" Click="GoMeters_Click">
               <DockPanel>
@@ -43,7 +43,7 @@
                 <TextBlock Text="Chưa ghi nước kỳ này" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
               </DockPanel>
             </Button>
-            <Button Classes="hero-glass" CornerRadius="10"
+            <Button Classes="hero-glass" CornerRadius="5"
                     Padding="12,9" Margin="4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     ToolTip.Tip="Bấm để xem danh sách hoá đơn còn nợ" Click="GoInvoices_Click">
               <DockPanel>
@@ -51,7 +51,7 @@
                 <TextBlock Text="Hoá đơn còn nợ" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
               </DockPanel>
             </Button>
-            <Button Classes="hero-glass" CornerRadius="10"
+            <Button Classes="hero-glass" CornerRadius="5"
                     Padding="12,9" Margin="4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     ToolTip.Tip="Bấm để xem hợp đồng chờ ký" Click="GoContracts_Click">
               <DockPanel>
@@ -59,7 +59,7 @@
                 <TextBlock Text="Hợp đồng chờ ký" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
               </DockPanel>
             </Button>
-            <Button Classes="hero-glass" CornerRadius="10"
+            <Button Classes="hero-glass" CornerRadius="5"
                     Padding="12,9" Margin="4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     ToolTip.Tip="Bấm để xem hợp đồng sắp hết hạn" Click="GoContracts_Click">
               <DockPanel>
@@ -67,7 +67,7 @@
                 <TextBlock Text="Hợp đồng hết hạn (60 ngày)" Foreground="#E2F3EA" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
               </DockPanel>
             </Button>
-            <Button Classes="hero-glass" CornerRadius="10"
+            <Button Classes="hero-glass" CornerRadius="5"
                     Padding="12,9" Margin="4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     ToolTip.Tip="Bấm để mở Cư trú &amp; PCCC (CA)" Click="GoCompliance_Click">
               <DockPanel>
@@ -122,7 +122,7 @@
               <TextBlock Text="Tiền điện: phát hành và EVN (đ)" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
                 <TextBox x:Name="EvnInputBox" Width="110" Watermark="Tiền EVN..." FontSize="12" Padding="8,4" IsVisible="False"/>
-                <Button x:Name="EvnBtn" Content="Nhập tiền EVN" CornerRadius="16" Padding="12,5" FontSize="12" Click="EvnBtn_Click"/>
+                <Button x:Name="EvnBtn" Content="Nhập tiền EVN" CornerRadius="5" Padding="12,5" FontSize="12" Click="EvnBtn_Click"/>
               </StackPanel>
             </DockPanel>
 
@@ -142,16 +142,16 @@
             </DockPanel>
 
             <WrapPanel Orientation="Horizontal">
-              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3" Margin="0,0,6,6">
+              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
                 <TextBlock x:Name="ChipTotalKwh" Text="Kỳ này 0 kWh" FontSize="11"/>
               </Border>
-              <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="12" Padding="8,3" Margin="0,0,6,6">
+              <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
                 <TextBlock Text="▲ +4% so với T11/2026" FontSize="11" Foreground="{DynamicResource ForestBrush}"/>
               </Border>
-              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3" Margin="0,0,6,6">
+              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
                 <TextBlock x:Name="ChipAvgKwh" Text="TB/phòng 0 kWh" FontSize="11"/>
               </Border>
-              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3" Margin="0,0,6,6">
+              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
                 <TextBlock x:Name="ChipRecordedRooms" Text="0/0 phòng đã ghi" FontSize="11"/>
               </Border>
             </WrapPanel>
@@ -193,42 +193,42 @@
               <TextBlock Text="Tháng 12/2026" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
             </DockPanel>
             <UniformGrid Columns="3" Rows="2">
-              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="11" Margin="4">
+              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="11" Margin="4">
                 <StackPanel Spacing="3">
                   <TextBlock Text="TỶ LỆ THU" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/>
                   <TextBlock x:Name="MetricCollectionRate" Text="0%" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                   <TextBlock Text="đã thu / phát hành" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"/>
                 </StackPanel>
               </Border>
-              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="11" Margin="4">
+              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="11" Margin="4">
                 <StackPanel Spacing="3">
                   <TextBlock Text="TRẢ ĐÚNG HẠN" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/>
                   <TextBlock Text="85%" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                   <TextBlock Text="hoá đơn trả trước hạn" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"/>
                 </StackPanel>
               </Border>
-              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="11" Margin="4">
+              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="11" Margin="4">
                 <StackPanel Spacing="3">
                   <TextBlock Text="DOANH THU / PHÒNG" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/>
                   <TextBlock x:Name="MetricRevPerRoom" Text="0đ" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                   <TextBlock Text="trung bình mỗi hoá đơn" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"/>
                 </StackPanel>
               </Border>
-              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="11" Margin="4">
+              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="11" Margin="4">
                 <StackPanel Spacing="3">
                   <TextBlock Text="THẤT THOÁT PHÒNG TRỐNG" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/>
                   <TextBlock x:Name="MetricVacancyLoss" Text="0đ" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
                   <TextBlock Text="giá thuê/tháng chưa có khách" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
                 </StackPanel>
               </Border>
-              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="11" Margin="4">
+              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="11" Margin="4">
                 <StackPanel Spacing="3">
                   <TextBlock Text="TIỀN CỌC ĐANG GIỮ" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/>
                   <TextBlock x:Name="MetricDepositHeld" Text="0đ" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                   <TextBlock Text="từ hợp đồng hiệu lực" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"/>
                 </StackPanel>
               </Border>
-              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="11" Margin="4">
+              <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="11" Margin="4">
                 <StackPanel Spacing="3">
                   <TextBlock Text="NƯỚC TIÊU THỤ" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/>
                   <TextBlock x:Name="MetricWaterUsed" Text="42 m³" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
@@ -335,7 +335,7 @@
 
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
               <Button Content="Ghi chỉ số" Classes="dark-pill" Padding="16,7" FontSize="12.5" Click="GoMeters_Click"/>
-              <Button Content="Xem hoá đơn" CornerRadius="18" Padding="16,7" FontSize="12.5" Click="GoInvoices_Click"/>
+              <Button Content="Xem hoá đơn" CornerRadius="5" Padding="16,7" FontSize="12.5" Click="GoInvoices_Click"/>
             </StackPanel>
           </StackPanel>
         </Border>

@@ -22,7 +22,7 @@ public partial class HourlyStaysView : UserControl
 {
     private readonly int _propertyId;
     private readonly DispatcherTimer _liveTimer;
-    private string _roomFilter = "All";
+    private string _roomFilter = "Motel";
     private bool _isReady;
 
     public HourlyStaysView(int propertyId)
@@ -69,34 +69,8 @@ public partial class HourlyStaysView : UserControl
 
     private void RenderRatePills(Property prop)
     {
-        RatePillsPanel.Children.Clear();
-        var pills = new[]
-        {
-            $"{prop.FirstHoursCount}h đầu: {prop.FirstHoursPrice:N0}đ",
-            $"+1h thêm: {prop.ExtraHourPrice:N0}đ",
-            $"Qua đêm: {prop.OvernightPrice:N0}đ",
-            $"Theo ngày: {prop.DailyPrice:N0}đ",
-            $"Làm tròn >{prop.RoundingMinutes}p"
-        };
-
-        foreach (var text in pills)
-        {
-            RatePillsPanel.Children.Add(new Border
-            {
-                Background = Brushes.White,
-                BorderBrush = new SolidColorBrush(Color.Parse("#E4E4E7")),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(6),
-                Padding = new Thickness(8, 3),
-                Margin = new Thickness(0, 0, 6, 4),
-                Child = new TextBlock
-                {
-                    Text = text,
-                    FontSize = 11.5,
-                    Foreground = new SolidColorBrush(Color.Parse("#3F3F46"))
-                }
-            });
-        }
+        RateSummaryText.Text =
+            $"Bảng giá: {prop.FirstHoursCount}h đầu {prop.FirstHoursPrice:N0}đ (+{prop.ExtraHourPrice:N0}đ/giờ)  ·  Qua đêm {prop.OvernightPrice:N0}đ  ·  Ngày {prop.DailyPrice:N0}đ";
     }
 
     private void LoadBoard()
@@ -145,11 +119,11 @@ public partial class HourlyStaysView : UserControl
         KpiTodaySub.Text = $"{todayCheckouts.Count} lượt đã trả phòng";
 
         // Update filter button counts
-        FilterAllBtn.Content = $"Tất cả ({rooms.Count})";
-        FilterMotelBtn.Content = $"Khả dụng giờ ({motelUsableCount})";
+        FilterMotelBtn.Content = $"Phòng lưu trú ({motelUsableCount})";
         FilterActiveBtn.Content = $"Đang ở ({activeStays.Count})";
         FilterVacantBtn.Content = $"Phòng trống ({vacantCount})";
         FilterCleaningBtn.Content = $"Đang dọn ({cleaningCount})";
+        FilterAllBtn.Content = $"Tất cả ({rooms.Count})";
 
         // Sort rooms smartly: Active hourly -> Cleaning -> Vacant -> Monthly Occupied -> Maintenance
         int GetPriority(Room r)
@@ -277,13 +251,13 @@ public partial class HourlyStaysView : UserControl
 
         var card = new Border
         {
-            Height = 160,
+            Height = 136,
             Margin = new Thickness(0, 0, 12, 12),
             Padding = new Thickness(14, 12),
-            CornerRadius = new CornerRadius(12),
+            CornerRadius = new CornerRadius(6),
             Background = cardBg,
             BorderThickness = new Thickness(0),
-            BoxShadow = BoxShadows.Parse("0 2 8 0 #1411221A"),
+            BoxShadow = BoxShadows.Parse("0 1 3 0 #0A11221A"),
             Opacity = isInactiveLongTerm ? 0.9 : 1.0
         };
 
@@ -297,7 +271,7 @@ public partial class HourlyStaysView : UserControl
         var badge = new Border
         {
             Background = new SolidColorBrush(Color.Parse(badgeBg)),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(5),
             Padding = new Thickness(8, 3),
             VerticalAlignment = VerticalAlignment.Center,
             Child = new TextBlock
@@ -328,89 +302,48 @@ public partial class HourlyStaysView : UserControl
             if (elapsed.TotalMinutes < 0) elapsed = TimeSpan.Zero;
             decimal est = stay.EstimateRoomCharge(prop, now) + stay.ServiceCharge;
 
-            var mid = new StackPanel { Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
-            mid.Children.Add(new TextBlock
+            var mid = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
+            var guestBlock = new TextBlock
             {
-                Text = string.IsNullOrEmpty(stay.IdCardNumber)
-                    ? stay.GuestName
-                    : $"{stay.GuestName} · {stay.IdCardNumber}",
-                FontSize = 12,
+                Text = stay.GuestName,
+                FontSize = 12.5,
                 FontWeight = FontWeight.SemiBold,
                 Foreground = new SolidColorBrush(Color.Parse("#18181B")),
                 TextTrimming = TextTrimming.CharacterEllipsis
-            });
-
-            if (stay.ServiceCharge > 0)
-            {
-                mid.Children.Add(new TextBlock
-                {
-                    Text = $"Đồ uống/DV: +{stay.ServiceCharge:N0}đ ({stay.ServicesSummary})",
-                    FontSize = 11,
-                    Foreground = new SolidColorBrush(Color.Parse("#145338")),
-                    TextTrimming = TextTrimming.CharacterEllipsis
-                });
-            }
-
-            var timerStrip = new Border
-            {
-                Background = new SolidColorBrush(Color.Parse("#FFF7ED")),
-                BorderBrush = new SolidColorBrush(Color.Parse("#FED7AA")),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(7),
-                Padding = new Thickness(9, 5)
             };
+            if (!string.IsNullOrEmpty(stay.IdCardNumber))
+                ToolTip.SetTip(guestBlock, $"CCCD: {stay.IdCardNumber} · Vào lúc {stay.CheckInTime:HH:mm dd/MM}");
+            mid.Children.Add(guestBlock);
+
             var timerDock = new DockPanel();
             var priceBlock = new TextBlock
             {
                 Text = $"{est:N0}đ",
-                FontSize = 13,
+                FontSize = 14,
                 FontWeight = FontWeight.Bold,
-                Foreground = new SolidColorBrush(Color.Parse("#EA580C")),
+                Foreground = new SolidColorBrush(Color.Parse("#C2410C")),
                 VerticalAlignment = VerticalAlignment.Center
             };
             DockPanel.SetDock(priceBlock, Dock.Right);
             timerDock.Children.Add(priceBlock);
+
+            string timeAndMinibar = stay.ServiceCharge > 0
+                ? $"{(int)elapsed.TotalHours:00}h {elapsed.Minutes:00}p (+DV {stay.ServiceCharge:N0}đ)"
+                : $"{(int)elapsed.TotalHours:00}h {elapsed.Minutes:00}p · vào {stay.CheckInTime:HH:mm}";
             timerDock.Children.Add(new TextBlock
             {
-                Text = $"{(int)elapsed.TotalHours:00}h {elapsed.Minutes:00}p · vào {stay.CheckInTime:HH:mm}",
+                Text = timeAndMinibar,
                 FontSize = 11.5,
-                FontWeight = FontWeight.SemiBold,
-                Foreground = new SolidColorBrush(Color.Parse("#9A3412")),
-                VerticalAlignment = VerticalAlignment.Center
+                Foreground = new SolidColorBrush(Color.Parse("#7C2D12")),
+                VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis
             });
-            timerStrip.Child = timerDock;
-            mid.Children.Add(timerStrip);
+            mid.Children.Add(timerDock);
             Grid.SetRow(mid, 1);
             layout.Children.Add(mid);
 
-            var bottomStack = new StackPanel { Spacing = 5 };
-            var quickRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,6,*") };
-
+            var bottomRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,6,Auto") };
             int stayId = stay.Id;
-            var drinkBtn = new Button
-            {
-                Content = "+ Đồ uống",
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Center,
-                Padding = new Thickness(6, 4),
-                FontSize = 11
-            };
-            drinkBtn.Click += async (_, _) => await HandleOrderMinibarAsync(stayId);
-            Grid.SetColumn(drinkBtn, 0);
-
-            var moveBtn = new Button
-            {
-                Content = "Đổi phòng",
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Center,
-                Padding = new Thickness(6, 4),
-                FontSize = 11
-            };
-            moveBtn.Click += async (_, _) => await HandleMoveRoomAsync(stayId);
-            Grid.SetColumn(moveBtn, 2);
-
-            quickRow.Children.Add(drinkBtn);
-            quickRow.Children.Add(moveBtn);
 
             var checkoutBtn = new Button
             {
@@ -420,13 +353,35 @@ public partial class HourlyStaysView : UserControl
                 Padding = new Thickness(10, 6),
                 FontSize = 12
             };
-            checkoutBtn.Classes.Add("accent");
+            checkoutBtn.Classes.Add("dark-pill");
             checkoutBtn.Click += async (_, _) => await HandleCheckoutAsync(stayId);
+            Grid.SetColumn(checkoutBtn, 0);
 
-            bottomStack.Children.Add(quickRow);
-            bottomStack.Children.Add(checkoutBtn);
-            Grid.SetRow(bottomStack, 2);
-            layout.Children.Add(bottomStack);
+            var moreMenu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedRight };
+            var drinkItem = new MenuItem { Header = "+ Gọi đồ uống / Minibar" };
+            drinkItem.Click += async (_, _) => await HandleOrderMinibarAsync(stayId);
+            var moveItem = new MenuItem { Header = "Đổi sang phòng khác" };
+            moveItem.Click += async (_, _) => await HandleMoveRoomAsync(stayId);
+            moreMenu.Items.Add(drinkItem);
+            moreMenu.Items.Add(moveItem);
+
+            var moreBtn = new Button
+            {
+                Content = "⋯",
+                Width = 34,
+                Padding = new Thickness(0, 6),
+                FontSize = 13,
+                FontWeight = FontWeight.Bold,
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                Flyout = moreMenu
+            };
+            ToolTip.SetTip(moreBtn, "Gọi đồ uống hoặc Đổi phòng");
+            Grid.SetColumn(moreBtn, 2);
+
+            bottomRow.Children.Add(checkoutBtn);
+            bottomRow.Children.Add(moreBtn);
+            Grid.SetRow(bottomRow, 2);
+            layout.Children.Add(bottomRow);
         }
         else if (room.Status == RoomStatus.Cleaning)
         {
@@ -440,7 +395,7 @@ public partial class HourlyStaysView : UserControl
             mid.Children.Add(new Border
             {
                 Background = new SolidColorBrush(Color.Parse("#FEF3C7")),
-                CornerRadius = new CornerRadius(6),
+                CornerRadius = new CornerRadius(5),
                 Padding = new Thickness(9, 5),
                 Child = new TextBlock
                 {
@@ -479,28 +434,13 @@ public partial class HourlyStaysView : UserControl
         }
         else if (room.Status == RoomStatus.Vacant)
         {
-            var mid = new StackPanel { Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
-            mid.Children.Add(new TextBlock
+            var mid = new TextBlock
             {
-                Text = $"Tầng {room.Floor} · {room.AreaSqm:0} m² · Tối đa {room.MaxOccupants} người",
-                FontSize = 11.5,
-                Foreground = new SolidColorBrush(Color.Parse("#71717A"))
-            });
-            mid.Children.Add(new Border
-            {
-                Background = Brushes.White,
-                BorderBrush = new SolidColorBrush(Color.Parse("#CBE8D8")),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(6),
-                Padding = new Thickness(9, 5),
-                Child = new TextBlock
-                {
-                    Text = $"{prop.FirstHoursCount}h: {prop.FirstHoursPrice:N0}đ  ·  Đêm: {prop.OvernightPrice:N0}đ",
-                    FontSize = 11.5,
-                    FontWeight = FontWeight.SemiBold,
-                    Foreground = new SolidColorBrush(Color.Parse("#145338"))
-                }
-            });
+                Text = $"{room.Zone} · Tầng {room.Floor} · {room.AreaSqm:0} m²",
+                FontSize = 12,
+                Foreground = new SolidColorBrush(Color.Parse("#475E52")),
+                VerticalAlignment = VerticalAlignment.Center
+            };
             Grid.SetRow(mid, 1);
             layout.Children.Add(mid);
 
@@ -575,7 +515,7 @@ public partial class HourlyStaysView : UserControl
             var footerPill = new Border
             {
                 Background = new SolidColorBrush(Color.Parse("#F4F4F5")),
-                CornerRadius = new CornerRadius(7),
+                CornerRadius = new CornerRadius(5),
                 Padding = new Thickness(10, 6),
                 Child = new TextBlock
                 {

@@ -13,7 +13,7 @@
     <Grid ColumnDefinitions="236,18,*">
 
       <!-- LEFT SETTINGS NAVIGATION RAIL -->
-      <Border Grid.Column="0" Classes="card" CornerRadius="14" Padding="10,14" VerticalAlignment="Top">
+      <Border Grid.Column="0" Classes="card" CornerRadius="6" Padding="10,14" VerticalAlignment="Top">
         <StackPanel Spacing="2">
           <TextBlock Text="ĐƠN GIÁ &amp; DỊCH VỤ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="10,2,0,6"/>
           <Button x:Name="TabElectric" Content="Giá điện" Classes="nav active" Tag="Electric" Click="Tab_Click"/>
@@ -38,7 +38,7 @@
         <StackPanel Margin="0,0,6,20">
 
           <!-- TAB 1: GIÁ ĐIỆN -->
-          <Border x:Name="PanelElectric" Classes="card" CornerRadius="14" Padding="28">
+          <Border x:Name="PanelElectric" Classes="card" CornerRadius="6" Padding="28">
             <StackPanel Spacing="18">
               <DockPanel>
                 <StackPanel Spacing="2">
@@ -51,7 +51,7 @@
               <Grid ColumnDefinitions="*,18,*">
                 <StackPanel Grid.Column="0" Spacing="6">
                   <TextBlock Text="Cách tính điện" FontSize="12.5" FontWeight="SemiBold"/>
-                  <ComboBox x:Name="ElectricModeCombo" HorizontalAlignment="Stretch" CornerRadius="10" Padding="12,10">
+                  <ComboBox x:Name="ElectricModeCombo" HorizontalAlignment="Stretch" CornerRadius="5" Padding="12,10">
                     <ComboBoxItem Content="Đơn giá cố định"/>
                     <ComboBoxItem Content="Bậc thang EVN (6 bậc)"/>
                   </ComboBox>
@@ -59,7 +59,7 @@
 
                 <StackPanel Grid.Column="2" Spacing="6">
                   <TextBlock Text="Đơn giá điện (đ/kWh)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="ElectricPriceBox" CornerRadius="10" Padding="12,10"/>
+                  <TextBox x:Name="ElectricPriceBox" CornerRadius="5" Padding="12,10"/>
                 </StackPanel>
               </Grid>
 
@@ -71,7 +71,7 @@
           </Border>
 
           <!-- TAB 2: GIÁ NƯỚC & PHÍ -->
-          <Border x:Name="PanelWater" Classes="card" CornerRadius="14" Padding="28" IsVisible="False">
+          <Border x:Name="PanelWater" Classes="card" CornerRadius="6" Padding="28" IsVisible="False">
             <StackPanel Spacing="18">
               <StackPanel Spacing="2">
                 <TextBlock Text="Giá nước &amp; phí dịch vụ" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
@@ -82,36 +82,36 @@
               <Grid ColumnDefinitions="*,18,*">
                 <StackPanel Grid.Column="0" Spacing="6">
                   <TextBlock Text="Cách tính tiền nước" FontSize="12.5" FontWeight="SemiBold"/>
-                  <ComboBox x:Name="WaterModeCombo" HorizontalAlignment="Stretch" CornerRadius="10" Padding="12,10">
+                  <ComboBox x:Name="WaterModeCombo" HorizontalAlignment="Stretch" CornerRadius="5" Padding="12,10">
                     <ComboBoxItem Content="Khoán theo người"/>
                     <ComboBoxItem Content="Theo đồng hồ (m³)"/>
                   </ComboBox>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="6">
                   <TextBlock Text="Đơn giá nước đồng hồ (đ/m³)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="WaterM3PriceBox" Text="18000" CornerRadius="10" Padding="12,10"/>
+                  <TextBox x:Name="WaterM3PriceBox" Text="18000" CornerRadius="5" Padding="12,10"/>
                 </StackPanel>
               </Grid>
 
               <Grid ColumnDefinitions="*,18,*">
                 <StackPanel Grid.Column="0" Spacing="6">
                   <TextBlock Text="Tiền nước khoán (đ/người/tháng)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="WaterPriceBox" CornerRadius="10" Padding="12,10"/>
+                  <TextBox x:Name="WaterPriceBox" CornerRadius="5" Padding="12,10"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="6">
                   <TextBlock Text="Phí Internet / Wifi (đ/tháng)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="WifiPriceBox" CornerRadius="10" Padding="12,10"/>
+                  <TextBox x:Name="WifiPriceBox" CornerRadius="5" Padding="12,10"/>
                 </StackPanel>
               </Grid>
 
               <Grid ColumnDefinitions="*,18,*">
                 <StackPanel Grid.Column="0" Spacing="6">
                   <TextBlock Text="Phí rác &amp; vệ sinh (đ/tháng)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="TrashPriceBox" CornerRadius="10" Padding="12,10"/>
+                  <TextBox x:Name="TrashPriceBox" CornerRadius="5" Padding="12,10"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="6">
                   <TextBlock Text="Phí gửi xe máy (đ/xe/tháng)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="ParkingPriceBox" Text="100000" CornerRadius="10" Padding="12,10"/>
+                  <TextBox x:Name="ParkingPriceBox" Text="100000" CornerRadius="5" Padding="12,10"/>
                 </StackPanel>
               </Grid>
 
@@ -123,7 +123,7 @@
           </Border>
 
           <!-- TAB 3: BẢNG GIÁ NHÀ NGHỈ (GIỜ / QUA ĐÊM / NGÀY) -->
-          <Border x:Name="PanelMotel" Classes="card" CornerRadius="14" Padding="28" IsVisible="False">
+          <Border x:Name="PanelMotel" Classes="card" CornerRadius="6" Padding="28" IsVisible="False">
             <StackPanel Spacing="18">
               <StackPanel Spacing="2">
                 <TextBlock Text="Bảng giá Nhà nghỉ &amp; Thuê ngắn hạn" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
@@ -132,21 +132,21 @@
 
               <!-- 3-CARD LIVE SUMMARY STRIP -->
               <UniformGrid Columns="3">
-                <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,10,0">
+                <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,10,0">
                   <StackPanel Spacing="2">
                     <TextBlock Text="GIÁ GIỜ ĐẦU" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                     <TextBlock x:Name="MotelPreviewHourly" Text="80,000đ / 2h" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                     <TextBlock x:Name="MotelPreviewExtra" Text="+20,000đ / giờ tiếp theo" FontSize="11" Foreground="#9A3412"/>
                   </StackPanel>
                 </Border>
-                <Border Background="{DynamicResource ForestSoftBrush}" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="5,0">
+                <Border Background="{DynamicResource ForestSoftBrush}" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="5,0">
                   <StackPanel Spacing="2">
                     <TextBlock Text="GIÁ QUA ĐÊM" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
                     <TextBlock x:Name="MotelPreviewOvernight" Text="180,000đ" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
                     <TextBlock Text="22:00 → 12:00 hôm sau" FontSize="11" Foreground="{DynamicResource ForestBrush}" Opacity="0.8"/>
                   </StackPanel>
                 </Border>
-                <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="10,0,0,0">
+                <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="10,0,0,0">
                   <StackPanel Spacing="2">
                     <TextBlock Text="GIÁ THEO NGÀY" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
                     <TextBlock x:Name="MotelPreviewDaily" Text="250,000đ" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
@@ -160,33 +160,33 @@
               <Grid ColumnDefinitions="*,18,*">
                 <StackPanel Grid.Column="0" Spacing="6">
                   <TextBlock Text="Số giờ đầu tiên (VD: 2 giờ đầu)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="FirstHoursCountBox" Text="2" CornerRadius="10" Padding="12,10" TextChanged="MotelPrice_Changed"/>
+                  <TextBox x:Name="FirstHoursCountBox" Text="2" CornerRadius="5" Padding="12,10" TextChanged="MotelPrice_Changed"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="6">
                   <TextBlock Text="Giá các giờ đầu (VNĐ)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="FirstHoursPriceBox" Text="80000" CornerRadius="10" Padding="12,10" TextChanged="MotelPrice_Changed"/>
+                  <TextBox x:Name="FirstHoursPriceBox" Text="80000" CornerRadius="5" Padding="12,10" TextChanged="MotelPrice_Changed"/>
                 </StackPanel>
               </Grid>
 
               <Grid ColumnDefinitions="*,18,*">
                 <StackPanel Grid.Column="0" Spacing="6">
                   <TextBlock Text="Giá mỗi giờ tiếp theo (VNĐ/giờ)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="ExtraHourPriceBox" Text="20000" CornerRadius="10" Padding="12,10" TextChanged="MotelPrice_Changed"/>
+                  <TextBox x:Name="ExtraHourPriceBox" Text="20000" CornerRadius="5" Padding="12,10" TextChanged="MotelPrice_Changed"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="6">
                   <TextBlock Text="Quy tắc làm tròn (quá X phút tính 1 giờ)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="RoundingMinutesBox" Text="15" CornerRadius="10" Padding="12,10" TextChanged="MotelPrice_Changed"/>
+                  <TextBox x:Name="RoundingMinutesBox" Text="15" CornerRadius="5" Padding="12,10" TextChanged="MotelPrice_Changed"/>
                 </StackPanel>
               </Grid>
 
               <Grid ColumnDefinitions="*,18,*">
                 <StackPanel Grid.Column="0" Spacing="6">
                   <TextBlock Text="Giá qua đêm (22h → 12h hôm sau)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="OvernightPriceBox" Text="180000" CornerRadius="10" Padding="12,10" TextChanged="MotelPrice_Changed"/>
+                  <TextBox x:Name="OvernightPriceBox" Text="180000" CornerRadius="5" Padding="12,10" TextChanged="MotelPrice_Changed"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="6">
                   <TextBlock Text="Giá theo ngày (24 giờ)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="DailyPriceBox" Text="250000" CornerRadius="10" Padding="12,10" TextChanged="MotelPrice_Changed"/>
+                  <TextBox x:Name="DailyPriceBox" Text="250000" CornerRadius="5" Padding="12,10" TextChanged="MotelPrice_Changed"/>
                 </StackPanel>
               </Grid>
 
@@ -198,7 +198,7 @@
           </Border>
 
           <!-- TAB 4: TÀI KHOẢN NGÂN HÀNG -->
-          <Border x:Name="PanelBank" Classes="card" CornerRadius="14" Padding="28" IsVisible="False">
+          <Border x:Name="PanelBank" Classes="card" CornerRadius="6" Padding="28" IsVisible="False">
             <StackPanel Spacing="18">
               <StackPanel Spacing="2">
                 <TextBlock Text="Tài khoản ngân hàng nhận tiền" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
@@ -208,17 +208,17 @@
 
               <StackPanel Spacing="6">
                 <TextBlock Text="Ngân hàng" FontSize="12.5" FontWeight="SemiBold"/>
-                <TextBox x:Name="BankNameBox" CornerRadius="10" Padding="12,10"/>
+                <TextBox x:Name="BankNameBox" CornerRadius="5" Padding="12,10"/>
               </StackPanel>
 
               <Grid ColumnDefinitions="*,18,*">
                 <StackPanel Grid.Column="0" Spacing="6">
                   <TextBlock Text="Số tài khoản" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="BankAccBox" CornerRadius="10" Padding="12,10"/>
+                  <TextBox x:Name="BankAccBox" CornerRadius="5" Padding="12,10"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="6">
                   <TextBlock Text="Chủ tài khoản (không dấu)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="BankHolderBox" CornerRadius="10" Padding="12,10"/>
+                  <TextBox x:Name="BankHolderBox" CornerRadius="5" Padding="12,10"/>
                 </StackPanel>
               </Grid>
 
@@ -230,7 +230,7 @@
           </Border>
 
           <!-- TAB 5: ĐỒNG HỒ THÔNG MINH -->
-          <Border x:Name="PanelSmartMeter" Classes="card" CornerRadius="14" Padding="28" IsVisible="False">
+          <Border x:Name="PanelSmartMeter" Classes="card" CornerRadius="6" Padding="28" IsVisible="False">
             <StackPanel Spacing="18">
               <StackPanel Spacing="2">
                 <TextBlock Text="Kết nối đồng hồ điện thông minh (IoT)" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
@@ -241,7 +241,7 @@
               <Grid ColumnDefinitions="*,18,*">
                 <StackPanel Grid.Column="0" Spacing="6">
                   <TextBlock Text="Nền tảng IoT" FontSize="12.5" FontWeight="SemiBold"/>
-                  <ComboBox HorizontalAlignment="Stretch" SelectedIndex="0" CornerRadius="10" Padding="12,10">
+                  <ComboBox HorizontalAlignment="Stretch" SelectedIndex="0" CornerRadius="5" Padding="12,10">
                     <ComboBoxItem Content="Tuya Smart / SmartLife"/>
                     <ComboBoxItem Content="Vconnex Smart Meter"/>
                     <ComboBoxItem Content="Aqara / Zigbee Gateway"/>
@@ -249,7 +249,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="6">
                   <TextBlock Text="API Key / Access Token" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox Watermark="Nhập API Token kết nối..." CornerRadius="10" Padding="12,10"/>
+                  <TextBox Watermark="Nhập API Token kết nối..." CornerRadius="5" Padding="12,10"/>
                 </StackPanel>
               </Grid>
 
@@ -263,7 +263,7 @@
           </Border>
 
           <!-- TAB 6: LỊCH SỬ CẬP NHẬT GIÁ -->
-          <Border x:Name="PanelHistory" Classes="card" CornerRadius="14" Padding="28" IsVisible="False">
+          <Border x:Name="PanelHistory" Classes="card" CornerRadius="6" Padding="28" IsVisible="False">
             <StackPanel Spacing="14">
               <StackPanel Spacing="2">
                 <TextBlock Text="Lịch sử thay đổi giá điện, nước &amp; dịch vụ" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
@@ -285,14 +285,14 @@
           </Border>
 
           <!-- TAB 7: TÀI KHOẢN -->
-          <Border x:Name="PanelAccount" Classes="card" CornerRadius="14" Padding="28" IsVisible="False">
+          <Border x:Name="PanelAccount" Classes="card" CornerRadius="6" Padding="28" IsVisible="False">
             <StackPanel Spacing="18">
               <DockPanel>
                 <StackPanel Spacing="2">
                   <TextBlock Text="Thông tin cơ sở &amp; Tài khoản" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                   <TextBlock Text="Quản lý tên nhà trọ, mật khẩu đăng nhập và sao lưu cơ sở dữ liệu" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
                 </StackPanel>
-                <Border DockPanel.Dock="Right" Background="{DynamicResource ForestSoftBrush}" CornerRadius="12" Padding="10,4" VerticalAlignment="Center">
+                <Border DockPanel.Dock="Right" Background="{DynamicResource ForestSoftBrush}" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
                   <TextBlock Text="Gói Kinh doanh · đến 29/12/2026" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource ForestBrush}"/>
                 </Border>
               </DockPanel>
@@ -301,23 +301,23 @@
               <Grid ColumnDefinitions="*,18,*">
                 <StackPanel Grid.Column="0" Spacing="6">
                   <TextBlock Text="Tên cơ sở" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="PropNameBox" CornerRadius="10" Padding="12,10"/>
+                  <TextBox x:Name="PropNameBox" CornerRadius="5" Padding="12,10"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="6">
                   <TextBlock Text="Số điện thoại chủ nhà (Đăng nhập)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="OwnerPhoneBox" Watermark="Nhập số điện thoại chủ nhà…" CornerRadius="10" Padding="12,10"/>
+                  <TextBox x:Name="OwnerPhoneBox" Watermark="Nhập số điện thoại chủ nhà…" CornerRadius="5" Padding="12,10"/>
                 </StackPanel>
               </Grid>
 
               <StackPanel Spacing="6">
                 <TextBlock Text="Địa chỉ cơ sở" FontSize="12.5" FontWeight="SemiBold"/>
-                <TextBox x:Name="PropAddressBox" CornerRadius="10" Padding="12,10"/>
+                <TextBox x:Name="PropAddressBox" CornerRadius="5" Padding="12,10"/>
               </StackPanel>
 
               <Grid ColumnDefinitions="*,18,*">
                 <StackPanel Grid.Column="0" Spacing="6">
                   <TextBlock Text="Đổi mật khẩu chủ nhà (bỏ trống nếu giữ nguyên)" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox x:Name="NewPasswordBox" Watermark="Nhập mật khẩu mới…" PasswordChar="●" CornerRadius="10" Padding="12,10"/>
+                  <TextBox x:Name="NewPasswordBox" Watermark="Nhập mật khẩu mới…" PasswordChar="●" CornerRadius="5" Padding="12,10"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Bottom">
                   <Button Content="✓  Lưu thông tin &amp; Mật khẩu" Classes="dark-pill" HorizontalAlignment="Right" Click="SaveAccount_Click"/>
@@ -329,7 +329,7 @@
                   <TextBlock Text="Sao lưu, Tự động Backup định kỳ &amp; Bàn giao phần mềm" FontSize="13.5" FontWeight="Bold"/>
 
                   <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
-                          BorderThickness="1" CornerRadius="10" Padding="14,12">
+                          BorderThickness="1" CornerRadius="6" Padding="14,12">
                     <StackPanel Spacing="9">
                       <CheckBox x:Name="AutoBackupEnableCheck" Content="Tự động sao lưu CSDL mỗi khi đóng phần mềm (xoay vòng 14 bản gần nhất)" IsChecked="True" FontWeight="SemiBold"/>
                       <Grid ColumnDefinitions="*,8,Auto,8,Auto">
@@ -342,10 +342,10 @@
                   </Border>
 
                   <WrapPanel Orientation="Horizontal">
-                    <Button Content="Sao lưu thủ công (.db)" CornerRadius="16" Padding="14,8" Margin="0,0,8,8" Click="BackupDb_Click"/>
-                    <Button Content="Khôi phục từ file (.db)" CornerRadius="16" Padding="14,8" Margin="0,0,8,8" Click="RestoreDb_Click"/>
-                    <Button Content="Kích hoạt Bản quyền (License Key)" CornerRadius="16" Padding="14,8" Margin="0,0,8,8" Click="OpenLicense_Click"/>
-                    <Button Content="Khởi tạo dữ liệu trống" Classes="danger" CornerRadius="16" Padding="14,8" Margin="0,0,8,8" Click="ResetEmptyDb_Click"/>
+                    <Button Content="Sao lưu thủ công (.db)" CornerRadius="5" Padding="14,8" Margin="0,0,8,8" Click="BackupDb_Click"/>
+                    <Button Content="Khôi phục từ file (.db)" CornerRadius="5" Padding="14,8" Margin="0,0,8,8" Click="RestoreDb_Click"/>
+                    <Button Content="Kích hoạt Bản quyền (License Key)" CornerRadius="5" Padding="14,8" Margin="0,0,8,8" Click="OpenLicense_Click"/>
+                    <Button Content="Khởi tạo dữ liệu trống" Classes="danger" CornerRadius="5" Padding="14,8" Margin="0,0,8,8" Click="ResetEmptyDb_Click"/>
                   </WrapPanel>
                   <TextBlock x:Name="SavedAccountMsg" Foreground="{DynamicResource ForestBrush}" FontWeight="SemiBold" IsVisible="False" TextWrapping="Wrap"/>
                 </StackPanel>
@@ -354,11 +354,11 @@
           </Border>
 
           <!-- TAB 8: CẬP NHẬT PHẦN MỀM -->
-          <Border x:Name="PanelUpdate" Classes="card" CornerRadius="14" Padding="28" IsVisible="False">
+          <Border x:Name="PanelUpdate" Classes="card" CornerRadius="6" Padding="28" IsVisible="False">
             <StackPanel Spacing="16">
               <DockPanel>
                 <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoftBrush}"
-                        BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1" CornerRadius="6"
+                        BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1" CornerRadius="5"
                         Padding="10,4" VerticalAlignment="Center">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBlock Text="Phiên bản hiện tại:" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
@@ -380,8 +380,8 @@
                 <Grid ColumnDefinitions="*,10,Auto">
                   <TextBox x:Name="UpdateFeedUrlBox" Grid.Column="0"
                            Watermark="https://example.com/releases/update.json  hoặc  \\SERVER\UniStay\update.json  hoặc  D:\releases"
-                           CornerRadius="10" Padding="12,10"/>
-                  <Button Grid.Column="2" Content="Chọn file…" Padding="14,10" CornerRadius="10" Click="BrowseUpdateFeed_Click"/>
+                           CornerRadius="6" Padding="12,10"/>
+                  <Button Grid.Column="2" Content="Chọn file…" Padding="14,10" CornerRadius="5" Click="BrowseUpdateFeed_Click"/>
                 </Grid>
               </StackPanel>
 
@@ -392,19 +392,19 @@
               </StackPanel>
 
               <WrapPanel Orientation="Horizontal">
-                <Button x:Name="TestFeedBtn" Content="Kiểm tra kết nối" CornerRadius="16" Padding="14,8" Margin="0,0,10,6" Click="TestUpdateFeed_Click"/>
+                <Button x:Name="TestFeedBtn" Content="Kiểm tra kết nối" CornerRadius="5" Padding="14,8" Margin="0,0,10,6" Click="TestUpdateFeed_Click"/>
                 <Button Content="✓  Lưu cấu hình" Classes="dark-pill" Padding="16,8" Margin="0,0,10,6" Click="SaveUpdateConfig_Click"/>
-                <Button x:Name="CheckAndUpdateNowBtn" Content="⬇  Kiểm tra &amp; Cập nhật ngay" Classes="accent" CornerRadius="16" Padding="16,8" Margin="0,0,0,6" Click="CheckAndUpdateNow_Click"/>
+                <Button x:Name="CheckAndUpdateNowBtn" Content="⬇  Kiểm tra &amp; Cập nhật ngay" Classes="accent" CornerRadius="5" Padding="16,8" Margin="0,0,0,6" Click="CheckAndUpdateNow_Click"/>
               </WrapPanel>
 
               <TextBlock x:Name="SavedUpdateMsg" Foreground="{DynamicResource ForestBrush}" FontWeight="SemiBold" FontSize="12" IsVisible="False"/>
 
               <Border Background="{DynamicResource ToolbarSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
-                      BorderThickness="1" CornerRadius="10" Padding="14">
+                      BorderThickness="1" CornerRadius="6" Padding="14">
                 <StackPanel Spacing="6">
                   <TextBlock Text="Kết quả kiểm tra manifest (update.json)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
                   <TextBox x:Name="UpdateFeedPreviewBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
-                           Height="155" FontSize="11.5" CornerRadius="8" Background="{DynamicResource PanelSurfaceBrush}"/>
+                           Height="155" FontSize="11.5" CornerRadius="5" Background="{DynamicResource PanelSurfaceBrush}"/>
                 </StackPanel>
               </Border>
             </StackPanel>

@@ -10,7 +10,7 @@
     <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,14">
       <DockPanel>
         <Border x:Name="StatusBadge" DockPanel.Dock="Right" Background="{DynamicResource ForestSoftBrush}"
-                CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
+                CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
           <TextBlock x:Name="StatusBadgeText" Text="Đang hoạt động" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
         </Border>
         <StackPanel Spacing="2">
@@ -23,7 +23,7 @@
 
     <StackPanel Margin="22,16" Spacing="13">
       <!-- Current Plan Summary -->
-      <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="10" Padding="14,12">
+      <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="6" Padding="14,12">
         <StackPanel Spacing="4">
           <TextBlock x:Name="CurrentPlanText" Text="Gói hiện tại: Dùng thử Kinh doanh" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource ForestBrush}"/>
           <TextBlock x:Name="CurrentExpiryText" Text="Dùng thử 15 ngày" FontSize="12" Foreground="{DynamicResource ForestBrush}"/>
@@ -60,3 +60,4 @@
     </Border>
   </StackPanel>
 </Window>
+

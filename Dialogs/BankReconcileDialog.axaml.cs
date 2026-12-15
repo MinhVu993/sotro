@@ -189,3 +189,4 @@ public partial class BankReconcileDialog : Window
 
     private void Close_Click(object? sender, RoutedEventArgs e) => Close(ReconciledCount > 0);
 }
+
