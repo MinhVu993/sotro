@@ -24,7 +24,7 @@
           <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="8,10"/>
           <TextBlock Text="THANH TOÁN &amp; THIẾT BỊ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="10,2,0,6"/>
           <Button x:Name="TabBank" Content="Tài khoản ngân hàng" Classes="nav" Tag="Bank" Click="Tab_Click"/>
-          <Button x:Name="TabSmartMeter" Content="Đồng hồ thông minh (IoT)" Classes="nav" Tag="SmartMeter" Click="Tab_Click"/>
+          <Button x:Name="TabSmartMeter" Content="OCR Công-tơ &amp; IoT" Classes="nav" Tag="SmartMeter" Click="Tab_Click"/>
 
           <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="8,10"/>
           <TextBlock Text="HỆ THỐNG" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" Margin="10,2,0,6"/>
@@ -229,43 +229,104 @@
             </StackPanel>
           </Border>
 
-          <!-- TAB 5: ĐỒNG HỒ THÔNG MINH -->
-          <Border x:Name="PanelSmartMeter" Classes="card" CornerRadius="6" Padding="28" IsVisible="False">
-            <StackPanel Spacing="18">
-              <DockPanel>
-                <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoftBrush}" CornerRadius="5" Padding="10,4" VerticalAlignment="Center">
-                  <TextBlock Text="Đang phát triển · Sắp ra mắt" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
-                </Border>
-                <StackPanel Spacing="2">
-                  <TextBlock Text="Kết nối đồng hồ điện thông minh (IoT)" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                  <TextBlock Text="Tính năng đồng bộ chỉ số công-tơ IoT tự động đang được phát triển cho phiên bản kế tiếp" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                </StackPanel>
-              </DockPanel>
-              <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+          <!-- TAB 5: OCR CÔNG-TƠ & ĐỒNG HỒ THÔNG MINH -->
+          <StackPanel x:Name="PanelSmartMeter" Spacing="16" IsVisible="False">
+            <Border Classes="card" CornerRadius="6" Padding="28">
+              <StackPanel Spacing="16">
+                <DockPanel>
+                  <Border DockPanel.Dock="Right" Background="{DynamicResource ForestSoftBrush}" CornerRadius="5" Padding="10,4" VerticalAlignment="Center">
+                    <TextBlock Text="Sẵn sàng · Không cần GPU" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource ForestBrush}"/>
+                  </Border>
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="Quét chỉ số công-tơ tự động (OCR)" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Chạy mặc định bằng Windows OCR trên CPU (miễn phí, offline) hoặc kết hợp Cloud Vision AI khi cần đọc ảnh khó."
+                               FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </DockPanel>
+                <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
 
-              <Grid ColumnDefinitions="*,18,*" IsEnabled="False" Opacity="0.65">
-                <StackPanel Grid.Column="0" Spacing="6">
-                  <TextBlock Text="Nền tảng IoT" FontSize="12.5" FontWeight="SemiBold"/>
-                  <ComboBox HorizontalAlignment="Stretch" SelectedIndex="0" CornerRadius="5" Padding="12,10">
-                    <ComboBoxItem Content="Tuya Smart / SmartLife"/>
-                    <ComboBoxItem Content="Vconnex Smart Meter"/>
-                    <ComboBoxItem Content="Aqara / Zigbee Gateway"/>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Chế độ nhận diện" FontSize="12.5" FontWeight="SemiBold"/>
+                  <ComboBox x:Name="OcrModeCombo" HorizontalAlignment="Stretch" CornerRadius="5" Padding="12,10" SelectionChanged="OcrMode_SelectionChanged">
+                    <ComboBoxItem Content="Offline CPU OCR (Windows built-in — Mặc định, 0đ, không cần mạng)"/>
+                    <ComboBoxItem Content="Kết hợp: Cloud Vision AI ưu tiên, mất mạng tự lùi về Offline CPU"/>
+                    <ComboBoxItem Content="Chỉ Cloud Vision AI (Gemini / OpenAI Compatible)"/>
                   </ComboBox>
                 </StackPanel>
-                <StackPanel Grid.Column="2" Spacing="6">
-                  <TextBlock Text="API Key / Access Token" FontSize="12.5" FontWeight="SemiBold"/>
-                  <TextBox Watermark="Sắp hỗ trợ ở bản nâng cấp IoT..." CornerRadius="5" Padding="12,10"/>
+
+                <StackPanel x:Name="OcrCloudConfigPanel" Spacing="14">
+                  <Grid ColumnDefinitions="*,18,*">
+                    <StackPanel Grid.Column="0" Spacing="6">
+                      <TextBlock Text="Nhà cung cấp Cloud AI" FontSize="12.5" FontWeight="SemiBold"/>
+                      <ComboBox x:Name="OcrProviderCombo" HorizontalAlignment="Stretch" CornerRadius="5" Padding="12,10">
+                        <ComboBoxItem Content="Google Gemini Vision (Có gói miễn phí)"/>
+                        <ComboBoxItem Content="OpenAI / OpenRouter / Ollama Compatible"/>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="6">
+                      <TextBlock Text="Tên Model" FontSize="12.5" FontWeight="SemiBold"/>
+                      <TextBox x:Name="OcrModelBox" Text="gemini-2.5-flash" CornerRadius="5" Padding="12,10"/>
+                    </StackPanel>
+                  </Grid>
+
+                  <Grid ColumnDefinitions="*,18,*">
+                    <StackPanel Grid.Column="0" Spacing="6">
+                      <TextBlock Text="API Key" FontSize="12.5" FontWeight="SemiBold"/>
+                      <TextBox x:Name="OcrApiKeyBox" PasswordChar="●" Watermark="Nhập API Key (VD: AIza...)" CornerRadius="5" Padding="12,10"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="6">
+                      <TextBlock Text="Endpoint (dùng cho OpenAI / Ollama)" FontSize="12.5" FontWeight="SemiBold"/>
+                      <TextBox x:Name="OcrEndpointBox" Text="https://api.openai.com/v1/chat/completions" CornerRadius="5" Padding="12,10"/>
+                    </StackPanel>
+                  </Grid>
                 </StackPanel>
-              </Grid>
 
-              <CheckBox Content="Tự động đồng bộ chỉ số công-tơ vào ngày 28 hàng tháng" IsChecked="False" IsEnabled="False" Opacity="0.65"/>
+                <TextBlock x:Name="SavedOcrMsg" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ForestBrush}" TextWrapping="Wrap" IsVisible="False"/>
 
-              <DockPanel Margin="0,6,0,0">
-                <TextBlock x:Name="SavedIoTMsg" Text="Tính năng kết nối công-tơ IoT chưa kích hoạt ở phiên bản hiện tại." Foreground="{DynamicResource TextMutedBrush}" FontWeight="Medium" VerticalAlignment="Center" IsVisible="True"/>
-                <Button Content="Sắp ra mắt" Classes="ghost" IsEnabled="False" HorizontalAlignment="Right" Click="SaveIoT_Click"/>
-              </DockPanel>
-            </StackPanel>
-          </Border>
+                <DockPanel>
+                  <Button x:Name="TestOcrSettingsBtn" Content="Kiểm tra OCR ngay" CornerRadius="5" Padding="14,8" Click="TestOcrSettings_Click"/>
+                  <Button Content="✓  Lưu cấu hình OCR" Classes="dark-pill" HorizontalAlignment="Right" Click="SaveOcrSettings_Click"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" CornerRadius="6" Padding="28">
+              <StackPanel Spacing="18">
+                <DockPanel>
+                  <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoftBrush}" CornerRadius="5" Padding="10,4" VerticalAlignment="Center">
+                    <TextBlock Text="Đang phát triển · Sắp ra mắt" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                  </Border>
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="Kết nối đồng hồ điện thông minh (IoT)" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Tính năng đồng bộ chỉ số công-tơ IoT tự động đang được phát triển cho phiên bản kế tiếp" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+                  </StackPanel>
+                </DockPanel>
+                <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+
+                <Grid ColumnDefinitions="*,18,*" IsEnabled="False" Opacity="0.65">
+                  <StackPanel Grid.Column="0" Spacing="6">
+                    <TextBlock Text="Nền tảng IoT" FontSize="12.5" FontWeight="SemiBold"/>
+                    <ComboBox HorizontalAlignment="Stretch" SelectedIndex="0" CornerRadius="5" Padding="12,10">
+                      <ComboBoxItem Content="Tuya Smart / SmartLife"/>
+                      <ComboBoxItem Content="Vconnex Smart Meter"/>
+                      <ComboBoxItem Content="Aqara / Zigbee Gateway"/>
+                    </ComboBox>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="6">
+                    <TextBlock Text="API Key / Access Token" FontSize="12.5" FontWeight="SemiBold"/>
+                    <TextBox Watermark="Sắp hỗ trợ ở bản nâng cấp IoT..." CornerRadius="5" Padding="12,10"/>
+                  </StackPanel>
+                </Grid>
+
+                <CheckBox Content="Tự động đồng bộ chỉ số công-tơ vào ngày 28 hàng tháng" IsChecked="False" IsEnabled="False" Opacity="0.65"/>
+
+                <DockPanel Margin="0,6,0,0">
+                  <TextBlock x:Name="SavedIoTMsg" Text="Tính năng kết nối công-tơ IoT chưa kích hoạt ở phiên bản hiện tại." Foreground="{DynamicResource TextMutedBrush}" FontWeight="Medium" VerticalAlignment="Center" IsVisible="True"/>
+                  <Button Content="Sắp ra mắt" Classes="ghost" IsEnabled="False" HorizontalAlignment="Right" Click="SaveIoT_Click"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
 
           <!-- TAB 6: LỊCH SỬ CẬP NHẬT GIÁ -->
           <Border x:Name="PanelHistory" Classes="card" CornerRadius="6" Padding="28" IsVisible="False">

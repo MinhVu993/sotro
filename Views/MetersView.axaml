@@ -11,27 +11,33 @@
           <Button x:Name="TabWaterBtn" Content="Đồng hồ Nước (m³)" Classes="pill-tab" Click="SwitchToWater_Click"/>
         </StackPanel>
       </Border>
-      <TextBlock x:Name="MeterModeHint" Text="Đang ghi chỉ số điện (kWh) · hỗ trợ AI OCR &amp; ảnh đối chứng"
+      <TextBlock x:Name="MeterModeHint" Text="Đang ghi chỉ số điện (kWh) · hỗ trợ Offline CPU OCR &amp; ảnh đối chứng"
                  FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
                  HorizontalAlignment="Right" VerticalAlignment="Center"/>
     </DockPanel>
 
     <!-- TOP COMPACT CARD: SCAN CÔNG-TƠ (FULL WIDTH, 2 INTERNAL COLUMNS) -->
     <Border DockPanel.Dock="Top" Classes="card" CornerRadius="6" Padding="18,16" Margin="0,0,0,14">
-      <Grid ColumnDefinitions="*,18,1.25*">
+      <Grid ColumnDefinitions="*,18,1.45*">
 
         <!-- LEFT: UPLOAD DROPZONE & QUICK ACTIONS -->
         <StackPanel Grid.Column="0" Spacing="10">
           <DockPanel>
-            <TextBlock x:Name="ScanTitleLabel" Text="Scan công-tơ điện (AI)" FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-            <TextBlock x:Name="QuotaLabel" Text="dùng thử · còn 17/20 ảnh scan hôm nay"
-                       FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
-                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <TextBlock x:Name="QuotaLabel" Text="Offline CPU OCR · Không cần GPU"
+                         FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                         VerticalAlignment="Center"/>
+              <Button Content="Cấu hình OCR" Classes="ghost" Padding="6,2" FontSize="11"
+                      Foreground="{DynamicResource AccentBrush}"
+                      ToolTip.Tip="Chuyển giữa Offline CPU OCR (mặc định) và Cloud Vision AI (Gemini/OpenAI)"
+                      Click="OpenOcrConfig_Click"/>
+            </StackPanel>
+            <TextBlock x:Name="ScanTitleLabel" Text="Scan công-tơ điện (OCR)" FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
           </DockPanel>
 
           <Button x:Name="UploadZoneBtn" HorizontalAlignment="Stretch" Padding="0" Background="Transparent" BorderThickness="0"
-                  Click="PickImages_Click">
-            <Border Background="{DynamicResource ToolbarSurfaceBrush}"
+                  DragDrop.AllowDrop="True" Click="PickImages_Click">
+            <Border x:Name="UploadDropBorder" Background="{DynamicResource ToolbarSurfaceBrush}"
                     BorderBrush="{DynamicResource BorderStrongBrush}"
                     BorderThickness="1.5" CornerRadius="6" Padding="14,12">
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="14">
@@ -57,7 +63,7 @@
                 <StackPanel VerticalAlignment="Center" Spacing="4" MaxWidth="250">
                   <TextBlock x:Name="UploadPromptTitle" Text="Kéo thả hoặc bấm chọn ảnh công-tơ" FontSize="13" FontWeight="Bold"
                              Foreground="{DynamicResource TextPrimaryBrush}"/>
-                  <TextBlock x:Name="UploadPromptHint" Text="Nhãn mã phòng dán phía trên dãy số, ô đỏ cuối không lấy"
+                  <TextBlock x:Name="UploadPromptHint" Text="Tự đọc số trên CPU (không cần GPU). Nhãn phòng dán phía trên dãy số, bỏ ô đỏ cuối."
                              FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
                 </StackPanel>
               </StackPanel>
@@ -67,7 +73,7 @@
           <!-- Action Row -->
           <DockPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button Content="Chọn / Chụp ảnh" Classes="dark-pill" Padding="14,7" FontSize="12" Click="PickImages_Click"/>
+              <Button x:Name="PickImagesBtn" Content="Chọn / Chụp ảnh" Classes="dark-pill" Padding="14,7" FontSize="12" Click="PickImages_Click"/>
               <Button Content="＋ Nhập tay" CornerRadius="5" Padding="14,7" FontSize="12" Click="ManualEntry_Click"/>
             </StackPanel>
             <ComboBox x:Name="PeriodCombo" HorizontalAlignment="Right" Width="155" CornerRadius="5"
@@ -87,30 +93,35 @@
                        Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
           </DockPanel>
 
-          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
-            <Button Content="Xoá hàng đợi" CornerRadius="5" Padding="13,6" FontSize="12" Click="ClearQueue_Click"/>
-            <Button Content="Lưu tạm" CornerRadius="5" Padding="13,6" FontSize="12" Click="SaveDraft_Click"/>
-            <Button Content="✓  Lưu chỉ số đã chọn" Classes="accent" CornerRadius="5" Padding="15,6" FontSize="12" Click="SaveSelected_Click"/>
-          </StackPanel>
+          <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <TextBlock x:Name="QueueFeedbackText" FontSize="11.5" Foreground="{DynamicResource AccentBrush}"
+                       VerticalAlignment="Center" IsVisible="False" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+              <Button Content="Xoá hàng đợi" CornerRadius="5" Padding="13,6" FontSize="12" Click="ClearQueue_Click"/>
+              <Button Content="Quét lại OCR" CornerRadius="5" Padding="13,6" FontSize="12" Click="RescanQueue_Click"/>
+              <Button Content="✓  Lưu chỉ số đã chọn" Classes="accent" CornerRadius="5" Padding="15,6" FontSize="12" Click="SaveSelected_Click"/>
+            </StackPanel>
+          </DockPanel>
 
           <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
             <DockPanel>
               <Border DockPanel.Dock="Top" Background="#EFF5F1" BorderBrush="{DynamicResource BorderSubtleBrush}"
                       BorderThickness="0,0,0,1" Padding="10,7">
-                <Grid ColumnDefinitions="32,50,76,90,82,*">
+                <Grid ColumnDefinitions="28,50,96,68,84,82,*">
                   <CheckBox x:Name="SelectAllCheck" Grid.Column="0" IsChecked="True" IsCheckedChanged="SelectAll_Changed"/>
                   <TextBlock Grid.Column="1" Text="ẢNH" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="2" Text="PHÒNG" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                  <TextBlock Grid.Column="3" Text="CHỈ SỐ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                  <TextBlock Grid.Column="4" Text="TIÊU THỤ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                  <TextBlock Grid.Column="5" Text="TRẠNG THÁI" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="3" Text="KỲ TRƯỚC" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="4" Text="CHỈ SỐ MỚI" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="5" Text="TIÊU THỤ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="6" Text="KẾT QUẢ OCR / TRẠNG THÁI" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                 </Grid>
               </Border>
 
-              <ScrollViewer MaxHeight="110">
+              <ScrollViewer MaxHeight="145">
                 <StackPanel>
-                  <Border x:Name="EmptyQueuePlaceholder" Padding="14,22">
-                    <TextBlock x:Name="EmptyQueueText" Text="Tải ảnh công-tơ hoặc bấm '＋ Nhập tay' để ghi chỉ số điện kỳ này."
+                  <Border x:Name="EmptyQueuePlaceholder" Padding="14,24">
+                    <TextBlock x:Name="EmptyQueueText" Text="Tải ảnh công-tơ (kéo thả hoặc chọn nhiều ảnh) hoặc bấm '＋ Nhập tay' để ghi chỉ số kỳ này."
                                FontSize="12" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
                   </Border>
 
@@ -118,17 +129,43 @@
                     <ItemsControl.ItemTemplate>
                       <DataTemplate>
                         <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="10,6">
-                          <Grid ColumnDefinitions="32,50,76,90,82,*">
+                          <Grid ColumnDefinitions="28,50,96,68,84,82,*">
                             <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center"/>
-                            <Border Grid.Column="1" Width="34" Height="24" CornerRadius="5" Background="{DynamicResource ToolbarSurfaceBrush}"
-                                    BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" HorizontalAlignment="Left">
-                              <TextBlock Text="Ảnh" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <TextBlock Grid.Column="2" Text="{Binding RoomName}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            <TextBox Grid.Column="3" Text="{Binding CurrentReading}" Padding="6,3" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="4" Text="{Binding ConsumptionText}" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="5" Text="{Binding StatusText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+
+                            <Button Grid.Column="1" Padding="0" Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                    ToolTip.Tip="Bấm để phóng to ảnh công-tơ"
+                                    Tag="{Binding}" Click="PreviewQueuePhoto_Click" HorizontalAlignment="Left" VerticalAlignment="Center">
+                              <Border Width="42" Height="28" CornerRadius="4" Background="{DynamicResource ToolbarSurfaceBrush}"
+                                      BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" ClipToBounds="True">
+                                <Panel>
+                                  <TextBlock Text="Ảnh" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding NoThumbnail}"/>
+                                  <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" IsVisible="{Binding HasThumbnail}"/>
+                                </Panel>
+                              </Border>
+                            </Button>
+
+                            <ComboBox Grid.Column="2" ItemsSource="{Binding RoomOptions}" SelectedItem="{Binding SelectedRoom}"
+                                      Margin="0,0,6,0" Padding="6,3" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Stretch">
+                              <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                  <TextBlock Text="{Binding Label}"/>
+                                </DataTemplate>
+                              </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Grid.Column="3" Text="{Binding PreviousReading}" FontSize="12"
+                                       Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+
+                            <TextBox Grid.Column="4" Text="{Binding CurrentReadingText}" Watermark="Nhập số..."
+                                     Padding="6,3" Margin="0,0,6,0" VerticalAlignment="Center"/>
+
+                            <TextBlock Grid.Column="5" Text="{Binding ConsumptionText}" FontWeight="SemiBold" FontSize="12"
+                                       Foreground="{Binding ConsumptionBrush}" VerticalAlignment="Center"/>
+
+                            <TextBlock Grid.Column="6" Text="{Binding StatusText}" FontSize="11.5"
+                                       Foreground="{Binding StatusBrush}" TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding StatusTooltip}" VerticalAlignment="Center"/>
                           </Grid>
                         </Border>
                       </DataTemplate>

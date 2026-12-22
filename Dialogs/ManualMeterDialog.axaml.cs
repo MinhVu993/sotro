@@ -8,6 +8,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using UniStayDesktop.Data;
 using UniStayDesktop.Models;
+using UniStayDesktop.Services;
 
 namespace UniStayDesktop.Dialogs;
 
@@ -17,6 +18,7 @@ public partial class ManualMeterDialog : Window
     private readonly string _period;
     private readonly string _meterType;
     private readonly bool _isEditMode;
+    private readonly List<Room> _rooms;
 
     private bool IsWater => _meterType == "Water";
     private string Unit => IsWater ? "m³" : "kWh";
@@ -32,6 +34,7 @@ public partial class ManualMeterDialog : Window
         _period = period;
         _meterType = existing?.MeterType ?? meterType;
         _isEditMode = existing != null;
+        _rooms = rooms;
         InitializeComponent();
         var items = rooms.OrderBy(r => r.Name).Select(r => new RoomItem(r.Id, $"Phòng {r.Name}")).ToList();
         RoomCombo.ItemsSource = items;
@@ -147,12 +150,49 @@ public partial class ManualMeterDialog : Window
         var srcPath = files[0].TryGetLocalPath();
         if (string.IsNullOrEmpty(srcPath) || !File.Exists(srcPath)) return;
 
-        var destDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "MeterPhotos");
-        Directory.CreateDirectory(destDir);
-        var destPath = Path.Combine(destDir, $"meter_{DateTime.Now:yyyyMMdd_HHmmss}{Path.GetExtension(srcPath)}");
-        File.Copy(srcPath, destPath, true);
-
+        var destPath = MeterOcrService.CopyPhotoToEvidenceStorage(srcPath);
         SetPreviewImage(destPath);
+        await RunOcrOnCurrentImageAsync(forceOverwrite: !_isEditMode);
+    }
+
+    private async void ScanOcr_Click(object? sender, RoutedEventArgs e)
+    {
+        await RunOcrOnCurrentImageAsync(forceOverwrite: true);
+    }
+
+    private async System.Threading.Tasks.Task RunOcrOnCurrentImageAsync(bool forceOverwrite)
+    {
+        if (string.IsNullOrWhiteSpace(ImagePath) || !File.Exists(ImagePath)) return;
+        OcrStatusText.Text = $"Đang nhận diện số ({MeterOcrService.GetModeSummary()})...";
+        OcrStatusText.IsVisible = true;
+        ScanOcrBtn.IsEnabled = false;
+
+        try
+        {
+            var latestMap = new Dictionary<int, int>
+            {
+                [SelectedRoomId] = PreviousReading
+            };
+            var res = await MeterOcrService.ScanSingleAsync(ImagePath, _rooms, latestMap, _meterType, SelectedRoomId > 0 ? SelectedRoomId : null);
+            if (res.SuggestedReading.HasValue)
+            {
+                if (forceOverwrite || string.IsNullOrWhiteSpace(CurrBox.Text))
+                    CurrBox.Text = res.SuggestedReading.Value.ToString();
+                OcrStatusText.Text = $"✓ {res.Note}";
+            }
+            else
+            {
+                OcrStatusText.Text = $"⚠ {res.Note}";
+            }
+        }
+        catch (Exception ex)
+        {
+            OcrStatusText.Text = $"Lỗi OCR: {ex.Message}";
+        }
+        finally
+        {
+            ScanOcrBtn.IsEnabled = true;
+        }
     }
 
     private void SetPreviewImage(string path)
@@ -163,6 +203,7 @@ public partial class ManualMeterDialog : Window
             MeterImagePreview.Source = new Bitmap(path);
             MeterImagePreview.IsVisible = true;
             NoPhotoText.IsVisible = false;
+            ScanOcrBtn.IsVisible = true;
         }
         catch { /* ignore invalid image */ }
     }

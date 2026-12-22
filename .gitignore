@@ -29,4 +29,6 @@ installer/private/
 # OS files
 Thumbs.db
 .DS_Store
+# dotnet run --project tools\SoTroLicenseManager\SoTroLicenseManager.csproj -c Release tao key
+# dotnet run
 

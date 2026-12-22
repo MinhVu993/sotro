@@ -16,15 +16,16 @@ public partial class SettingsView : UserControl
 {
     private readonly int _propertyId;
     private Button[] _tabButtons = Array.Empty<Button>();
-    private Border[] _tabPanels = Array.Empty<Border>();
+    private Control[] _tabPanels = Array.Empty<Control>();
 
     public SettingsView(int propertyId)
     {
         _propertyId = propertyId;
         InitializeComponent();
         _tabButtons = new[] { TabElectric, TabWater, TabMotel, TabBank, TabSmartMeter, TabHistory, TabAccount, TabUpdate };
-        _tabPanels = new[] { PanelElectric, PanelWater, PanelMotel, PanelBank, PanelSmartMeter, PanelHistory, PanelAccount, PanelUpdate };
+        _tabPanels = new Control[] { PanelElectric, PanelWater, PanelMotel, PanelBank, PanelSmartMeter, PanelHistory, PanelAccount, PanelUpdate };
         LoadSettings();
+        LoadOcrSettings();
         LoadPriceHistory();
         LoadUpdateSettings();
     }
@@ -282,6 +283,71 @@ public partial class SettingsView : UserControl
     }
 
     private void SaveIoT_Click(object? sender, RoutedEventArgs e) => SavedIoTMsg.IsVisible = true;
+
+    private void LoadOcrSettings()
+    {
+        var cfg = MeterOcrService.LoadConfig();
+        OcrModeCombo.SelectedIndex = cfg.Mode switch
+        {
+            MeterOcrMode.AutoCloudWithOfflineFallback => 1,
+            MeterOcrMode.CloudVision => 2,
+            _ => 0
+        };
+        OcrProviderCombo.SelectedIndex = cfg.CloudProvider == "OpenAICompatible" ? 1 : 0;
+        OcrApiKeyBox.Text = cfg.ApiKey;
+        OcrModelBox.Text = string.IsNullOrWhiteSpace(cfg.ModelName) ? "gemini-2.5-flash" : cfg.ModelName;
+        OcrEndpointBox.Text = string.IsNullOrWhiteSpace(cfg.CustomEndpoint) ? "https://api.openai.com/v1/chat/completions" : cfg.CustomEndpoint;
+        OcrCloudConfigPanel.IsVisible = OcrModeCombo.SelectedIndex != 0;
+    }
+
+    private void OcrMode_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (OcrCloudConfigPanel != null)
+            OcrCloudConfigPanel.IsVisible = OcrModeCombo.SelectedIndex != 0;
+    }
+
+    private MeterOcrConfig CollectOcrConfigFromUi()
+    {
+        return new MeterOcrConfig
+        {
+            Mode = OcrModeCombo.SelectedIndex switch
+            {
+                1 => MeterOcrMode.AutoCloudWithOfflineFallback,
+                2 => MeterOcrMode.CloudVision,
+                _ => MeterOcrMode.OfflineCpu
+            },
+            CloudProvider = OcrProviderCombo.SelectedIndex == 1 ? "OpenAICompatible" : "Gemini",
+            ApiKey = (OcrApiKeyBox.Text ?? string.Empty).Trim(),
+            ModelName = string.IsNullOrWhiteSpace(OcrModelBox.Text) ? "gemini-2.5-flash" : OcrModelBox.Text.Trim(),
+            CustomEndpoint = string.IsNullOrWhiteSpace(OcrEndpointBox.Text) ? "https://api.openai.com/v1/chat/completions" : OcrEndpointBox.Text.Trim()
+        };
+    }
+
+    private void SaveOcrSettings_Click(object? sender, RoutedEventArgs e)
+    {
+        var cfg = CollectOcrConfigFromUi();
+        MeterOcrService.SaveConfig(cfg);
+        SavedOcrMsg.Text = $"✓ Đã lưu cấu hình OCR ({MeterOcrService.GetModeSummary(cfg)})!";
+        SavedOcrMsg.IsVisible = true;
+    }
+
+    private async void TestOcrSettings_Click(object? sender, RoutedEventArgs e)
+    {
+        TestOcrSettingsBtn.IsEnabled = false;
+        SavedOcrMsg.Text = "Đang chạy thử OCR trên ảnh mẫu...";
+        SavedOcrMsg.IsVisible = true;
+        try
+        {
+            var cfg = CollectOcrConfigFromUi();
+            MeterOcrService.SaveConfig(cfg);
+            var (ok, message) = await MeterOcrService.TestOcrSetupAsync();
+            SavedOcrMsg.Text = ok ? $"✓ {message}" : $"⚠ {message}";
+        }
+        finally
+        {
+            TestOcrSettingsBtn.IsEnabled = true;
+        }
+    }
 
     private void SaveAccount_Click(object? sender, RoutedEventArgs e)
     {
