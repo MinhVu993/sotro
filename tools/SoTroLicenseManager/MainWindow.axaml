@@ -1,0 +1,148 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SoTroLicenseManager.MainWindow"
+        Title="Sổ Trọ — Công cụ Cấp &amp; Quản lý Bản quyền (Nội bộ)"
+        Width="1220" Height="760" MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="#F3F6F4">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+    <!-- ROW 0: HEADER + KPI STRIP -->
+    <Border Grid.Row="0" Classes="card" Padding="18,14" Margin="0,0,0,14">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Border Width="4" Height="16" CornerRadius="2" Background="#E85D04"/>
+            <TextBlock Text="CÔNG CỤ CẤP &amp; QUẢN LÝ BẢN QUYỀN SỔ TRỌ" FontSize="16" FontWeight="Bold" Foreground="#145338"/>
+            <Border Background="#FFF4EC" BorderBrush="#FDBA74" BorderThickness="1" CornerRadius="4" Padding="7,2">
+              <TextBlock Text="NỘI BỘ" FontSize="10" FontWeight="Bold" Foreground="#E85D04"/>
+            </Border>
+          </StackPanel>
+          <TextBlock x:Name="PrivateKeyStatusText" Text="Đang kiểm tra khóa ký ECDSA P-256..." FontSize="11.5" Foreground="#667B70"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Background="#E6F4EC" CornerRadius="6" Padding="14,7">
+            <TextBlock x:Name="KpiSummaryText" Text="0 key đã cấp · 0đ" FontSize="12.5" FontWeight="Bold" Foreground="#145338"/>
+          </Border>
+          <Button Content="Xuất CSV" Classes="secondary" Click="ExportCsv_Click"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ROW 1: 2-COLUMN WORKSPACE (ISSUE FORM | ISSUED LEDGER) -->
+    <Grid Grid.Row="1" ColumnDefinitions="380,14,*">
+      <!-- LEFT: ISSUE NEW KEY FORM -->
+      <Border Grid.Column="0" Classes="card" Padding="18">
+        <ScrollViewer>
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="2">
+              <TextBlock Text="Cấp License Key mới" FontSize="15.5" FontWeight="Bold" Foreground="#11221A"/>
+              <TextBlock Text="Ký số ECDSA P-256 ngoại tuyến" FontSize="11.5" Foreground="#667B70"/>
+            </StackPanel>
+            <Border Height="1" Background="#DCE5DF"/>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="Tên khách hàng / Nhà trọ *" FontSize="12" FontWeight="SemiBold" Foreground="#344B3F"/>
+              <TextBox x:Name="CustomerBox" Watermark="VD: Nhà trọ Hoàng Gia"/>
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,10,*">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Số điện thoại" FontSize="12" FontWeight="SemiBold" Foreground="#344B3F"/>
+                <TextBox x:Name="PhoneBox" Watermark="0901234567"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="4">
+                <TextBlock Text="Số tiền (VNĐ)" FontSize="12" FontWeight="SemiBold" Foreground="#344B3F"/>
+                <TextBox x:Name="AmountBox" Text="990000"/>
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="Mã máy (Hardware ID) *" FontSize="12" FontWeight="SemiBold" Foreground="#344B3F"/>
+              <TextBox x:Name="HardwareIdBox" Watermark="STHW-XXXX-XXXX-XXXX hoặc ALL-MACHINES"/>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="Gói bản quyền" FontSize="12" FontWeight="SemiBold" Foreground="#344B3F"/>
+              <ComboBox x:Name="PlanCombo" HorizontalAlignment="Stretch" SelectedIndex="2">
+                <ComboBoxItem Content="6 Tháng (ST6M)" Tag="6Months"/>
+                <ComboBoxItem Content="1 Năm (ST1Y)" Tag="1Year"/>
+                <ComboBoxItem Content="Vĩnh viễn (STPR)" Tag="Lifetime"/>
+              </ComboBox>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="Ghi chú" FontSize="12" FontWeight="SemiBold" Foreground="#344B3F"/>
+              <TextBox x:Name="NoteBox" Watermark="VD: Đã CK Vietcombank..."/>
+            </StackPanel>
+
+            <Button Content="✓  Tạo &amp; Lưu License Key" Classes="primary" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" Margin="0,4,0,0" Click="GenerateKey_Click"/>
+
+            <TextBlock x:Name="FormErrorText" FontSize="11.5" Foreground="#C81E3A" TextWrapping="Wrap" IsVisible="False"/>
+
+            <!-- GENERATED KEY BOX -->
+            <Border x:Name="ResultPanel" Background="#E6F4EC" BorderBrush="#BFE3CE" BorderThickness="1"
+                    CornerRadius="6" Padding="12" IsVisible="False">
+              <StackPanel Spacing="8">
+                <TextBlock Text="✓ Key đã tạo thành công:" FontSize="12" FontWeight="Bold" Foreground="#145338"/>
+                <TextBox x:Name="GeneratedKeyBox" IsReadOnly="True" TextWrapping="Wrap" FontSize="11" Background="#FFFFFF"/>
+                <Grid ColumnDefinitions="*,8,*">
+                  <Button Grid.Column="0" Content="Copy Key" Classes="secondary" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" Click="CopyKey_Click"/>
+                  <Button Grid.Column="2" Content="Copy Tin Zalo" Classes="primary" Padding="10,7" FontSize="12"
+                          HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="CopyZalo_Click"/>
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- RIGHT: ISSUED LICENSES TABLE -->
+      <Border Grid.Column="2" Classes="card" Padding="16">
+        <Grid RowDefinitions="Auto,*">
+          <Grid Grid.Row="0" ColumnDefinitions="*,10,Auto" Margin="0,0,0,12">
+            <TextBox x:Name="SearchBox" Grid.Column="0"
+                     Watermark="Tìm tên khách, SĐT, Hardware ID, Key..." TextChanged="Search_Changed"/>
+            <ComboBox x:Name="StatusFilterCombo" Grid.Column="2" Width="190" SelectedIndex="0" SelectionChanged="Filter_Changed">
+              <ComboBoxItem Content="Tất cả trạng thái"/>
+              <ComboBoxItem Content="Sắp hết hạn (≤ 30 ngày)"/>
+              <ComboBoxItem Content="Đã hết hạn"/>
+            </ComboBox>
+          </Grid>
+
+          <Panel Grid.Row="1">
+            <DataGrid x:Name="LicensesGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                      GridLinesVisibility="Horizontal" RowHeight="44">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="MÃ" Binding="{Binding Id}" Width="75"/>
+                <DataGridTextColumn Header="KHÁCH HÀNG" Binding="{Binding CustomerName}" Width="1.25*" MinWidth="140"/>
+                <DataGridTextColumn Header="SĐT" Binding="{Binding Phone}" Width="105"/>
+                <DataGridTextColumn Header="HARDWARE ID" Binding="{Binding HardwareId}" Width="155"/>
+                <DataGridTextColumn Header="GÓI" Binding="{Binding PlanCode}" Width="65"/>
+                <DataGridTextColumn Header="SỐ TIỀN" Binding="{Binding AmountStr}" Width="100"/>
+                <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding StatusLabel}" Width="135"/>
+                <DataGridTemplateColumn Header="THAO TÁC" Width="95">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                      <Button Content="Copy Key" Classes="secondary" Padding="8,4" FontSize="11" Tag="{Binding LicenseKey}" Click="RowCopyKey_Click"/>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+              </DataGrid.Columns>
+            </DataGrid>
+
+            <StackPanel x:Name="EmptyStatePanel" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6" IsVisible="False">
+              <TextBlock Text="Chưa có License Key nào phù hợp" FontSize="14" FontWeight="SemiBold" Foreground="#344B3F" HorizontalAlignment="Center"/>
+              <TextBlock Text="Nhập thông tin khách hàng ở cột bên trái để tạo mã kích hoạt mới." FontSize="12" Foreground="#667B70" HorizontalAlignment="Center"/>
+            </StackPanel>
+          </Panel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ROW 2: FOOTER STATUS -->
+    <TextBlock Grid.Row="2" Text="Sổ Trọ License Manager · Bảo mật ECDSA P-256" FontSize="11" Foreground="#667B70" Margin="2,8,0,0"/>
+  </Grid>
+</Window>
