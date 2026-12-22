@@ -219,13 +219,15 @@
             <Path Data="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z"
                   Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6" Width="12" Height="12" Stretch="Uniform"
                   VerticalAlignment="Center"/>
-            <TextBlock Text="Bảo vệ brute-force · Tạm khoá sau 5 lần nhập sai"
+            <TextBlock x:Name="FooterHintText" Text="Bảo vệ brute-force · Tạm khoá sau 5 lần nhập sai"
                        FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
           </StackPanel>
         </Border>
 
         <!-- Centered Form Container -->
-        <StackPanel VerticalAlignment="Center" Margin="44,0,44,10" Spacing="18">
+        <Panel VerticalAlignment="Center" Margin="44,0,44,10">
+          <!-- LOGIN FORM -->
+          <StackPanel x:Name="LoginFormPanel" Spacing="18">
           <!-- Form Heading -->
           <StackPanel Spacing="5">
             <TextBlock Text="CHÀO MỪNG TRỞ LẠI" FontSize="10.5" FontWeight="Bold"
@@ -241,7 +243,7 @@
             <TextBlock Text="Số điện thoại" FontSize="12.5" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextSecondaryBrush}"/>
             <Grid>
-              <TextBox x:Name="PhoneBox" Classes="auth-input" Watermark="VD: 0911112119"
+              <TextBox x:Name="PhoneBox" Classes="auth-input" Watermark="VD: 0901234567"
                        AutomationProperties.Name="Số điện thoại đăng nhập"
                        TextChanged="Input_TextChanged"/>
               <Path Data="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
@@ -310,7 +312,80 @@
                     Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
-        </StackPanel>
+          </StackPanel>
+
+          <!-- FIRST-RUN LANDLORD REGISTRATION FORM -->
+          <StackPanel x:Name="SetupFormPanel" IsVisible="False" Spacing="13">
+            <StackPanel Spacing="4">
+              <TextBlock Text="THIẾT LẬP LẦN ĐẦU" FontSize="10.5" FontWeight="Bold"
+                         LetterSpacing="1.3" Foreground="{DynamicResource ForestBrush}"/>
+              <TextBlock Text="Đăng ký tài khoản Chủ nhà" FontSize="22" FontWeight="Bold"
+                         Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock Text="Tạo tài khoản quản trị đầu tiên cho chủ nhà trọ trên máy tính này."
+                         FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <StackPanel Spacing="5">
+              <TextBlock Text="Họ và tên chủ nhà" FontSize="12" FontWeight="SemiBold"
+                         Foreground="{DynamicResource TextSecondaryBrush}"/>
+              <TextBox x:Name="SetupFullNameBox" Classes="auth-input" Padding="14,10"
+                       Watermark="VD: Nguyễn Văn A"
+                       AutomationProperties.Name="Họ và tên chủ nhà"
+                       TextChanged="SetupInput_TextChanged"/>
+            </StackPanel>
+
+            <StackPanel Spacing="5">
+              <TextBlock Text="Số điện thoại đăng nhập" FontSize="12" FontWeight="SemiBold"
+                         Foreground="{DynamicResource TextSecondaryBrush}"/>
+              <TextBox x:Name="SetupPhoneBox" Classes="auth-input" Padding="14,10"
+                       Watermark="VD: 0901234567"
+                       AutomationProperties.Name="Số điện thoại chủ nhà"
+                       TextChanged="SetupInput_TextChanged"/>
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,10,*">
+              <StackPanel Grid.Column="0" Spacing="5">
+                <TextBlock Text="Mật khẩu" FontSize="12" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <TextBox x:Name="SetupPasswordBox" Classes="auth-input" Padding="14,10"
+                         PasswordChar="●" Watermark="Tối thiểu 6 ký tự"
+                         AutomationProperties.Name="Mật khẩu đăng ký"
+                         TextChanged="SetupInput_TextChanged"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="5">
+                <TextBlock Text="Xác nhận mật khẩu" FontSize="12" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <TextBox x:Name="SetupConfirmPasswordBox" Classes="auth-input" Padding="14,10"
+                         PasswordChar="●" Watermark="Nhập lại mật khẩu"
+                         AutomationProperties.Name="Xác nhận mật khẩu"
+                         TextChanged="SetupInput_TextChanged"/>
+              </StackPanel>
+            </Grid>
+
+            <Border x:Name="SetupErrorBanner" IsVisible="False"
+                    Background="{DynamicResource DangerSoftBrush}"
+                    BorderBrush="#FECDD3" BorderThickness="1"
+                    CornerRadius="8" Padding="12,9">
+              <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                <Path Data="M12 8v4m0 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"
+                      Stroke="{DynamicResource DangerTextBrush}" StrokeThickness="1.8"
+                      Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"/>
+                <TextBlock x:Name="SetupErrorText" Foreground="{DynamicResource DangerTextBrush}"
+                           FontSize="12" FontWeight="Medium" TextWrapping="Wrap" MaxWidth="345"
+                           VerticalAlignment="Center"/>
+              </StackPanel>
+            </Border>
+
+            <Button x:Name="SetupSubmitBtn" Classes="auth-submit" IsDefault="False"
+                    Margin="0,2,0,0" Click="SetupButton_Click">
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="Tạo tài khoản &amp; Bắt đầu" VerticalAlignment="Center"/>
+                <Path Data="M5 12h14M13 5l7 7-7 7" Stroke="#FFFFFF" StrokeThickness="1.9"
+                      Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Panel>
       </DockPanel>
 
     </Grid>

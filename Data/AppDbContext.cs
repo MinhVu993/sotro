@@ -220,13 +220,7 @@ public static class DbSeeder
             };
             seedDb.Contracts.AddRange(contracts);
 
-            var staff = new[]
-            {
-                new StaffMember { FullName = "Nguyễn Hoàng Gia (Chủ nhà)", Phone = "0911112119", Password = PasswordHasher.HashPassword("12345678"), Role = "Chủ nhà", AssignedProperties = "Tất cả cơ sở", LastLogin = DateTime.Now },
-                new StaffMember { FullName = "Trần Mỹ Duyên", Phone = "0908111222", Password = PasswordHasher.HashPassword("12345678"), Role = "Kế toán", AssignedProperties = "Nhà trọ Hoàng Gia", LastLogin = DateTime.Now.AddHours(-3) },
-            };
-            seedDb.StaffMembers.AddRange(staff);
-
+            // Không tạo sẵn tài khoản mặc định — người dùng sẽ tự đăng ký tài khoản Chủ nhà ở lần chạy đầu tiên
             seedDb.SaveChanges();
         }
 

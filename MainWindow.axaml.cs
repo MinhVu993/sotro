@@ -37,7 +37,7 @@ public partial class MainWindow : Window
     private bool _isLoggingOut;
     private bool _trialExpiredPrompted;
 
-    public MainWindow(string userDisplayName = "0911112119", string role = "Quản lý")
+    public MainWindow(string userDisplayName = "Chủ nhà", string role = "Chủ nhà")
     {
         _userRole = role;
         InitializeComponent();

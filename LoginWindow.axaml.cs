@@ -6,6 +6,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using UniStayDesktop.Data;
+using UniStayDesktop.Models;
 using UniStayDesktop.Services;
 
 namespace UniStayDesktop;
@@ -13,20 +14,47 @@ namespace UniStayDesktop;
 public partial class LoginWindow : Window
 {
     private bool _showPassword;
+    private bool _isFirstRunSetup;
 
     public LoginWindow()
     {
         InitializeComponent();
-        LoadSavedOwnerPhone();
+        InitializeAuthMode();
         LoadBrandingInfo();
 
         Opened += (_, _) =>
         {
-            if (string.IsNullOrWhiteSpace(PhoneBox.Text))
+            if (_isFirstRunSetup)
+                SetupFullNameBox.Focus();
+            else if (string.IsNullOrWhiteSpace(PhoneBox.Text))
                 PhoneBox.Focus();
             else
                 PasswordBox.Focus();
         };
+    }
+
+    private void InitializeAuthMode()
+    {
+        try
+        {
+            using var db = new AppDbContext();
+            if (!db.StaffMembers.Any())
+            {
+                _isFirstRunSetup = true;
+                LoginFormPanel.IsVisible = false;
+                SetupFormPanel.IsVisible = true;
+                LoginSubmitBtn.IsDefault = false;
+                SetupSubmitBtn.IsDefault = true;
+                FooterHintText.Text = "Mật khẩu được mã hoá PBKDF2-SHA256 · Lưu cục bộ trên máy";
+                return;
+            }
+
+            var owner = db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault(s => s.Role == "Chủ nhà" || s.Role == "Quản lý")
+                        ?? db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault();
+            if (owner != null && !string.IsNullOrWhiteSpace(owner.Phone))
+                PhoneBox.Text = owner.Phone;
+        }
+        catch { /* ignore if db not ready */ }
     }
 
     private void LoadBrandingInfo()
@@ -42,19 +70,6 @@ public partial class LoginWindow : Window
         catch { /* ignore */ }
     }
 
-    private void LoadSavedOwnerPhone()
-    {
-        try
-        {
-            using var db = new AppDbContext();
-            var owner = db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault(s => s.Role == "Chủ nhà" || s.Role == "Quản lý")
-                        ?? db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault();
-            if (owner != null && !string.IsNullOrWhiteSpace(owner.Phone))
-                PhoneBox.Text = owner.Phone;
-        }
-        catch { /* ignore if db not ready */ }
-    }
-
     private void DragArea_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
@@ -68,6 +83,93 @@ public partial class LoginWindow : Window
     {
         if (ErrorBanner.IsVisible)
             ErrorBanner.IsVisible = false;
+    }
+
+    private void SetupInput_TextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (SetupErrorBanner.IsVisible)
+            SetupErrorBanner.IsVisible = false;
+    }
+
+    private void SetupButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var fullName = (SetupFullNameBox.Text ?? "").Trim();
+        var phone = (SetupPhoneBox.Text ?? "").Trim();
+        var pass = SetupPasswordBox.Text ?? "";
+        var confirmPass = SetupConfirmPasswordBox.Text ?? "";
+
+        if (string.IsNullOrWhiteSpace(fullName))
+        {
+            ShowSetupError("Vui lòng nhập họ và tên chủ nhà.");
+            SetupFullNameBox.Focus();
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(phone) || phone.Length < 9 || !phone.All(char.IsDigit))
+        {
+            ShowSetupError("Vui lòng nhập số điện thoại hợp lệ (tối thiểu 9 chữ số).");
+            SetupPhoneBox.Focus();
+            return;
+        }
+
+        if (pass.Length < 6)
+        {
+            ShowSetupError("Mật khẩu phải có ít nhất 6 ký tự.");
+            SetupPasswordBox.Focus();
+            return;
+        }
+
+        if (pass != confirmPass)
+        {
+            ShowSetupError("Mật khẩu xác nhận không khớp.");
+            SetupConfirmPasswordBox.Focus();
+            return;
+        }
+
+        try
+        {
+            using var db = new AppDbContext();
+            if (db.StaffMembers.Any(s => s.Phone == phone))
+            {
+                ShowSetupError("Số điện thoại này đã được đăng ký.");
+                return;
+            }
+
+            var owner = new StaffMember
+            {
+                FullName = fullName,
+                Phone = phone,
+                Password = PasswordHasher.HashPassword(pass),
+                Role = "Chủ nhà",
+                AssignedProperties = "Tất cả cơ sở",
+                IsActive = true,
+                LastLogin = DateTime.Now
+            };
+
+            db.StaffMembers.Add(owner);
+            db.SaveChanges();
+
+            SessionService.StartSession(owner);
+            AuditService.Log("Thiết lập lần đầu", AuditService.MaskPhone(phone), $"Đăng ký tài khoản Chủ nhà: {fullName}");
+
+            var main = new MainWindow(SessionService.CurrentUserName, SessionService.CurrentRole);
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            {
+                desktop.MainWindow = main;
+            }
+            main.Show();
+            Close();
+        }
+        catch (Exception ex)
+        {
+            ShowSetupError($"Lỗi tạo tài khoản: {ex.Message}");
+        }
+    }
+
+    private void ShowSetupError(string message)
+    {
+        SetupErrorText.Text = message;
+        SetupErrorBanner.IsVisible = true;
     }
 
     private void TogglePassword_Click(object? sender, RoutedEventArgs e)

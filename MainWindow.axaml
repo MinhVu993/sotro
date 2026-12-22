@@ -57,7 +57,7 @@
           </Button>
           <Border Width="1" Height="16" Background="{DynamicResource BorderSubtleBrush}"/>
           <Border Background="{DynamicResource ForestSoftBrush}" CornerRadius="6" Padding="10,4">
-            <TextBlock x:Name="UserNameText" Text="0911112119 · Chủ nhà" FontSize="12" FontWeight="SemiBold"
+            <TextBlock x:Name="UserNameText" Text="Chủ nhà" FontSize="12" FontWeight="SemiBold"
                        Foreground="{DynamicResource ForestBrush}"/>
           </Border>
           <Button Content="Đăng xuất" Classes="danger" Padding="10,5" FontSize="12" Click="Logout_Click"/>

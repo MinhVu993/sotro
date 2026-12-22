@@ -70,7 +70,7 @@ public partial class SettingsView : UserControl
         PropAddressBox.Text = p.Address;
         var ownerStaff = db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault(s => s.Role == "Chủ nhà" || s.Role == "Quản lý")
                          ?? db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault();
-        OwnerPhoneBox.Text = ownerStaff?.Phone ?? "0911112119";
+        OwnerPhoneBox.Text = ownerStaff?.Phone ?? string.Empty;
 
         var bkCfg = AutoBackupService.LoadConfig();
         AutoBackupEnableCheck.IsChecked = bkCfg.Enabled;
