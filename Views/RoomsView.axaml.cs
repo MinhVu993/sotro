@@ -142,6 +142,7 @@ public partial class RoomsView : UserControl
 
     private async void AddRoom_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageRooms, _propertyId)) return;
         if (TopLevel.GetTopLevel(this) is not Window owner) return;
         string defaultZone = _zoneFilter == "Tất cả khu" ? "Khu A" : _zoneFilter;
         var dlg = new AddRoomDialog(null, defaultZone);
@@ -149,6 +150,12 @@ public partial class RoomsView : UserControl
         if (!result) return;
 
         using var db = new AppDbContext();
+        if (db.Rooms.Any(r => r.PropertyId == _propertyId && r.Name.ToLower() == dlg.RoomName.ToLower()))
+        {
+            var errDlg = new ConfirmDialog("Trùng tên phòng", $"Phòng '{dlg.RoomName}' đã tồn tại trong cơ sở này. Vui lòng chọn tên khác.", "Đóng");
+            await errDlg.ShowDialog<bool>(owner);
+            return;
+        }
         db.Rooms.Add(new Room
         {
             PropertyId = _propertyId,
@@ -183,26 +190,36 @@ public partial class RoomsView : UserControl
 
     private void BulkAdd_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageRooms, _propertyId)) return;
         using var db = new AppDbContext();
         string targetZone = _zoneFilter == "Tất cả khu" ? "Khu A" : _zoneFilter;
-        int nextFloor = (db.Rooms.Where(r => r.PropertyId == _propertyId && r.Zone == targetZone).Select(r => (int?)r.Floor).Max() ?? 0) + 1;
+        var existingRooms = db.Rooms.Where(r => r.PropertyId == _propertyId).ToList();
+        var existingNames = existingRooms.Select(r => r.Name).ToHashSet(System.StringComparer.OrdinalIgnoreCase);
+        int nextFloor = (existingRooms.Where(r => r.Zone == targetZone).Select(r => (int?)r.Floor).Max() ?? 0) + 1;
+        decimal baseRent = existingRooms.Any() ? existingRooms.OrderByDescending(r => r.Id).First().MonthlyRent : 3200000m;
+
+        int added = 0;
         for (int i = 1; i <= 4; i++)
         {
+            string roomName = $"{nextFloor}0{i}";
+            if (existingNames.Contains(roomName)) continue;
             db.Rooms.Add(new Room
             {
                 PropertyId = _propertyId,
-                Name = $"{nextFloor}0{i}",
+                Name = roomName,
                 Zone = targetZone,
                 Floor = nextFloor,
-                MonthlyRent = 3200000,
-                Deposit = 3200000,
+                MonthlyRent = baseRent,
+                Deposit = baseRent,
                 AreaSqm = 20,
                 MaxOccupants = 2,
                 Status = RoomStatus.Vacant
             });
+            added++;
         }
+        if (added == 0) return;
         db.SaveChanges();
-        AuditService.Log("Thêm tầng nhanh", $"{targetZone} · Tầng {nextFloor}", "Tạo 4 phòng mới", _propertyId);
+        AuditService.Log("Thêm tầng nhanh", $"{targetZone} · Tầng {nextFloor}", $"Tạo {added} phòng mới", _propertyId);
         LoadRooms();
     }
 
@@ -265,6 +282,7 @@ public partial class RoomsView : UserControl
 
     private async void SetVacant_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageRooms, _propertyId)) return;
         if (sender is not MenuItem item || item.Tag is not int id) return;
         using var db = new AppDbContext();
         var room = db.Rooms.Find(id);
@@ -274,10 +292,12 @@ public partial class RoomsView : UserControl
         var tenants = db.Tenants.Where(t => t.RoomId == id && !t.IsDeleted).ToList();
 
         // If room is currently occupied, open Deposit & Checkout Settlement dialog first!
+        decimal availableForDebt = 0m;
+        bool closeContracts = false;
         if (room.Status == RoomStatus.Occupied && TopLevel.GetTopLevel(this) is Window owner)
         {
             decimal unpaidDebt = db.Invoices
-                .Where(i => i.RoomId == id && i.Status != InvoiceStatus.Paid)
+                .Where(i => i.RoomId == id && i.Status != InvoiceStatus.Paid && i.Status != InvoiceStatus.Cancelled)
                 .ToList()
                 .Sum(i => i.RemainingAmount);
             int lastMeter = db.MeterReadings
@@ -291,18 +311,48 @@ public partial class RoomsView : UserControl
             var dlg = new CheckoutSettlementDialog(room, prop, tenantName, unpaidDebt, lastMeter);
             if (!await dlg.ShowDialog<bool>(owner)) return;
 
-            if (dlg.ShouldCloseContracts)
-            {
-                var roomContracts = db.Contracts.Where(c => c.PropertyId == _propertyId && c.RoomName == room.Name && c.Status != "Đã kết thúc").ToList();
-                foreach (var c in roomContracts) c.Status = "Đã kết thúc";
+            closeContracts = dlg.ShouldCloseContracts;
+            availableForDebt = dlg.AvailableDepositForDebt;
+        }
 
-                var unpaidInvs = db.Invoices.Where(i => i.RoomId == id && i.Status != InvoiceStatus.Paid).ToList();
-                foreach (var inv in unpaidInvs)
+        using var tx = db.Database.BeginTransaction();
+        if (closeContracts)
+        {
+            var roomContracts = db.Contracts.Where(c => c.PropertyId == _propertyId && c.RoomName == room.Name && c.Status != "Đã kết thúc").ToList();
+            foreach (var c in roomContracts) c.Status = "Đã kết thúc";
+
+            // Chỉ gạch nợ theo đúng số tiền cọc khả dụng (FIFO), không xóa trắng phần nợ vượt quá tiền cọc
+            var unpaidInvs = db.Invoices
+                .Where(i => i.RoomId == id && i.Status != InvoiceStatus.Paid && i.Status != InvoiceStatus.Cancelled)
+                .OrderBy(i => i.DueDate)
+                .ThenBy(i => i.Id)
+                .ToList();
+
+            decimal remainingDeposit = availableForDebt;
+            foreach (var inv in unpaidInvs)
+            {
+                if (remainingDeposit <= 0) break;
+                decimal owed = inv.RemainingAmount;
+                if (owed <= 0) continue;
+
+                decimal apply = System.Math.Min(owed, remainingDeposit);
+                inv.PaidAmount += apply;
+                remainingDeposit -= apply;
+                inv.Status = inv.PaidAmount >= inv.TotalAmount ? InvoiceStatus.Paid : InvoiceStatus.Partial;
+                inv.Note = inv.Status == InvoiceStatus.Paid
+                    ? "Đã khấu trừ cọc khi trả phòng"
+                    : $"Đã cấn trừ {apply:N0}đ từ cọc khi trả phòng (còn nợ)";
+
+                db.Payments.Add(new Payment
                 {
-                    inv.PaidAmount = inv.TotalAmount;
-                    inv.Status = InvoiceStatus.Paid;
-                    inv.Note = "Đã khấu trừ cọc khi trả phòng";
-                }
+                    PropertyId = _propertyId,
+                    InvoiceId = inv.Id,
+                    Amount = apply,
+                    PaidAt = System.DateTime.Now,
+                    Method = "Khấu trừ cọc",
+                    Note = $"Quyết toán trả P.{room.Name}",
+                    RecordedBy = AuditService.CurrentUser
+                });
             }
         }
 
@@ -310,11 +360,13 @@ public partial class RoomsView : UserControl
         foreach (var t in tenants)
         {
             t.RoomId = null;
+            t.HasActiveContract = false;
             t.Status = "Đã chuyển đi";
         }
 
         room.Status = RoomStatus.Vacant;
         db.SaveChanges();
+        tx.Commit();
         AuditService.Log("Quyết toán trả phòng", $"P.{room.Name}", "Hoàn tất thanh lý & trả phòng về Trống", _propertyId);
         LoadRooms();
     }
@@ -358,10 +410,29 @@ public partial class RoomsView : UserControl
 
     private async void DeleteRoom_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageRooms, _propertyId)) return;
         if (sender is not Button btn || btn.Tag is not int id || TopLevel.GetTopLevel(this) is not Window owner) return;
         using var db = new AppDbContext();
         var room = db.Rooms.Find(id);
         if (room == null) return;
+
+        if (room.Status == RoomStatus.Occupied || db.Tenants.Any(t => t.RoomId == id && !t.IsDeleted))
+        {
+            var blk = new ConfirmDialog("Không thể xoá phòng", $"Phòng {room.Name} đang có khách thuê. Vui lòng quyết toán trả phòng hoặc chuyển phòng trước khi xoá.", "Đã hiểu");
+            await blk.ShowDialog<bool>(owner);
+            return;
+        }
+
+        bool hasHistory = db.Invoices.Any(i => i.RoomId == id)
+                          || db.MeterReadings.Any(m => m.RoomId == id)
+                          || db.HourlyStays.Any(h => h.RoomId == id)
+                          || db.Contracts.Any(c => c.PropertyId == _propertyId && c.RoomName == room.Name);
+        if (hasHistory)
+        {
+            var blk = new ConfirmDialog("Không thể xoá phòng", $"Phòng {room.Name} đã phát sinh hoá đơn, công-tơ hoặc hợp đồng lịch sử. Để bảo toàn sổ sách, vui lòng chuyển sang trạng thái Bảo trì thay vì xoá vĩnh viễn.", "Đã hiểu");
+            await blk.ShowDialog<bool>(owner);
+            return;
+        }
 
         var confirm = new ConfirmDialog("Xoá phòng", $"Bạn có chắc chắn muốn xoá Phòng {room.Name}? Dữ liệu phòng này sẽ bị xoá vĩnh viễn.");
         if (!await confirm.ShowDialog<bool>(owner)) return;

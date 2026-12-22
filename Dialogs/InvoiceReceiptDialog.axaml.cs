@@ -59,12 +59,17 @@ public partial class InvoiceReceiptDialog : Window
         ElecLabelText.Text = $"Tiền điện ({_invoice.ElectricKwh} kWh)";
         ElecAmountText.Text = $"{_invoice.ElectricAmount:N0}đ";
 
+        decimal waterAmt = _invoice.HasFeeSnapshot ? _invoice.WaterAmount : _property.WaterUnitPrice;
+        decimal wifiAmt = _invoice.HasFeeSnapshot ? _invoice.WifiAmount : _property.WifiFee;
+        decimal trashAmt = _invoice.HasFeeSnapshot ? _invoice.TrashAmount : _property.TrashFee;
         decimal parking = isShortStay
             ? _invoice.OtherFees
-            : Math.Max(0, _invoice.OtherFees - _property.WaterUnitPrice - _property.WifiFee - _property.TrashFee);
-        WaterAmountText.Text = $"{_property.WaterUnitPrice:N0}đ";
-        WifiAmountText.Text = $"{_property.WifiFee:N0}đ";
-        TrashAmountText.Text = $"{_property.TrashFee:N0}đ";
+            : (_invoice.HasFeeSnapshot
+                ? _invoice.ParkingAmount
+                : Math.Max(0, _invoice.OtherFees - _property.WaterUnitPrice - _property.WifiFee - _property.TrashFee));
+        WaterAmountText.Text = $"{waterAmt:N0}đ";
+        WifiAmountText.Text = $"{wifiAmt:N0}đ";
+        TrashAmountText.Text = $"{trashAmt:N0}đ";
         ParkingLabelText.Text = isShortStay ? "Đồ uống / Dịch vụ" : "Phí gửi xe / khác";
         ParkingAmountText.Text = $"{parking:N0}đ";
         ParkingRow.IsVisible = parking > 0;

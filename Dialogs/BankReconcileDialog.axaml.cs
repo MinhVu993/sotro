@@ -173,11 +173,23 @@ public partial class BankReconcileDialog : Window
         foreach (var m in _matches)
         {
             var inv = db.Invoices.Include(i => i.Room).FirstOrDefault(i => i.Id == m.InvoiceId);
-            if (inv == null) continue;
+            if (inv == null || inv.Status == InvoiceStatus.Cancelled) continue;
 
             decimal add = Math.Min(inv.RemainingAmount, m.ReceivedAmount);
+            if (add <= 0) continue;
+
             inv.PaidAmount += add;
             inv.Status = inv.PaidAmount >= inv.TotalAmount ? InvoiceStatus.Paid : InvoiceStatus.Partial;
+            db.Payments.Add(new Payment
+            {
+                PropertyId = _propertyId,
+                InvoiceId = inv.Id,
+                Amount = add,
+                PaidAt = DateTime.Now,
+                Method = "Chuyển khoản (Đối soát)",
+                Note = m.RawLine,
+                RecordedBy = AuditService.CurrentUser
+            });
             count++;
             totalApplied += add;
         }

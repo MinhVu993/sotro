@@ -15,7 +15,8 @@ public partial class DashboardView : UserControl
 {
     private readonly int _propertyId;
     private readonly Action<string> _navigate;
-    private decimal _evnCost = 2450000;
+    private decimal _evnCost;
+    private bool _evnCostOverridden;
 
     public DashboardView(int propertyId, Action<string> navigate)
     {
@@ -33,6 +34,15 @@ public partial class DashboardView : UserControl
         var invoices = db.Invoices.Include(i => i.Room).Where(i => i.PropertyId == _propertyId).ToList();
         var contracts = db.Contracts.Where(c => c.PropertyId == _propertyId).ToList();
         var meters = db.MeterReadings.Include(m => m.Room).Where(m => m.PropertyId == _propertyId).ToList();
+        var expenses = db.Expenses.Where(e => e.PropertyId == _propertyId).ToList();
+
+        string currentPeriod = DateTime.Today.ToString("MM/yyyy");
+        if (!_evnCostOverridden)
+        {
+            _evnCost = expenses
+                .Where(e => e.Period == currentPeriod && e.Category.Contains("Điện", StringComparison.OrdinalIgnoreCase))
+                .Sum(e => e.Amount);
+        }
 
         int totalRooms = rooms.Count;
         int occupied = rooms.Count(r => r.Status == RoomStatus.Occupied);
@@ -43,10 +53,10 @@ public partial class DashboardView : UserControl
         decimal issued = invoices.Sum(i => i.TotalAmount);
         decimal collected = invoices.Sum(i => i.PaidAmount);
         decimal debt = invoices.Sum(i => i.RemainingAmount);
-        decimal electricIssued = invoices.Sum(i => i.ElectricAmount);
+        decimal electricIssued = invoices.Where(i => i.Period == currentPeriod).Sum(i => i.ElectricAmount);
         int unpaidCount = invoices.Count(i => i.Status != InvoiceStatus.Paid);
-        int electricRecorded = meters.Count(m => m.Period == "12/2026" && m.MeterType == "Electric");
-        int waterRecorded = meters.Count(m => m.Period == "12/2026" && m.MeterType == "Water");
+        int electricRecorded = meters.Count(m => m.Period == currentPeriod && m.MeterType == "Electric");
+        int waterRecorded = meters.Count(m => m.Period == currentPeriod && m.MeterType == "Water");
         int missingMeters = Math.Max(0, occupied - electricRecorded);
         int missingWaterMeters = Math.Max(0, occupied - waterRecorded);
         int complianceIssues = tenants.Count(t =>
@@ -69,39 +79,47 @@ public partial class DashboardView : UserControl
         KpiDebt.Text = $"{debt:N0}đ";
         KpiDebtSub.Text = $"{unpaidCount} hoá đơn chưa thu đủ";
 
-        int totalKwh = meters.Sum(m => m.Consumption);
-        int avgKwh = meters.Any() ? totalKwh / meters.Count : 0;
-        ChipTotalKwh.Text = $"Kỳ này {totalKwh:N0} kWh";
+        var currentElecMeters = meters.Where(m => m.Period == currentPeriod && m.MeterType == "Electric").ToList();
+        int totalKwh = currentElecMeters.Sum(m => m.Consumption);
+        int avgKwh = currentElecMeters.Any() ? totalKwh / currentElecMeters.Count : 0;
+        ChipTotalKwh.Text = $"Kỳ {currentPeriod}: {totalKwh:N0} kWh";
         ChipAvgKwh.Text = $"TB/phòng {avgKwh:N0} kWh";
-        ChipRecordedRooms.Text = $"{meters.Count}/{totalRooms} phòng đã ghi";
+        ChipRecordedRooms.Text = $"{electricRecorded}/{totalRooms} phòng đã ghi";
 
-        int elecShare = issued > 0 ? (int)Math.Round(electricIssued * 100m / issued) : 0;
-        ElectricFooterNote.Text = $"Kỳ Tháng 12/2026: điện chiếm {elecShare}% tổng hoá đơn ({electricIssued:N0}đ thu khách vs {_evnCost:N0}đ EVN tính).";
+        int elecShare = issued > 0 ? (int)Math.Round(invoices.Sum(i => i.ElectricAmount) * 100m / issued) : 0;
+        ElectricFooterNote.Text = $"Kỳ {currentPeriod}: điện chiếm {elecShare}% tổng hoá đơn ({electricIssued:N0}đ thu khách vs {_evnCost:N0}đ EVN).";
 
-        // 6-Month Apache ECharts (T7..T12)
-        string[] months = { "T7/2026", "T8/2026", "T9/2026", "T10/2026", "T11/2026", "T12/2026" };
-        string[] shortMonths = { "T7", "T8", "T9", "T10", "T11", "T12" };
-        double[] factors = { 0.82, 0.88, 0.91, 0.86, 0.95, 1.0 };
+        // 6-Month Apache ECharts aggregated directly from database records
+        var monthDates = Enumerable.Range(0, 6)
+            .Select(offset => new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-5 + offset))
+            .ToArray();
+        string[] months = monthDates.Select(d => $"T{d.Month}/{d.Year}").ToArray();
+        string[] shortMonths = monthDates.Select(d => $"T{d.Month}").ToArray();
+        string[] periodKeys = monthDates.Select(d => d.ToString("MM/yyyy")).ToArray();
         bool isDark = Application.Current?.RequestedThemeVariant == ThemeVariant.Dark;
 
-        var elecIssuedArr = factors.Select(f => Math.Round((double)electricIssued * f)).ToArray();
-        var elecEvnArr = factors.Select(f => Math.Round((double)_evnCost * f)).ToArray();
+        var elecIssuedArr = periodKeys.Select(pk => (double)invoices.Where(i => i.Period == pk).Sum(i => i.ElectricAmount)).ToArray();
+        var elecEvnArr = periodKeys.Select(pk => (double)expenses
+            .Where(e => e.Period == pk && e.Category.Contains("Điện", StringComparison.OrdinalIgnoreCase))
+            .Sum(e => e.Amount)).ToArray();
         ElectricEChart.Url = EChartHelper.CreateGroupedBarChartUri(
             $"elec_{_propertyId}_{DateTime.Now.Ticks}.html",
             months,
             "Phát hành (thu khách)", elecIssuedArr, "#1D4B32",
-            "EVN tính", elecEvnArr, "#F2A829",
+            "Chi phí điện EVN", elecEvnArr, "#F2A829",
             isDark);
 
-        var kwhArr = factors.Select(f => Math.Round(Math.Max(100, totalKwh) * f)).ToArray();
+        var kwhArr = periodKeys.Select(pk => (double)meters
+            .Where(m => m.Period == pk && m.MeterType == "Electric")
+            .Sum(m => m.Consumption)).ToArray();
         KwhEChart.Url = EChartHelper.CreateLineChartUri(
             $"kwh_{_propertyId}_{DateTime.Now.Ticks}.html",
             shortMonths,
             "Điện tiêu thụ (kWh)", kwhArr, "#F2A829",
             isDark);
 
-        var revIssuedArr = factors.Select(f => Math.Round((double)issued * f)).ToArray();
-        var revPaidArr = factors.Select((f, idx) => idx == 5 ? (double)collected : Math.Round((double)issued * f * 0.94)).ToArray();
+        var revIssuedArr = periodKeys.Select(pk => (double)invoices.Where(i => i.Period == pk).Sum(i => i.TotalAmount)).ToArray();
+        var revPaidArr = periodKeys.Select(pk => (double)invoices.Where(i => i.Period == pk).Sum(i => i.PaidAmount)).ToArray();
         RevenueEChart.Url = EChartHelper.CreateGroupedBarChartUri(
             $"rev_{_propertyId}_{DateTime.Now.Ticks}.html",
             months,
@@ -166,7 +184,10 @@ public partial class DashboardView : UserControl
         }
 
         if (decimal.TryParse(EvnInputBox.Text, out var val) && val >= 0)
+        {
             _evnCost = val;
+            _evnCostOverridden = true;
+        }
 
         EvnInputBox.IsVisible = false;
         EvnBtn.Content = "⚡ Nhập tiền EVN";

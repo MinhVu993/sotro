@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<SafetyCheckItem> SafetyChecks => Set<SafetyCheckItem>();
     public DbSet<MeterReading> MeterReadings => Set<MeterReading>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Contract> Contracts => Set<Contract>();
     public DbSet<StaffMember> StaffMembers => Set<StaffMember>();
     public DbSet<Expense> Expenses => Set<Expense>();

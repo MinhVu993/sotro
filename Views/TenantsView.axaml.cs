@@ -76,6 +76,7 @@ public partial class TenantsView : UserControl
 
     private async void AddTenant_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageTenants, _propertyId)) return;
         if (TopLevel.GetTopLevel(this) is not Window owner) return;
         using var db = new AppDbContext();
         var rooms = db.Rooms.Where(r => r.PropertyId == _propertyId).ToList();
@@ -131,6 +132,7 @@ public partial class TenantsView : UserControl
 
     private async void EditTenant_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageTenants, _propertyId)) return;
         if (sender is not Button btn || btn.Tag is not int id || TopLevel.GetTopLevel(this) is not Window owner) return;
         using var db = new AppDbContext();
         var tenant = db.Tenants.Find(id);
@@ -232,14 +234,31 @@ public partial class TenantsView : UserControl
 
     private void DeleteTenant_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageTenants, _propertyId)) return;
         if (sender is Button btn && btn.Tag is int id)
         {
             using var db = new AppDbContext();
+            using var tx = db.Database.BeginTransaction();
             var t = db.Tenants.Find(id);
             if (t != null)
             {
                 t.IsDeleted = !t.IsDeleted;
+                if (t.IsDeleted && t.RoomId.HasValue)
+                {
+                    int oldRoomId = t.RoomId.Value;
+                    t.RoomId = null;
+                    t.HasActiveContract = false;
+                    t.Status = "Đã chuyển đi";
+                    bool stillOccupied = db.Tenants.Any(x => x.Id != t.Id && !x.IsDeleted && x.RoomId == oldRoomId);
+                    if (!stillOccupied)
+                    {
+                        var room = db.Rooms.Find(oldRoomId);
+                        if (room != null && room.Status == RoomStatus.Occupied)
+                            room.Status = RoomStatus.Vacant;
+                    }
+                }
                 db.SaveChanges();
+                tx.Commit();
                 AuditService.Log(t.IsDeleted ? "Xoá khách thuê" : "Khôi phục khách thuê", t.FullName, $"SĐT: {AuditService.MaskPhone(t.Phone)}", _propertyId);
                 LoadTenants();
             }

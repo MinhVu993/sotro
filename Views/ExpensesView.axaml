@@ -38,19 +38,22 @@
 
       <!-- Quick Add Expense Form -->
       <Border Classes="card" Padding="14">
-        <Grid ColumnDefinitions="150,8,1.5*,8,140,8,*,8,Auto">
-          <ComboBox x:Name="CatCombo" Grid.Column="0" HorizontalAlignment="Stretch" SelectedIndex="0">
-            <ComboBoxItem Content="Điện EVN"/>
-            <ComboBoxItem Content="Nước tổng"/>
-            <ComboBoxItem Content="Sửa chữa / Bảo trì"/>
-            <ComboBoxItem Content="Lương nhân viên"/>
-            <ComboBoxItem Content="Vệ sinh / Khác"/>
-          </ComboBox>
-          <TextBox x:Name="TitleBox" Grid.Column="2" Watermark="Nội dung khoản chi (VD: Tiền điện EVN T12)…"/>
-          <TextBox x:Name="AmountBox" Grid.Column="4" Watermark="Số tiền (VNĐ)…"/>
-          <TextBox x:Name="NoteBox" Grid.Column="6" Watermark="Ghi chú…"/>
-          <Button Grid.Column="8" Content="＋ Ghi khoản chi" Classes="accent" Click="AddExpense_Click"/>
-        </Grid>
+        <StackPanel Spacing="6">
+          <Grid ColumnDefinitions="150,8,1.5*,8,140,8,*,8,Auto">
+            <ComboBox x:Name="CatCombo" Grid.Column="0" HorizontalAlignment="Stretch" SelectedIndex="0">
+              <ComboBoxItem Content="Điện EVN"/>
+              <ComboBoxItem Content="Nước tổng"/>
+              <ComboBoxItem Content="Sửa chữa / Bảo trì"/>
+              <ComboBoxItem Content="Lương nhân viên"/>
+              <ComboBoxItem Content="Vệ sinh / Khác"/>
+            </ComboBox>
+            <TextBox x:Name="TitleBox" Grid.Column="2" Watermark="Nội dung khoản chi (VD: Tiền điện EVN T12)…"/>
+            <TextBox x:Name="AmountBox" Grid.Column="4" Watermark="Số tiền (VNĐ)…"/>
+            <TextBox x:Name="NoteBox" Grid.Column="6" Watermark="Ghi chú…"/>
+            <Button Grid.Column="8" Content="＋ Ghi khoản chi" Classes="accent" Click="AddExpense_Click"/>
+          </Grid>
+          <TextBlock x:Name="ExpenseErrorText" FontSize="11.5" Foreground="{DynamicResource DangerTextBrush}" IsVisible="False"/>
+        </StackPanel>
       </Border>
     </StackPanel>
 

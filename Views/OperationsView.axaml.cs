@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using UniStayDesktop.Data;
 using UniStayDesktop.Dialogs;
 using UniStayDesktop.Models;
+using UniStayDesktop.Services;
 
 namespace UniStayDesktop.Views;
 
@@ -80,9 +81,18 @@ public partial class OperationsView : UserControl
 
     private void AddMaint_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageOperations, _propertyId)) return;
+        MaintErrorText.IsVisible = false;
         var room = (MaintRoomBox.Text ?? "").Trim();
         var title = (MaintTitleBox.Text ?? "").Trim();
-        if (string.IsNullOrWhiteSpace(room) || string.IsNullOrWhiteSpace(title)) return;
+        if (string.IsNullOrWhiteSpace(room) || string.IsNullOrWhiteSpace(title))
+        {
+            MaintErrorText.Text = "Vui lòng nhập đầy đủ số phòng và nội dung sự cố.";
+            MaintErrorText.IsVisible = true;
+            if (string.IsNullOrWhiteSpace(room)) MaintRoomBox.Focus();
+            else MaintTitleBox.Focus();
+            return;
+        }
 
         decimal.TryParse(MaintCostBox.Text, out var cost);
         string paidBy = (MaintPaidByCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Chủ nhà";
@@ -99,6 +109,7 @@ public partial class OperationsView : UserControl
             CreatedAt = DateTime.Today
         });
         db.SaveChanges();
+        AuditService.Log("Ghi nhận phiếu sửa chữa", $"P.{room}", $"{title} · {cost:N0}đ ({paidBy})", _propertyId);
 
         MaintRoomBox.Text = "";
         MaintTitleBox.Text = "";
@@ -108,6 +119,7 @@ public partial class OperationsView : UserControl
 
     private void CompleteMaint_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageOperations, _propertyId)) return;
         if (sender is not Button btn || btn.Tag is not int id) return;
         using var db = new AppDbContext();
         var m = db.MaintenanceTickets.Find(id);
@@ -119,6 +131,7 @@ public partial class OperationsView : UserControl
 
     private async void DeleteMaint_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageOperations, _propertyId)) return;
         if (sender is not Button btn || btn.Tag is not int id || TopLevel.GetTopLevel(this) is not Window owner) return;
         var confirm = new ConfirmDialog("Xoá phiếu sửa chữa", "Bạn có chắc chắn muốn xoá phiếu bảo trì này?");
         if (!await confirm.ShowDialog<bool>(owner)) return;
@@ -130,17 +143,41 @@ public partial class OperationsView : UserControl
 
     private void AddBooking_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageOperations, _propertyId)) return;
+        BookErrorText.IsVisible = false;
         var room = (BookRoomBox.Text ?? "").Trim();
         var name = (BookNameBox.Text ?? "").Trim();
-        if (string.IsNullOrWhiteSpace(room) || string.IsNullOrWhiteSpace(name)) return;
-
-        decimal.TryParse(BookDepositBox.Text, out var dep);
+        if (string.IsNullOrWhiteSpace(room) || string.IsNullOrWhiteSpace(name))
+        {
+            BookErrorText.Text = "Vui lòng nhập tên phòng và tên khách đặt cọc.";
+            BookErrorText.IsVisible = true;
+            if (string.IsNullOrWhiteSpace(room)) BookRoomBox.Focus();
+            else BookNameBox.Focus();
+            return;
+        }
 
         using var db = new AppDbContext();
+        var targetRoom = db.Rooms.FirstOrDefault(r => r.PropertyId == _propertyId && r.Name.ToLower() == room.ToLower());
+        if (targetRoom == null)
+        {
+            BookErrorText.Text = $"Không tìm thấy phòng '{room}' trong cơ sở hiện tại.";
+            BookErrorText.IsVisible = true;
+            BookRoomBox.Focus();
+            return;
+        }
+        if (targetRoom.Status == RoomStatus.Maintenance || targetRoom.Status == RoomStatus.Occupied)
+        {
+            BookErrorText.Text = $"Phòng {targetRoom.Name} đang ở trạng thái '{targetRoom.StatusLabel}', không thể đặt cọc giữ chỗ.";
+            BookErrorText.IsVisible = true;
+            BookRoomBox.Focus();
+            return;
+        }
+
+        decimal.TryParse(BookDepositBox.Text, out var dep);
         db.RoomBookings.Add(new RoomBooking
         {
             PropertyId = _propertyId,
-            RoomName = room,
+            RoomName = targetRoom.Name,
             CustomerName = name,
             Phone = (BookPhoneBox.Text ?? "").Trim(),
             DepositAmount = Math.Max(0, dep),
@@ -148,6 +185,7 @@ public partial class OperationsView : UserControl
             Status = "Đang giữ chỗ"
         });
         db.SaveChanges();
+        AuditService.Log("Ghi nhận đặt cọc giữ phòng", $"P.{targetRoom.Name}", $"Khách {name} · Cọc {dep:N0}đ", _propertyId);
 
         BookRoomBox.Text = "";
         BookNameBox.Text = "";

@@ -18,6 +18,28 @@ public partial class LoginWindow : Window
     {
         InitializeComponent();
         LoadSavedOwnerPhone();
+        LoadBrandingInfo();
+
+        Opened += (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(PhoneBox.Text))
+                PhoneBox.Focus();
+            else
+                PasswordBox.Focus();
+        };
+    }
+
+    private void LoadBrandingInfo()
+    {
+        try
+        {
+            AppVersionText.Text = $"Sổ Trọ Desktop · v{AutoUpdateService.GetCurrentAppVersion()}";
+            var lic = LicenseService.GetCurrentStatus();
+            LicenseHintText.Text = lic.IsTrial
+                ? (lic.IsValid ? $"Dùng thử còn {lic.DaysRemaining} ngày · Dữ liệu lưu cục bộ" : "Đã hết hạn dùng thử · Cần kích hoạt")
+                : $"{lic.PlanName} · Dữ liệu lưu cục bộ";
+        }
+        catch { /* ignore */ }
     }
 
     private void LoadSavedOwnerPhone()
@@ -42,11 +64,18 @@ public partial class LoginWindow : Window
     private void Minimize_Click(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Close_Click(object? sender, RoutedEventArgs e) => Close();
 
+    private void Input_TextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (ErrorBanner.IsVisible)
+            ErrorBanner.IsVisible = false;
+    }
+
     private void TogglePassword_Click(object? sender, RoutedEventArgs e)
     {
         _showPassword = !_showPassword;
         PasswordBox.PasswordChar = _showPassword ? '\0' : '●';
-        TogglePassBtn.Content = _showPassword ? "Ẩn" : "Hiện";
+        EyeOpenIcon.IsVisible = !_showPassword;
+        EyeClosedIcon.IsVisible = _showPassword;
     }
 
     private void LoginButton_Click(object? sender, RoutedEventArgs e)
@@ -136,6 +165,6 @@ public partial class LoginWindow : Window
     private void ShowError(string message)
     {
         ErrorText.Text = message;
-        ErrorText.IsVisible = true;
+        ErrorBanner.IsVisible = true;
     }
 }

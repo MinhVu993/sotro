@@ -19,14 +19,15 @@ public sealed record MigrationRunResult(
 /// </summary>
 public static class DatabaseMigrator
 {
-    public const int LatestSchemaVersion = 2;
+    public const int LatestSchemaVersion = 3;
 
     private sealed record SchemaMigrationStep(int Version, string Name, Action<SqliteConnection, SqliteTransaction> Apply);
 
     private static readonly IReadOnlyList<SchemaMigrationStep> Steps = new List<SchemaMigrationStep>
     {
         new(1, "20261222_BaselineLegacySchema", ApplyBaselineLegacySchema),
-        new(2, "20261222_PerformanceIndexes", ApplyPerformanceIndexes)
+        new(2, "20261222_PerformanceIndexes", ApplyPerformanceIndexes),
+        new(3, "20261222_InvoiceSnapshotsAndPayments", ApplyInvoiceSnapshotsAndPayments)
     };
 
     public static bool CheckIntegrity(string dbPath, out string details)
@@ -374,6 +375,26 @@ public static class DatabaseMigrator
         CreateIndexIfTableExists(conn, tx, "MeterReadings", "IX_MeterReadings_PropertyId_Period", "PropertyId, Period");
         CreateIndexIfTableExists(conn, tx, "HourlyStays", "IX_HourlyStays_PropertyId_Status", "PropertyId, Status");
         CreateIndexIfTableExists(conn, tx, "AuditLogs", "IX_AuditLogs_Timestamp", "Timestamp");
+    }
+
+    private static void ApplyInvoiceSnapshotsAndPayments(SqliteConnection conn, SqliteTransaction tx)
+    {
+        AddColumnIfMissing(conn, tx, "Invoices", "WaterAmount", "TEXT NOT NULL DEFAULT '0'");
+        AddColumnIfMissing(conn, tx, "Invoices", "WifiAmount", "TEXT NOT NULL DEFAULT '0'");
+        AddColumnIfMissing(conn, tx, "Invoices", "TrashAmount", "TEXT NOT NULL DEFAULT '0'");
+        AddColumnIfMissing(conn, tx, "Invoices", "ParkingAmount", "TEXT NOT NULL DEFAULT '0'");
+
+        Exec(conn, tx, @"CREATE TABLE IF NOT EXISTS Payments (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            PropertyId INTEGER NOT NULL,
+            InvoiceId INTEGER NOT NULL,
+            Amount TEXT NOT NULL DEFAULT '0',
+            PaidAt TEXT NOT NULL,
+            Method TEXT NOT NULL DEFAULT 'Tiền mặt',
+            Note TEXT NOT NULL DEFAULT '',
+            RecordedBy TEXT NOT NULL DEFAULT ''
+        )");
+        CreateIndexIfTableExists(conn, tx, "Payments", "IX_Payments_InvoiceId", "InvoiceId");
     }
 
     private static void CreateIndexIfTableExists(SqliteConnection conn, SqliteTransaction tx, string table, string indexName, string columns)

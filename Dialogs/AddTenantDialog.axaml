@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="UniStayDesktop.Dialogs.AddTenantDialog"
-        Title="Thông tin người thuê" Width="900" Height="620" MinWidth="780" MinHeight="560"
+        Title="Thông tin người thuê" Width="900" Height="720" MinWidth="780" MinHeight="560"
         CanResize="True" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource PanelSurfaceBrush}">
   <DockPanel>
@@ -33,7 +33,12 @@
                 BorderThickness="1" CornerRadius="6" Padding="14,10">
           <StackPanel Spacing="8">
             <DockPanel>
-              <Button DockPanel.Dock="Right" Content="Chọn ảnh QR" Classes="dark-pill" Padding="12,5" FontSize="11.5" Click="ScanQrImage_Click"/>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                <ComboBox x:Name="ComPortCombo" Width="110" FontSize="11.5" Padding="8,4" CornerRadius="5"/>
+                <Button Content="Làm mới" Padding="9,4" FontSize="11.5" Click="RefreshComPorts_Click"/>
+                <Button x:Name="ComConnectBtn" Content="Kết nối COM" Classes="dark-pill" Padding="10,4" FontSize="11.5" Click="ToggleComPort_Click"/>
+                <Button Content="Chọn ảnh QR" Classes="dark-pill" Padding="12,5" FontSize="11.5" Click="ScanQrImage_Click"/>
+              </StackPanel>
               <TextBlock Text="Quét QR Căn cước công dân (CCCD)" FontSize="12.5" FontWeight="Bold"
                          Foreground="{DynamicResource ForestBrush}" VerticalAlignment="Center"/>
             </DockPanel>

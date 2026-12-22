@@ -87,6 +87,7 @@ public partial class PropertiesView : UserControl
 
     private async void AddProperty_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageProperties)) return;
         if (TopLevel.GetTopLevel(this) is not Window owner) return;
         using var db = new AppDbContext();
         var currentTemplate = db.Properties.Find(_currentPropertyId) ?? db.Properties.FirstOrDefault();
@@ -122,6 +123,7 @@ public partial class PropertiesView : UserControl
 
     private async void EditProperty_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageProperties)) return;
         if (sender is not Button btn || btn.Tag is not int pid || TopLevel.GetTopLevel(this) is not Window owner) return;
         using var db = new AppDbContext();
         var prop = db.Properties.Find(pid);
@@ -150,6 +152,7 @@ public partial class PropertiesView : UserControl
 
     private async void DeleteProperty_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageProperties)) return;
         if (sender is not Button btn || btn.Tag is not int pid || TopLevel.GetTopLevel(this) is not Window owner) return;
         using var db = new AppDbContext();
         if (db.Properties.Count() <= 1)

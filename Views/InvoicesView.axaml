@@ -89,7 +89,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="THAO TÁC" Width="258" MinWidth="258">
+          <DataGridTemplateColumn Header="THAO TÁC" Width="295" MinWidth="295">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate>
                 <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
@@ -99,6 +99,7 @@
                   <Button Content="Tin Zalo" Classes="ghost" Padding="6,4" FontSize="11"
                           ToolTip.Tip="Chép tin nhắn chữ báo tiền phòng gửi Zalo" Tag="{Binding Id}" Click="CopyZalo_Click"/>
                   <Button Content="In K80" Classes="ghost" Padding="6,4" FontSize="11" Tag="{Binding Id}" Click="PrintInvoice_Click"/>
+                  <Button Content="Huỷ" Classes="ghost" Foreground="{DynamicResource DangerTextBrush}" Padding="6,4" FontSize="11" Tag="{Binding Id}" Click="CancelInvoice_Click"/>
                 </StackPanel>
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>

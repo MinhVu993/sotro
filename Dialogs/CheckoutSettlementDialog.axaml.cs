@@ -17,6 +17,14 @@ public partial class CheckoutSettlementDialog : Window
     private bool _isReady;
 
     public bool ShouldCloseContracts => CloseContractsCheck.IsChecked == true;
+    public decimal AvailableDepositForDebt
+    {
+        get
+        {
+            var (_, elecCost, deduction, _) = Compute();
+            return Math.Max(0m, _room.Deposit - elecCost - deduction);
+        }
+    }
 
     public CheckoutSettlementDialog(Room room, Property property, string tenantName, decimal unpaidDebt, int lastMeterReading)
     {

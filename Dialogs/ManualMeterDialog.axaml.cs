@@ -101,15 +101,36 @@ public partial class ManualMeterDialog : Window
     }
 
     private void Reading_TextChanged(object? sender, TextChangedEventArgs e) => UpdateConsumption();
+    private void MeterReplaced_Changed(object? sender, RoutedEventArgs e) => UpdateConsumption();
 
     private void UpdateConsumption()
     {
         if (string.IsNullOrWhiteSpace(CurrBox.Text))
         {
             ConsumptionText.Text = "—";
+            MeterWarnText.IsVisible = false;
             return;
         }
-        int diff = Math.Max(0, CurrentReading - PreviousReading);
+        bool isReset = MeterReplacedCheck.IsChecked == true;
+        if (CurrentReading < PreviousReading)
+        {
+            if (isReset)
+            {
+                ConsumptionText.Text = $"{CurrentReading:N0} {Unit} (đồng hồ mới)";
+                MeterWarnText.Text = "Chế độ thay đồng hồ: hệ thống sẽ ghi nhận chỉ số mới làm mốc khởi đầu.";
+                MeterWarnText.IsVisible = true;
+            }
+            else
+            {
+                ConsumptionText.Text = "0 " + Unit + " (cần kiểm tra)";
+                MeterWarnText.Text = $"Chỉ số mới ({CurrentReading}) nhỏ hơn chỉ số cũ ({PreviousReading}). Vui lòng kiểm tra lại hoặc tích chọn 'Thay đồng hồ / Reset chỉ số'.";
+                MeterWarnText.IsVisible = true;
+            }
+            return;
+        }
+
+        MeterWarnText.IsVisible = false;
+        int diff = CurrentReading - PreviousReading;
         ConsumptionText.Text = $"{diff:N0} {Unit}";
     }
 
@@ -149,10 +170,27 @@ public partial class ManualMeterDialog : Window
     private void Save_Click(object? sender, RoutedEventArgs e)
     {
         if (SelectedRoomId == 0) return;
-        if (string.IsNullOrWhiteSpace(CurrBox.Text) || !int.TryParse(CurrBox.Text, out _))
+        if (string.IsNullOrWhiteSpace(CurrBox.Text) || !int.TryParse(CurrBox.Text, out int currVal) || currVal < 0)
         {
+            MeterWarnText.Text = "Vui lòng nhập chỉ số hợp lệ (>= 0).";
+            MeterWarnText.IsVisible = true;
             CurrBox.Focus();
             return;
+        }
+
+        if (currVal < PreviousReading && MeterReplacedCheck.IsChecked != true)
+        {
+            MeterWarnText.Text = $"Chỉ số mới ({currVal}) nhỏ hơn chỉ số cũ ({PreviousReading}). Vui lòng sửa lại hoặc tích xác nhận thay đồng hồ.";
+            MeterWarnText.IsVisible = true;
+            CurrBox.Focus();
+            return;
+        }
+
+        if (currVal < PreviousReading && MeterReplacedCheck.IsChecked == true && !NoteBox.Text!.Contains("Thay đồng hồ", StringComparison.OrdinalIgnoreCase))
+        {
+            NoteBox.Text = string.IsNullOrWhiteSpace(NoteBox.Text)
+                ? $"Thay đồng hồ mới (mốc cũ {PreviousReading} → mới {currVal})"
+                : $"{NoteBox.Text.Trim()} · Thay đồng hồ mới ({PreviousReading} → {currVal})";
         }
         Close(true);
     }

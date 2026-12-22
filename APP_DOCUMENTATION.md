@@ -95,14 +95,15 @@
 - **Engine:** SQLite (`unistay.db` đặt tại `%LocalAppData%\SoTro\Data\unistay.db`; tự động sao chép an toàn từ `unistay.db` cũ cạnh `.exe` nếu có và giữ nguyên tệp cũ làm bản dự phòng).
 - **Migration:** Khởi tạo bằng `db.Database.EnsureCreated()` kết hợp [DatabaseMigrator.cs](file:///D:/out%20source/room-stay/Data/DatabaseMigrator.cs) (quản lý phiên bản qua bảng `SchemaVersions`, chạy tuần tự trong `SqliteTransaction`, tự động backup trước migration và kiểm tra `PRAGMA integrity_check` sau migration). Xem chi tiết tại [MIGRATION_POLICY.md](file:///D:/out%20source/room-stay/docs/database/MIGRATION_POLICY.md).
 
-### Danh sách 20 bảng (`DbSet` trong `AppDbContext`)
+### Danh sách 21 bảng (`DbSet` trong `AppDbContext`)
 1. `Properties` — Thông tin cơ sở, đơn giá điện/nước/wifi/rác/xe, tài khoản ngân hàng, bảng giá nhà nghỉ (giờ đầu, giờ thêm, qua đêm, ngày, làm tròn phút, phụ thu sớm/muộn).
 2. `Rooms` — Phòng, khu (`Zone`), tầng, giá thuê, tiền cọc, diện tích, tiện ích, trạng thái (`Vacant`, `Occupied`, `Maintenance`, `Cleaning`).
 3. `Tenants` — Khách thuê chính, CCCD cũ/mới, thường trú, biển số xe, liên hệ khẩn cấp, tình trạng tạm trú (`TemporaryResidenceRegistered`, `TempResidenceExpiry`), xóa mềm (`IsDeleted`).
 4. `Roommates` — Người ở cùng gắn với `TenantId`, đầy đủ thông tin CCCD & tạm trú.
 5. `Contracts` — Hợp đồng thuê phòng, ngày hiệu lực, trạng thái ký.
 6. `MeterReadings` — Chỉ số công-tơ Điện/Nước (`Electric` | `Water`), kỳ, chỉ số cũ/mới, ảnh chụp (`ImagePath`).
-7. `Invoices` — Hóa đơn theo kỳ, tiền phòng, tiền điện, phí khác, đã thu, còn nợ, trạng thái (`Unpaid`, `Partial`, `Paid`).
+7. `Invoices` — Hóa đơn theo kỳ, tiền phòng, tiền điện, snapshot phí (`WaterAmount`, `WifiAmount`, `TrashAmount`, `ParkingAmount`), đã thu, còn nợ, trạng thái (`Unpaid`, `Partial`, `Paid`, `Cancelled`).
+8. `Payments` — Lịch sử từng lần thu tiền / khấu trừ cọc gắn với `InvoiceId`.
 8. `Expenses` — Chi phí vận hành theo kỳ & danh mục.
 9. `MaintenanceTickets` — Phiếu bảo trì/sửa chữa, chi phí, bên chịu phí (`Chủ nhà` | `Khách thuê`).
 10. `RoomBookings` — Đặt cọc giữ phòng.
@@ -114,8 +115,8 @@
 16. `RoomAssets` — Danh mục tài sản, hiện trạng và mức đền bù theo từng phòng.
 17. `SafetyChecks` — Hạng mục tự kiểm tra PCCC, ANTT, Điện/Xe điện.
 18. `StaffMembers` — Tài khoản nhân sự, vai trò, phạm vi cơ sở phụ trách.
-19. `AuditLogs` — Nhật ký thao tác hệ thống (ai làm gì, lúc nào, đối tượng nào).
-20. `SchemaVersions` — Lịch sử phiên bản schema & migration CSDL.
+20. `AuditLogs` — Nhật ký thao tác hệ thống (ai làm gì, lúc nào, đối tượng nào).
+21. `SchemaVersions` — Lịch sử phiên bản schema & migration CSDL.
 
 ---
 

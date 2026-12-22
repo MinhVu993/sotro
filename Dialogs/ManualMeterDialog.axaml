@@ -61,6 +61,10 @@
       </StackPanel>
 
       <StackPanel Spacing="5">
+        <CheckBox x:Name="MeterReplacedCheck" Content="Xác nhận thay đồng hồ / Reset chỉ số (nếu số mới nhỏ hơn số cũ)"
+                  FontSize="12" IsCheckedChanged="MeterReplaced_Changed"/>
+        <TextBlock x:Name="MeterWarnText" FontSize="11.5" Foreground="{DynamicResource DangerTextBrush}"
+                   TextWrapping="Wrap" IsVisible="False"/>
         <TextBlock Text="Ghi chú / Cảnh báo" FontSize="12.5" FontWeight="SemiBold"/>
         <TextBox x:Name="NoteBox" Watermark="VD: Ảnh mờ, đã đối chiếu trực tiếp tại phòng..."/>
       </StackPanel>

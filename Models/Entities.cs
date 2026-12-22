@@ -148,9 +148,10 @@ public class MeterReading
 
 public enum InvoiceStatus
 {
-    Unpaid = 0,   // Chưa thu
-    Partial = 1,  // Thu một phần
-    Paid = 2      // Đã thu
+    Unpaid = 0,    // Chưa thu
+    Partial = 1,   // Thu một phần
+    Paid = 2,      // Đã thu
+    Cancelled = 3  // Đã huỷ
 }
 
 public class Invoice
@@ -165,22 +166,41 @@ public class Invoice
     public decimal RoomRent { get; set; }
     public int ElectricKwh { get; set; }
     public decimal ElectricAmount { get; set; }
+    public decimal WaterAmount { get; set; }
+    public decimal WifiAmount { get; set; }
+    public decimal TrashAmount { get; set; }
+    public decimal ParkingAmount { get; set; }
     public decimal OtherFees { get; set; }
     public decimal TotalAmount => RoomRent + ElectricAmount + OtherFees;
     public decimal PaidAmount { get; set; }
-    public decimal RemainingAmount => Math.Max(0, TotalAmount - PaidAmount);
+    public decimal RemainingAmount => Status == InvoiceStatus.Cancelled ? 0 : Math.Max(0, TotalAmount - PaidAmount);
 
     public DateTime DueDate { get; set; } = DateTime.Today.AddDays(5);
     public bool SentToTenant { get; set; }
     public InvoiceStatus Status { get; set; } = InvoiceStatus.Unpaid;
     public string Note { get; set; } = string.Empty;
 
+    public bool HasFeeSnapshot => WaterAmount > 0 || WifiAmount > 0 || TrashAmount > 0 || ParkingAmount > 0;
+
     public string StatusLabel => Status switch
     {
         InvoiceStatus.Paid => "Đã thu",
         InvoiceStatus.Partial => "Thu một phần",
+        InvoiceStatus.Cancelled => "Đã huỷ",
         _ => "Chưa thu"
     };
+}
+
+public class Payment
+{
+    public int Id { get; set; }
+    public int PropertyId { get; set; }
+    public int InvoiceId { get; set; }
+    public decimal Amount { get; set; }
+    public DateTime PaidAt { get; set; } = DateTime.Now;
+    public string Method { get; set; } = "Tiền mặt";
+    public string Note { get; set; } = string.Empty;
+    public string RecordedBy { get; set; } = string.Empty;
 }
 
 public class Contract

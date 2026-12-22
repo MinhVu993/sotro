@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using UniStayDesktop.Data;
 using UniStayDesktop.Dialogs;
 using UniStayDesktop.Models;
+using UniStayDesktop.Services;
 
 namespace UniStayDesktop.Views;
 
@@ -69,15 +70,26 @@ public partial class ExpensesView : UserControl
 
     private void AddExpense_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageExpenses, _propertyId)) return;
+        ExpenseErrorText.IsVisible = false;
         var title = (TitleBox.Text ?? "").Trim();
-        if (string.IsNullOrWhiteSpace(title) || !decimal.TryParse(AmountBox.Text, out var amount) || amount <= 0)
+        if (string.IsNullOrWhiteSpace(title))
         {
+            ExpenseErrorText.Text = "Vui lòng nhập nội dung khoản chi.";
+            ExpenseErrorText.IsVisible = true;
             TitleBox.Focus();
+            return;
+        }
+        if (!decimal.TryParse(AmountBox.Text, out var amount) || amount <= 0)
+        {
+            ExpenseErrorText.Text = "Vui lòng nhập số tiền hợp lệ lớn hơn 0đ.";
+            ExpenseErrorText.IsVisible = true;
+            AmountBox.Focus();
             return;
         }
 
         string cat = (CatCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Khác";
-        string targetPeriod = _period == "ALL" ? "12/2026" : _period;
+        string targetPeriod = _period == "ALL" ? DateTime.Today.ToString("MM/yyyy") : _period;
 
         using var db = new AppDbContext();
         db.Expenses.Add(new Expense
@@ -91,6 +103,7 @@ public partial class ExpensesView : UserControl
             Note = (NoteBox.Text ?? "").Trim()
         });
         db.SaveChanges();
+        AuditService.Log("Ghi khoản chi", title, $"{cat} · {amount:N0}đ (kỳ {targetPeriod})", _propertyId);
 
         TitleBox.Text = "";
         AmountBox.Text = "";
@@ -100,6 +113,7 @@ public partial class ExpensesView : UserControl
 
     private async void DeleteExpense_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageExpenses, _propertyId)) return;
         if (sender is not Button btn || btn.Tag is not int id || TopLevel.GetTopLevel(this) is not Window owner) return;
         var confirm = new ConfirmDialog("Xoá khoản chi", "Bạn có chắc chắn muốn xoá khoản chi này khỏi sổ Thu – Chi?");
         if (!await confirm.ShowDialog<bool>(owner)) return;
@@ -108,8 +122,10 @@ public partial class ExpensesView : UserControl
         var item = db.Expenses.Find(id);
         if (item != null)
         {
+            string delTitle = item.Title;
             db.Expenses.Remove(item);
             db.SaveChanges();
+            AuditService.Log("Xoá khoản chi", delTitle, $"Đã xoá khoản chi #{id}", _propertyId);
             LoadData();
         }
     }

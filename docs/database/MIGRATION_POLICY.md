@@ -1,6 +1,6 @@
 # Chính sách Lưu trữ, Migration & Sao lưu/Khôi phục CSDL (`UniStayDesktop`)
 
-> **Cập nhật:** 22/12/2026 · **Schema hiện tại:** `v2` (`DatabaseMigrator.LatestSchemaVersion`)
+> **Cập nhật:** 22/12/2026 · **Schema hiện tại:** `v3` (`DatabaseMigrator.LatestSchemaVersion`)
 
 ---
 
@@ -25,6 +25,7 @@
 |---|---|---|
 | `1` | `20261222_BaselineLegacySchema` | Chuẩn hóa toàn bộ bảng và cột từ các phiên bản Sổ Trọ cũ (`Properties`, `Tenants`, `Roommates`, `HourlyStays`, `StaffMembers`, `AuditLogs`, v.v.) |
 | `2` | `20261222_PerformanceIndexes` | Tạo index tìm kiếm cho `Rooms`, `Tenants`, `Invoices`, `MeterReadings`, `HourlyStays`, `AuditLogs` |
+| `3` | `20261222_InvoiceSnapshotsAndPayments` | Bổ sung cột snapshot phí (`WaterAmount`, `WifiAmount`, `TrashAmount`, `ParkingAmount`) vào `Invoices` và tạo bảng `Payments` (`IX_Payments_InvoiceId`) |
 
 ## 3. Chính sách Sao lưu & Khôi phục (`Services/AutoBackupService.cs`)
 - **Sao lưu (Tự động & Thủ công):**

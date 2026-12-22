@@ -230,6 +230,31 @@ public static class SessionService
     public static bool CanAccessProperty(Property property)
         => FilterAllowedProperties(new[] { property }).Count > 0;
 
+    /// <summary>
+    /// Enforces role + property scope guard inside View/Service actions.
+    /// Returns true if no authenticated UI session is active (e.g. headless unit tests)
+    /// or if the current session holds the permission and property scope.
+    /// </summary>
+    public static bool EnsureActionAllowed(AppPermission permission, int propertyId = 0, IEnumerable<Property>? knownProperties = null)
+    {
+        if (!IsAuthenticated) return true;
+        if (!HasPermission(permission))
+        {
+            AuditService.Log("Từ chối thao tác", permission.ToString(), $"Vai trò {CurrentRole} không có quyền {permission}", propertyId);
+            return false;
+        }
+        if (propertyId > 0 && knownProperties != null)
+        {
+            var prop = knownProperties.FirstOrDefault(p => p.Id == propertyId);
+            if (prop != null && !CanAccessProperty(prop))
+            {
+                AuditService.Log("Từ chối truy cập cơ sở", prop.Name, $"Tài khoản {CurrentUserName} không được phân quyền cơ sở này", propertyId);
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static string NormalizePhoneKey(string? phone)
     {
         string cleaned = (phone ?? string.Empty).Trim();

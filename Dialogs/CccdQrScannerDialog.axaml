@@ -15,11 +15,21 @@
                  FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
     </StackPanel>
 
-    <!-- FOOTER: USB SCANNER INPUT + FALLBACK FILE PICKER -->
-    <StackPanel DockPanel.Dock="Bottom" Spacing="10" Margin="0,10,0,0">
+    <!-- FOOTER: COM PORT SCANNER + USB HID INPUT + FALLBACK FILE PICKER -->
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,10,0,0">
+      <Grid ColumnDefinitions="Auto,8,*,8,Auto,8,Auto">
+        <TextBlock Grid.Column="0" Text="Cổng COM:" FontSize="12" FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+        <ComboBox x:Name="ComPortCombo" Grid.Column="2" HorizontalAlignment="Stretch"
+                  FontSize="12" CornerRadius="5" Padding="8,5"/>
+        <Button Grid.Column="4" Content="Làm mới" Padding="10,6" FontSize="12" Click="RefreshComPorts_Click"/>
+        <Button x:Name="ComConnectBtn" Grid.Column="6" Content="Kết nối COM" Classes="dark-pill"
+                Padding="12,6" FontSize="12" Click="ToggleComPort_Click"/>
+      </Grid>
+
       <Grid ColumnDefinitions="*,8,Auto">
         <TextBox x:Name="UsbScannerBox" Grid.Column="0"
-                 Watermark="Hoặc quét bằng máy quét QR USB vào đây (tự nhận khi nhấn Enter)..."
+                 Watermark="Hoặc quét chế độ USB bàn phím vào đây (tự nhận khi nhấn Enter)..."
                  FontSize="12" CornerRadius="5" Padding="10,7" KeyDown="UsbScannerBox_KeyDown"/>
         <Button Grid.Column="2" Content="Xác nhận" Padding="12,7" FontSize="12" Click="UsbConfirm_Click"/>
       </Grid>

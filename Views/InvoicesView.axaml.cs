@@ -46,15 +46,16 @@ public partial class InvoicesView : UserControl
         if (_selectedPeriod != "ALL") query = query.Where(i => i.Period == _selectedPeriod);
         var all = query.OrderBy(i => i.Room!.Name).ToList();
 
-        KpiSent.Text = $"{all.Count(i => i.SentToTenant)}/{all.Count}";
-        KpiIssued.Text = $"{all.Sum(i => i.TotalAmount):N0}đ";
-        KpiPaid.Text = $"{all.Sum(i => i.PaidAmount):N0}đ";
-        KpiDebt.Text = $"{all.Sum(i => i.RemainingAmount):N0}đ";
+        var activeInvoices = all.Where(i => i.Status != InvoiceStatus.Cancelled).ToList();
+        KpiSent.Text = $"{activeInvoices.Count(i => i.SentToTenant)}/{activeInvoices.Count}";
+        KpiIssued.Text = $"{activeInvoices.Sum(i => i.TotalAmount):N0}đ";
+        KpiPaid.Text = $"{activeInvoices.Sum(i => i.PaidAmount):N0}đ";
+        KpiDebt.Text = $"{activeInvoices.Sum(i => i.RemainingAmount):N0}đ";
 
         var prop = db.Properties.Find(_propertyId);
-        decimal waterFee = prop?.WaterUnitPrice ?? 100000;
-        decimal wifiFee = prop?.WifiFee ?? 100000;
-        decimal trashFee = prop?.TrashFee ?? 30000;
+        decimal fallbackWater = prop?.WaterUnitPrice ?? 100000;
+        decimal fallbackWifi = prop?.WifiFee ?? 100000;
+        decimal fallbackTrash = prop?.TrashFee ?? 30000;
 
         var kw = (SearchBox.Text ?? "").Trim().ToLower();
         InvoicesGrid.ItemsSource = all.Where(i =>
@@ -66,7 +67,10 @@ public partial class InvoicesView : UserControl
             .Select((i, idx) =>
             {
                 bool isShortStay = i.Note.StartsWith("Lưu trú", StringComparison.OrdinalIgnoreCase);
-                decimal parking = isShortStay ? 0 : Math.Max(0, i.OtherFees - waterFee - wifiFee - trashFee);
+                decimal water = i.HasFeeSnapshot ? i.WaterAmount : fallbackWater;
+                decimal wifi = i.HasFeeSnapshot ? i.WifiAmount : fallbackWifi;
+                decimal trash = i.HasFeeSnapshot ? i.TrashAmount : fallbackTrash;
+                decimal parking = isShortStay ? 0 : (i.HasFeeSnapshot ? i.ParkingAmount : Math.Max(0, i.OtherFees - fallbackWater - fallbackWifi - fallbackTrash));
                 return new
                 {
                     Index = idx + 1,
@@ -75,9 +79,9 @@ public partial class InvoicesView : UserControl
                     RoomName = $"P.{i.Room?.Name}",
                     RentStr = $"{i.RoomRent:N0}đ",
                     ElectricStr = isShortStay ? "—" : $"{i.ElectricAmount:N0}đ ({i.ElectricKwh}kWh)",
-                    WaterStr = isShortStay ? "—" : $"{waterFee:N0}đ",
-                    WifiStr = isShortStay ? "—" : $"{wifiFee:N0}đ",
-                    TrashStr = isShortStay ? "—" : $"{trashFee:N0}đ",
+                    WaterStr = isShortStay ? "—" : $"{water:N0}đ",
+                    WifiStr = isShortStay ? "—" : $"{wifi:N0}đ",
+                    TrashStr = isShortStay ? "—" : $"{trash:N0}đ",
                     ParkingStr = isShortStay ? "—" : (parking > 0 ? $"{parking:N0}đ" : "0đ"),
                     TotalStr = $"{i.TotalAmount:N0}đ",
                     DebtStr = $"{i.RemainingAmount:N0}đ",
@@ -86,12 +90,14 @@ public partial class InvoicesView : UserControl
                     {
                         InvoiceStatus.Paid => new SolidColorBrush(Color.Parse("#E8F5EE")),
                         InvoiceStatus.Partial => new SolidColorBrush(Color.Parse("#FFF7ED")),
+                        InvoiceStatus.Cancelled => new SolidColorBrush(Color.Parse("#F3F4F6")),
                         _ => new SolidColorBrush(Color.Parse("#FFF1F2"))
                     },
                     StatusFg = i.Status switch
                     {
                         InvoiceStatus.Paid => new SolidColorBrush(Color.Parse("#1D4B32")),
                         InvoiceStatus.Partial => new SolidColorBrush(Color.Parse("#C2410C")),
+                        InvoiceStatus.Cancelled => new SolidColorBrush(Color.Parse("#6B7280")),
                         _ => new SolidColorBrush(Color.Parse("#BE123C"))
                     }
                 };
@@ -132,29 +138,71 @@ public partial class InvoicesView : UserControl
 
     private async void CollectPayment_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageInvoices, _propertyId)) return;
         if (sender is not Button btn || btn.Tag is not int id || TopLevel.GetTopLevel(this) is not Window owner) return;
         using var db = new AppDbContext();
         var inv = db.Invoices.Include(i => i.Room).FirstOrDefault(i => i.Id == id);
-        if (inv == null || inv.RemainingAmount <= 0) return;
+        if (inv == null || inv.Status == InvoiceStatus.Cancelled || inv.RemainingAmount <= 0) return;
 
         var dlg = new PartialPaymentDialog(inv);
         if (!await dlg.ShowDialog<bool>(owner)) return;
 
         using var tx = db.Database.BeginTransaction();
-        inv.PaidAmount = Math.Min(inv.TotalAmount, inv.PaidAmount + dlg.PaymentAmount);
+        decimal applied = Math.Min(inv.RemainingAmount, dlg.PaymentAmount);
+        inv.PaidAmount = Math.Min(inv.TotalAmount, inv.PaidAmount + applied);
         inv.Status = inv.PaidAmount >= inv.TotalAmount ? InvoiceStatus.Paid : InvoiceStatus.Partial;
         inv.SentToTenant = true;
         if (!string.IsNullOrWhiteSpace(dlg.PaymentNote)) inv.Note = dlg.PaymentNote;
+
+        db.Payments.Add(new Payment
+        {
+            PropertyId = _propertyId,
+            InvoiceId = inv.Id,
+            Amount = applied,
+            PaidAt = DateTime.Now,
+            Method = "Thu trực tiếp",
+            Note = dlg.PaymentNote,
+            RecordedBy = AuditService.CurrentUser
+        });
+
         db.SaveChanges();
         tx.Commit();
 
         AuditService.Log(
             "Ghi nhận thanh toán hoá đơn",
             $"P.{inv.Room?.Name} ({inv.Period})",
-            $"Thu {dlg.PaymentAmount:N0}đ · Đã thu {inv.PaidAmount:N0}đ / {inv.TotalAmount:N0}đ · Còn nợ {inv.RemainingAmount:N0}đ",
+            $"Thu {applied:N0}đ · Đã thu {inv.PaidAmount:N0}đ / {inv.TotalAmount:N0}đ · Còn nợ {inv.RemainingAmount:N0}đ",
             _propertyId);
         LoadInvoices();
-        ShowToast($"✓ Đã ghi nhận thu {dlg.PaymentAmount:N0}đ cho P.{inv.Room?.Name}.");
+        ShowToast($"✓ Đã ghi nhận thu {applied:N0}đ cho P.{inv.Room?.Name}.");
+    }
+
+    private async void CancelInvoice_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageInvoices, _propertyId)) return;
+        if (sender is not Button btn || btn.Tag is not int id || TopLevel.GetTopLevel(this) is not Window owner) return;
+        using var db = new AppDbContext();
+        var inv = db.Invoices.Include(i => i.Room).FirstOrDefault(i => i.Id == id);
+        if (inv == null || inv.Status == InvoiceStatus.Cancelled) return;
+
+        if (inv.PaidAmount > 0)
+        {
+            ShowToast("Không thể huỷ hoá đơn đã phát sinh thanh toán. Vui lòng tạo khoản điều chỉnh riêng.");
+            return;
+        }
+
+        var confirm = new ConfirmDialog("Huỷ hoá đơn", $"Bạn có chắc chắn muốn huỷ hoá đơn kỳ {inv.Period} của P.{inv.Room?.Name} ({inv.TotalAmount:N0}đ)?", "Huỷ hoá đơn");
+        if (!await confirm.ShowDialog<bool>(owner)) return;
+
+        using var tx = db.Database.BeginTransaction();
+        inv.Status = InvoiceStatus.Cancelled;
+        inv.Note = string.IsNullOrWhiteSpace(inv.Note) ? "Đã huỷ hoá đơn" : $"{inv.Note} · Đã huỷ";
+        db.SaveChanges();
+        tx.Commit();
+
+        AuditService.Log("Huỷ hoá đơn", $"P.{inv.Room?.Name} ({inv.Period})", $"Đã huỷ hoá đơn #{inv.Id} ({inv.TotalAmount:N0}đ)", _propertyId);
+        LoadInvoices();
+        ShowToast($"Đã huỷ hoá đơn P.{inv.Room?.Name} kỳ {inv.Period}.");
     }
 
     private async void CopyZalo_Click(object? sender, RoutedEventArgs e)
@@ -169,7 +217,10 @@ public partial class InvoicesView : UserControl
         if (inv == null || prop == null) return;
 
         bool isShortStay = inv.Note.StartsWith("Lưu trú", StringComparison.OrdinalIgnoreCase);
-        decimal parking = isShortStay ? 0 : Math.Max(0, inv.OtherFees - prop.WaterUnitPrice - prop.WifiFee - prop.TrashFee);
+        decimal water = inv.HasFeeSnapshot ? inv.WaterAmount : prop.WaterUnitPrice;
+        decimal wifi = inv.HasFeeSnapshot ? inv.WifiAmount : prop.WifiFee;
+        decimal trash = inv.HasFeeSnapshot ? inv.TrashAmount : prop.TrashFee;
+        decimal parking = isShortStay ? 0 : (inv.HasFeeSnapshot ? inv.ParkingAmount : Math.Max(0, inv.OtherFees - prop.WaterUnitPrice - prop.WifiFee - prop.TrashFee));
         var msg = isShortStay
             ? $"🏠 PHIẾU THU TIỀN PHÒNG - {prop.Name.ToUpperInvariant()}\n" +
               $"Phòng: P.{inv.Room?.Name} · Khách: {inv.TenantName}\n" +
@@ -183,8 +234,8 @@ public partial class InvoicesView : UserControl
               $"------------------------\n" +
               $"• Tiền phòng: {inv.RoomRent:N0}đ\n" +
               $"• Tiền điện ({inv.ElectricKwh} kWh): {inv.ElectricAmount:N0}đ\n" +
-              $"• Tiền nước: {prop.WaterUnitPrice:N0}đ\n" +
-              $"• Wifi: {prop.WifiFee:N0}đ · Rác: {prop.TrashFee:N0}đ\n" +
+              $"• Tiền nước: {water:N0}đ\n" +
+              $"• Wifi: {wifi:N0}đ · Rác: {trash:N0}đ\n" +
               (parking > 0 ? $"• Phí gửi xe / khác: {parking:N0}đ\n" : "") +
               $"------------------------\n" +
               $"👉 TỔNG CỘNG: {inv.TotalAmount:N0}đ\n" +
@@ -231,7 +282,8 @@ public partial class InvoicesView : UserControl
 
     private void CreateInvoice_Click(object? sender, RoutedEventArgs e)
     {
-        string targetPeriod = _selectedPeriod == "ALL" ? "12/2026" : _selectedPeriod;
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageInvoices, _propertyId)) return;
+        string targetPeriod = _selectedPeriod == "ALL" ? DateTime.Today.ToString("MM/yyyy") : _selectedPeriod;
         using var db = new AppDbContext();
         var prop = db.Properties.Find(_propertyId);
         if (prop == null) return;
@@ -244,7 +296,7 @@ public partial class InvoicesView : UserControl
             .Where(r => r.PropertyId == _propertyId && r.Status == RoomStatus.Occupied && !activeHourlyRoomIds.Contains(r.Id))
             .ToList();
         var existingRoomIds = db.Invoices
-            .Where(i => i.PropertyId == _propertyId && i.Period == targetPeriod && !i.Note.StartsWith("Lưu trú"))
+            .Where(i => i.PropertyId == _propertyId && i.Period == targetPeriod && i.Status != InvoiceStatus.Cancelled && !i.Note.StartsWith("Lưu trú"))
             .Select(i => i.RoomId)
             .ToHashSet();
 
@@ -271,7 +323,7 @@ public partial class InvoicesView : UserControl
             if (meter == null) missingMeterRooms++;
 
             int kwh = meter?.Consumption ?? 0;
-            decimal elecAmt = kwh * prop.ElectricUnitPrice;
+            decimal elecAmt = BillingCalculator.CalculateElectricAmount(kwh, prop);
 
             int occupants = Math.Max(1, tenant?.OccupantsCount ?? 1);
             int vehicles = Math.Max(0, tenant?.VehiclesCount ?? 0);
@@ -287,7 +339,10 @@ public partial class InvoicesView : UserControl
                 waterAmt = prop.WaterUnitPrice * occupants;
             }
 
-            decimal other = waterAmt + prop.WifiFee + prop.TrashFee + (prop.ParkingFeePerVehicle * vehicles);
+            decimal wifiAmt = prop.WifiFee;
+            decimal trashAmt = prop.TrashFee;
+            decimal parkingAmt = prop.ParkingFeePerVehicle * vehicles;
+            decimal other = waterAmt + wifiAmt + trashAmt + parkingAmt;
 
             // Tính tiền phòng lẻ ngày (Prorated Rent) nếu khách mới vào ở giữa tháng của kỳ phát hành
             decimal roomRent = r.MonthlyRent;
@@ -310,6 +365,10 @@ public partial class InvoicesView : UserControl
                 RoomRent = roomRent,
                 ElectricKwh = kwh,
                 ElectricAmount = elecAmt,
+                WaterAmount = waterAmt,
+                WifiAmount = wifiAmt,
+                TrashAmount = trashAmt,
+                ParkingAmount = parkingAmt,
                 OtherFees = other,
                 PaidAmount = 0,
                 DueDate = DateTime.Today.AddDays(5),

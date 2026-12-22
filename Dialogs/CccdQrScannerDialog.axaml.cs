@@ -1,7 +1,10 @@
 using System;
 using System.Drawing;
 using System.IO;
+using System.IO.Ports;
+using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -28,8 +31,19 @@ public sealed record CccdScanResult(
 public partial class CccdQrScannerDialog : Window
 {
     private CameraHostControl? _cameraHost;
+    private SerialPort? _serialPort;
+    private readonly StringBuilder _serialBuffer = new();
+    private readonly object _serialLock = new();
+    private Timer? _serialFlushTimer;
+    private Timer? _comHotPlugTimer;
+    private bool _userDisconnectedCom;
     private bool _isDecodingFrame;
     private bool _completed;
+
+    private static string ScannerConfigPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "SoTro",
+        "scanner-com-port.txt");
 
     public CccdScanResult? Result { get; private set; }
 
@@ -40,14 +54,27 @@ public partial class CccdQrScannerDialog : Window
         {
             _cameraHost = new CameraHostControl(OnWebMessageReceived, OnCameraStatus);
             CameraContainer.Child = _cameraHost;
+            LoadComPortsAndAutoConnect();
+            _comHotPlugTimer = new Timer(_ => CheckComHotPlug(), null, 2000, 2000);
             UsbScannerBox.Focus();
         };
-        Closed += (_, _) => _cameraHost?.DisposeController();
+        Closed += (_, _) =>
+        {
+            _comHotPlugTimer?.Dispose();
+            _comHotPlugTimer = null;
+            CloseSerialPort();
+            _cameraHost?.DisposeController();
+        };
     }
 
     private void OnCameraStatus(string msg)
     {
-        Dispatcher.UIThread.Post(() => StatusText.Text = msg);
+        Dispatcher.UIThread.Post(() =>
+        {
+            StatusText.Text = msg;
+            if (!_completed && !UsbScannerBox.IsFocused)
+                UsbScannerBox.Focus();
+        });
     }
 
     private void OnWebMessageReceived(string message)
@@ -136,7 +163,7 @@ public partial class CccdQrScannerDialog : Window
 
     private void UsbScannerBox_KeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter && !string.IsNullOrWhiteSpace(UsbScannerBox.Text))
+        if ((e.Key == Key.Enter || e.Key == Key.Tab) && !string.IsNullOrWhiteSpace(UsbScannerBox.Text))
         {
             e.Handled = true;
             CompleteWithRawText(UsbScannerBox.Text.Trim());
@@ -187,6 +214,180 @@ public partial class CccdQrScannerDialog : Window
     }
 
     private void Close_Click(object? sender, RoutedEventArgs e) => Close(false);
+
+    private void LoadComPortsAndAutoConnect()
+    {
+        var ports = SerialPort.GetPortNames().OrderBy(p => p).ToList();
+        ComPortCombo.ItemsSource = ports;
+        if (ports.Count == 0)
+        {
+            ComPortCombo.SelectedIndex = -1;
+            ComConnectBtn.IsEnabled = false;
+            return;
+        }
+
+        ComConnectBtn.IsEnabled = true;
+        string savedPort = string.Empty;
+        try
+        {
+            if (File.Exists(ScannerConfigPath))
+                savedPort = File.ReadAllText(ScannerConfigPath).Trim();
+        }
+        catch { }
+
+        int idx = !string.IsNullOrEmpty(savedPort) ? ports.IndexOf(savedPort) : -1;
+        int targetIdx = idx >= 0 ? idx : 0;
+        ComPortCombo.SelectedIndex = targetIdx;
+
+        if (!_userDisconnectedCom)
+            OpenSerialPort(ports[targetIdx]);
+    }
+
+    private void CheckComHotPlug()
+    {
+        if (_completed || _userDisconnectedCom || (_serialPort is { IsOpen: true })) return;
+        var ports = SerialPort.GetPortNames();
+        if (ports.Length > 0)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (!_completed && !_userDisconnectedCom && (_serialPort == null || !_serialPort.IsOpen))
+                    LoadComPortsAndAutoConnect();
+            });
+        }
+    }
+
+    private void RefreshComPorts_Click(object? sender, RoutedEventArgs e)
+    {
+        CloseSerialPort();
+        LoadComPortsAndAutoConnect();
+        StatusText.Text = ComPortCombo.ItemsSource is System.Collections.ICollection c && c.Count > 0
+            ? $"Đã tìm thấy {c.Count} cổng COM."
+            : "Không tìm thấy cổng COM nào. Kiểm tra cáp/driver máy quét.";
+    }
+
+    private void ToggleComPort_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_serialPort is { IsOpen: true })
+        {
+            _userDisconnectedCom = true;
+            CloseSerialPort();
+            StatusText.Text = "Đã ngắt kết nối cổng COM.";
+            return;
+        }
+
+        _userDisconnectedCom = false;
+        if (ComPortCombo.SelectedItem is string portName && !string.IsNullOrWhiteSpace(portName))
+        {
+            OpenSerialPort(portName);
+        }
+    }
+
+    private void OpenSerialPort(string portName)
+    {
+        CloseSerialPort();
+        try
+        {
+            var sp = new SerialPort(portName, 9600, Parity.None, 8, StopBits.One)
+            {
+                Encoding = Encoding.UTF8,
+                DtrEnable = true,
+                RtsEnable = true,
+                ReadTimeout = 500
+            };
+            sp.DataReceived += SerialPort_DataReceived;
+            sp.Open();
+            _serialPort = sp;
+
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(ScannerConfigPath)!);
+                File.WriteAllText(ScannerConfigPath, portName);
+            }
+            catch { }
+
+            ComConnectBtn.Content = $"Ngắt {portName}";
+            StatusText.Text = $"✓ Đã kết nối máy quét cổng {portName} (9600, UTF-8). Hãy quét mã QR CCCD!";
+        }
+        catch (Exception ex)
+        {
+            ComConnectBtn.Content = "Kết nối COM";
+            StatusText.Text = $"Không mở được {portName}: {ex.Message}";
+        }
+    }
+
+    private void CloseSerialPort()
+    {
+        _serialFlushTimer?.Dispose();
+        _serialFlushTimer = null;
+        if (_serialPort != null)
+        {
+            try
+            {
+                _serialPort.DataReceived -= SerialPort_DataReceived;
+                if (_serialPort.IsOpen) _serialPort.Close();
+                _serialPort.Dispose();
+            }
+            catch { }
+            _serialPort = null;
+        }
+        ComConnectBtn.Content = "Kết nối COM";
+    }
+
+    private void SerialPort_DataReceived(object sender, SerialDataReceivedEventArgs e)
+    {
+        if (_completed || sender is not SerialPort sp || !sp.IsOpen) return;
+        try
+        {
+            string chunk = sp.ReadExisting();
+            if (string.IsNullOrEmpty(chunk)) return;
+
+            string? completePayload = null;
+            lock (_serialLock)
+            {
+                _serialBuffer.Append(chunk);
+                string current = _serialBuffer.ToString();
+                int nlIdx = current.IndexOfAny(new[] { '\r', '\n' });
+                if (nlIdx >= 0)
+                {
+                    completePayload = current[..nlIdx].Trim();
+                    _serialBuffer.Clear();
+                    _serialFlushTimer?.Dispose();
+                    _serialFlushTimer = null;
+                }
+                else
+                {
+                    // Nếu máy quét không gửi ký tự xuống dòng, tự chốt sau 180ms ngừng nhận dữ liệu
+                    _serialFlushTimer?.Dispose();
+                    _serialFlushTimer = new Timer(_ => FlushSerialBufferOnIdle(), null, 180, Timeout.Infinite);
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(completePayload))
+            {
+                Dispatcher.UIThread.Post(() => CompleteWithRawText(completePayload));
+            }
+        }
+        catch { }
+    }
+
+    private void FlushSerialBufferOnIdle()
+    {
+        if (_completed) return;
+        string? payload = null;
+        lock (_serialLock)
+        {
+            if (_serialBuffer.Length > 0)
+            {
+                payload = _serialBuffer.ToString().Trim();
+                _serialBuffer.Clear();
+            }
+        }
+        if (!string.IsNullOrWhiteSpace(payload))
+        {
+            Dispatcher.UIThread.Post(() => CompleteWithRawText(payload));
+        }
+    }
 
     /// <summary>
     /// Native WebView2 host cho camera quét QR trực tiếp qua HTTPS virtual host.

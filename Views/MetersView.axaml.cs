@@ -284,23 +284,27 @@ public partial class MetersView : UserControl
 
         using var db = new AppDbContext();
         var rooms = db.Rooms.Where(r => r.PropertyId == _propertyId).OrderBy(r => r.Name).ToList();
-        var rnd = new Random();
 
         for (int i = 0; i < files.Count; i++)
         {
             var room = rooms.Count > 0 ? rooms[i % rooms.Count] : null;
             if (room == null) break;
-            int prev = IsWater ? rnd.Next(120, 450) : rnd.Next(800, 2200);
-            int delta = IsWater ? rnd.Next(4, 18) : rnd.Next(60, 185);
+            var latest = db.MeterReadings
+                .Where(m => m.RoomId == room.Id && m.MeterType == _meterType)
+                .OrderByDescending(m => m.RecordedAt)
+                .ThenByDescending(m => m.Id)
+                .FirstOrDefault();
+            int prev = latest?.CurrentReading ?? 0;
+
             _queue.Add(new MeterQueueItem
             {
                 IsSelected = true,
                 RoomId = room.Id,
                 RoomName = $"P.{room.Name}",
                 PreviousReading = prev,
-                CurrentReading = prev + delta,
+                CurrentReading = prev,
                 Unit = CurrentUnit,
-                StatusText = $"AI OCR ({files[i].Name})",
+                StatusText = $"Ảnh đối chứng ({files[i].Name}) — Chờ nhập số",
                 ImagePath = files[i].TryGetLocalPath() ?? string.Empty
             });
             _remainingQuota--;

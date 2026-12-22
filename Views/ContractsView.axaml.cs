@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using UniStayDesktop.Data;
 using UniStayDesktop.Dialogs;
 using UniStayDesktop.Models;
+using UniStayDesktop.Services;
 
 namespace UniStayDesktop.Views;
 
@@ -46,6 +47,7 @@ public partial class ContractsView : UserControl
 
     private async void CreateContract_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageContracts, _propertyId)) return;
         if (TopLevel.GetTopLevel(this) is not Window owner) return;
         using var db = new AppDbContext();
         var rooms = db.Rooms.Where(r => r.PropertyId == _propertyId).ToList();
@@ -54,8 +56,20 @@ public partial class ContractsView : UserControl
         var dlg = new CreateContractDialog(rooms, tenants);
         if (!await dlg.ShowDialog<bool>(owner)) return;
 
+        bool hasExistingActive = db.Contracts.Any(c =>
+            c.PropertyId == _propertyId &&
+            c.RoomName == dlg.SelectedRoomName &&
+            c.Status != "Đã kết thúc");
+        if (hasExistingActive)
+        {
+            var warn = new ConfirmDialog("Trùng hợp đồng", $"Phòng {dlg.SelectedRoomName} hiện đang có hợp đồng chưa kết thúc. Vui lòng kết thúc hợp đồng cũ trước khi lập hợp đồng mới.", "Đã hiểu");
+            await warn.ShowDialog<bool>(owner);
+            return;
+        }
+
+        using var tx = db.Database.BeginTransaction();
         int seq = db.Contracts.Count(c => c.PropertyId == _propertyId) + 1;
-        db.Contracts.Add(new Contract
+        var contract = new Contract
         {
             PropertyId = _propertyId,
             Code = $"HD-{DateTime.Now:yyyy}-{dlg.SelectedRoomName}-{seq:D2}",
@@ -67,13 +81,21 @@ public partial class ContractsView : UserControl
             LandlordSigned = true,
             TenantOtpSigned = false,
             Status = "Chờ ký"
-        });
+        };
+        db.Contracts.Add(contract);
+
+        var matchedTenant = db.Tenants.FirstOrDefault(t => t.PropertyId == _propertyId && !t.IsDeleted && t.FullName == dlg.SelectedTenantName);
+        if (matchedTenant != null) matchedTenant.HasActiveContract = true;
+
         db.SaveChanges();
+        tx.Commit();
+        AuditService.Log("Lập hợp đồng thuê", contract.Code, $"P.{contract.RoomName} · Khách: {contract.TenantName}", _propertyId);
         LoadContracts();
     }
 
     private void SignContract_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.EnsureActionAllowed(AppPermission.ManageContracts, _propertyId)) return;
         if (sender is not Button btn || btn.Tag is not int id) return;
         using var db = new AppDbContext();
         var c = db.Contracts.Find(id);
@@ -81,7 +103,10 @@ public partial class ContractsView : UserControl
         c.LandlordSigned = true;
         c.TenantOtpSigned = true;
         c.Status = "Hiệu lực";
+        var matchedTenant = db.Tenants.FirstOrDefault(t => t.PropertyId == _propertyId && !t.IsDeleted && t.FullName == c.TenantName);
+        if (matchedTenant != null) matchedTenant.HasActiveContract = true;
         db.SaveChanges();
+        AuditService.Log("Ký xác nhận hợp đồng", c.Code, $"P.{c.RoomName} · Hiệu lực", _propertyId);
         LoadContracts();
     }
 
@@ -95,6 +120,9 @@ public partial class ContractsView : UserControl
 
         var room = db.Rooms.FirstOrDefault(r => r.PropertyId == _propertyId && r.Name == c.RoomName);
         var tenant = db.Tenants.FirstOrDefault(t => t.PropertyId == _propertyId && t.FullName == c.TenantName && !t.IsDeleted);
+        var ownerStaff = db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault(s => s.Role == "Chủ nhà" || s.Role == "Quản lý")
+                         ?? db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault();
+        string ownerPhone = ownerStaff?.Phone ?? string.Empty;
         decimal deposit = room?.Deposit ?? c.MonthlyRent;
         string assets = string.IsNullOrWhiteSpace(room?.Amenities)
             ? "Máy lạnh, Giường nệm, Tủ quần áo, 02 bộ chìa khoá phòng & cổng"
@@ -127,7 +155,7 @@ public partial class ContractsView : UserControl
   <div class=""center"">Số: <b>{E(c.Code)}</b> &nbsp;·&nbsp; Ngày lập: {DateTime.Now:dd/MM/yyyy}</div>
 
   <div class=""sec"">I. BÊN CHO THUÊ (BÊN A):</div>
-  <div>- Đại diện chủ nhà: <b>{E(prop.BankAccountHolder)}</b> &nbsp;·&nbsp; SĐT: <b>0911112119</b></div>
+  <div>- Đại diện chủ nhà: <b>{E(prop.BankAccountHolder)}</b> &nbsp;·&nbsp; SĐT: <b>{E(string.IsNullOrEmpty(ownerPhone) ? "...................." : ownerPhone)}</b></div>
   <div>- Cơ sở cho thuê: <b>{E(prop.Name)}</b></div>
   <div>- Địa chỉ: {E(prop.Address)}</div>
   <div>- Tài khoản nhận tiền: <b>{E(prop.BankName)} - {E(prop.BankAccountNumber)}</b> ({E(prop.BankAccountHolder)})</div>
