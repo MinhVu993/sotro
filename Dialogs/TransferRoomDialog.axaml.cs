@@ -118,6 +118,7 @@ public partial class TransferRoomDialog : Window
         var newREntity = db.Rooms.Find(target.Id);
         if (tEntity == null || oldREntity == null || newREntity == null) return;
 
+        using var tx = db.Database.BeginTransaction();
         // 1. Move tenant & update room statuses
         tEntity.RoomId = newREntity.Id;
         oldREntity.Status = OldRoomCleaningCheck.IsChecked == true ? RoomStatus.Vacant : RoomStatus.Cleaning;
@@ -185,6 +186,7 @@ public partial class TransferRoomDialog : Window
         }
 
         db.SaveChanges();
+        tx.Commit();
         AuditService.Log(
             "Chuyển phòng thuê tháng",
             $"{tEntity.FullName}: P.{oldREntity.Name} → P.{newREntity.Name}",

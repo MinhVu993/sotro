@@ -26,7 +26,8 @@ public sealed record UpdateManifest(
     string? WinDownloadUrl,
     string? WinSha256,
     string? LegacyDownloadUrl = null,
-    string? LegacySha256 = null);
+    string? LegacySha256 = null,
+    string? Signature = null);
 
 public sealed record UpdateCheckResult(
     bool Success,
@@ -37,7 +38,9 @@ public sealed record UpdateCheckResult(
     bool IsMandatory,
     string? PackageSource,
     string? ExpectedSha256,
-    string? ErrorMessage = null);
+    string? ErrorMessage = null,
+    string? ManifestSignature = null,
+    bool IsSignatureVerified = false);
 
 public sealed record UpdateDownloadProgress(
     long BytesReceived,
@@ -51,8 +54,11 @@ public sealed class AutoUpdateService
 {
     public static AutoUpdateService Shared { get; } = new();
 
+    private const long MinFreeDiskBytes = 150L * 1024 * 1024; // 150 MB tối thiểu cho tải + giải nén + rollback
+
     private readonly HttpClient _httpClient;
     private readonly string _configPath;
+    private readonly string _legacyConfigPath;
 
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
@@ -63,11 +69,11 @@ public sealed class AutoUpdateService
     public AutoUpdateService(HttpClient? httpClient = null)
     {
         _httpClient = httpClient ?? new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-        var dir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "UniStayDesktop");
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var dir = Path.Combine(appData, "SoTro");
         Directory.CreateDirectory(dir);
         _configPath = Path.Combine(dir, "update_policy.json");
+        _legacyConfigPath = Path.Combine(appData, "UniStayDesktop", "update_policy.json");
     }
 
     public static string GetCurrentAppVersion()
@@ -87,9 +93,13 @@ public sealed class AutoUpdateService
     {
         try
         {
-            if (File.Exists(_configPath))
+            string? path = File.Exists(_configPath)
+                ? _configPath
+                : (File.Exists(_legacyConfigPath) ? _legacyConfigPath : null);
+
+            if (path != null)
             {
-                var json = File.ReadAllText(_configPath, Encoding.UTF8);
+                var json = File.ReadAllText(path, Encoding.UTF8);
                 var cfg = JsonSerializer.Deserialize<UpdatePolicyConfig>(json, JsonOpts);
                 if (cfg is not null)
                     return cfg;
@@ -105,6 +115,8 @@ public sealed class AutoUpdateService
     {
         var json = JsonSerializer.Serialize(config, JsonOpts);
         File.WriteAllText(_configPath, json, new UTF8Encoding(false));
+        AuditService.Log("Cập nhật cấu hình Auto-Update", "update_policy.json",
+            $"AutoCheck={config.AutoCheckOnStartup} · Mandatory={config.ForceMandatory}");
     }
 
     public async Task<UpdateCheckResult> CheckForUpdateAsync(
@@ -124,8 +136,13 @@ public sealed class AutoUpdateService
         try
         {
             var trimmedFeed = feedUrl.Trim();
+            if (IsPlainHttpUrl(trimmedFeed))
+                return new UpdateCheckResult(false, false, currentVer, currentVer, string.Empty, false, null, null,
+                    "Nguồn cập nhật qua Internet bắt buộc sử dụng HTTPS để bảo vệ an toàn gói cài đặt.");
+
             string rawJson;
-            if (IsHttpUrl(trimmedFeed))
+            bool isRemoteFeed = IsHttpsUrl(trimmedFeed);
+            if (isRemoteFeed)
             {
                 using var req = new HttpRequestMessage(HttpMethod.Get, trimmedFeed);
                 req.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true, NoStore = true };
@@ -153,8 +170,29 @@ public sealed class AutoUpdateService
                     "Định dạng update.json không hợp lệ (thiếu trường version).");
 
             var rawPkg = manifest.WinDownloadUrl ?? manifest.LegacyDownloadUrl;
-            var expectedHash = manifest.WinSha256 ?? manifest.LegacySha256;
+            var expectedHash = (manifest.WinSha256 ?? manifest.LegacySha256)?.Trim();
             var resolvedPkg = ResolvePackageSource(trimmedFeed, rawPkg);
+
+            if (!string.IsNullOrWhiteSpace(resolvedPkg) && IsPlainHttpUrl(resolvedPkg))
+                return new UpdateCheckResult(false, false, currentVer, currentVer, string.Empty, false, null, null,
+                    "Đường dẫn tải gói cài đặt qua Internet bắt buộc sử dụng HTTPS.");
+
+            bool sigVerified = false;
+            if (!string.IsNullOrWhiteSpace(manifest.Signature) && !string.IsNullOrWhiteSpace(expectedHash))
+            {
+                sigVerified = VerifyManifestSignature(manifest.Version.Trim(), expectedHash, manifest.Mandatory, manifest.Signature);
+                if (!sigVerified)
+                {
+                    return new UpdateCheckResult(false, false, currentVer, manifest.Version.Trim(), string.Empty, false, null, null,
+                        "Chữ ký số nhà phát hành của manifest update.json không hợp lệ!");
+                }
+            }
+            else if (isRemoteFeed)
+            {
+                return new UpdateCheckResult(false, false, currentVer, manifest.Version.Trim(), string.Empty, false, null, null,
+                    "Manifest cập nhật qua Internet bắt buộc phải có mã SHA-256 và chữ ký số (signature) từ nhà phát hành.");
+            }
+
             var isNewer = CompareVersions(manifest.Version, currentVer) > 0;
             var mandatory = manifest.Mandatory || policyForceMandatory;
 
@@ -166,7 +204,9 @@ public sealed class AutoUpdateService
                 ReleaseNotes: manifest.ReleaseNotes ?? string.Empty,
                 IsMandatory: mandatory,
                 PackageSource: resolvedPkg,
-                ExpectedSha256: expectedHash?.Trim());
+                ExpectedSha256: expectedHash,
+                ManifestSignature: manifest.Signature,
+                IsSignatureVerified: sigVerified);
         }
         catch (Exception ex)
         {
@@ -182,14 +222,23 @@ public sealed class AutoUpdateService
         if (string.IsNullOrWhiteSpace(checkResult.PackageSource))
             throw new InvalidOperationException("Manifest không có đường dẫn gói cài đặt Windows (.zip hoặc .exe).");
 
+        if (string.IsNullOrWhiteSpace(checkResult.ExpectedSha256))
+            throw new InvalidOperationException("Manifest thiếu mã băm SHA-256 bắt buộc. Từ chối tải gói cập nhật không có kiểm tra toàn vẹn.");
+
         var source = checkResult.PackageSource.Trim();
+        if (IsPlainHttpUrl(source))
+            throw new InvalidOperationException("Không cho phép tải gói cập nhật qua HTTP không mã hóa. Vui lòng dùng HTTPS hoặc mạng LAN.");
+
         var tempDir = Path.Combine(Path.GetTempPath(), $"UniStayDesktop_Update_{SanitizeFileName(checkResult.LatestVersion)}");
         Directory.CreateDirectory(tempDir);
+
+        if (!HasEnoughDiskSpace(tempDir, MinFreeDiskBytes))
+            throw new IOException("Ổ đĩa hệ thống không đủ dung lượng trống (cần tối thiểu 150 MB) để tải và giải nén bản cập nhật.");
 
         var fileName = ExtractFileName(source, $"UniStayDesktop-v{SanitizeFileName(checkResult.LatestVersion)}-win-x64.zip");
         var destPath = Path.Combine(tempDir, fileName);
 
-        if (IsHttpUrl(source))
+        if (IsHttpsUrl(source))
         {
             progress?.Report(new UpdateDownloadProgress(0, 0, $"Đang kết nối tới {source}..."));
             using var resp = await _httpClient.GetAsync(source, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
@@ -211,17 +260,14 @@ public sealed class AutoUpdateService
             await CopyWithProgressAsync(inStream, outStream, totalBytes, progress, cancellationToken);
         }
 
-        // Kiểm tra toàn vẹn mã băm SHA-256
-        if (!string.IsNullOrWhiteSpace(checkResult.ExpectedSha256))
+        // Bắt buộc kiểm tra toàn vẹn mã băm SHA-256
+        progress?.Report(new UpdateDownloadProgress(1, 1, "Đang kiểm tra toàn vẹn mã SHA-256..."));
+        var actualHash = await ComputeFileSha256Async(destPath, cancellationToken);
+        if (!string.Equals(actualHash, checkResult.ExpectedSha256.Trim(), StringComparison.OrdinalIgnoreCase))
         {
-            progress?.Report(new UpdateDownloadProgress(1, 1, "Đang kiểm tra toàn vẹn mã SHA-256..."));
-            var actualHash = await ComputeFileSha256Async(destPath, cancellationToken);
-            if (!string.Equals(actualHash, checkResult.ExpectedSha256.Trim(), StringComparison.OrdinalIgnoreCase))
-            {
-                try { File.Delete(destPath); } catch { }
-                throw new InvalidOperationException(
-                    $"Xác thực SHA-256 thất bại! Gói tải về có thể đã bị hỏng.\nMong đợi: {checkResult.ExpectedSha256}\nThực tế:   {actualHash}");
-            }
+            try { File.Delete(destPath); } catch { }
+            throw new InvalidOperationException(
+                $"Xác thực SHA-256 thất bại! Gói tải về có thể đã bị hỏng hoặc bị chỉnh sửa.\nMong đợi: {checkResult.ExpectedSha256}\nThực tế:   {actualHash}");
         }
 
         progress?.Report(new UpdateDownloadProgress(1, 1, "Đã xác thực gói cập nhật thành công. Chuẩn bị cài đặt..."));
@@ -232,6 +278,17 @@ public sealed class AutoUpdateService
     {
         if (!File.Exists(packagePath))
             return (false, $"Không tìm thấy tệp cập nhật: {packagePath}");
+
+        // Kiểm tra có phiên bản Sổ Trọ khác đang chạy song song không
+        var currentProc = Process.GetCurrentProcess();
+        int runningCount = Process.GetProcessesByName(currentProc.ProcessName).Length;
+        if (runningCount > 1)
+            return (false, "Phát hiện nhiều cửa sổ Sổ Trọ đang mở cùng lúc. Vui lòng đóng các cửa sổ khác trước khi cập nhật.");
+
+        // Sao lưu cơ sở dữ liệu trước khi tiến hành cập nhật
+        AutoBackupService.RunBackupNow(out string preUpdateBackup, out _, label: "PreUpdate");
+        AuditService.Log("Bắt đầu cập nhật ứng dụng", Path.GetFileName(packagePath),
+            string.IsNullOrEmpty(preUpdateBackup) ? "Khởi chạy trình cập nhật" : $"Đã sao lưu DB trước cập nhật: {Path.GetFileName(preUpdateBackup)}");
 
         var pid = Environment.ProcessId;
         var installDir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
@@ -255,52 +312,85 @@ public sealed class AutoUpdateService
             var needsElevation = !HasDirectoryWriteAccess(installDir);
             var scriptPath = Path.Combine(Path.GetTempPath(), $"unistay_updater_{Guid.NewGuid():N}.ps1");
             var stageDir = Path.Combine(Path.GetTempPath(), $"unistay_stage_{Guid.NewGuid():N}");
+            var rollbackDir = Path.Combine(Path.GetTempPath(), $"unistay_rollback_{Guid.NewGuid():N}");
 
             var script = $$"""
                 $ErrorActionPreference = 'Stop'
                 $targetPid = {{pid}}
                 $zipPath = '{{EscapePs(packagePath)}}'
                 $stageDir = '{{EscapePs(stageDir)}}'
+                $rollbackDir = '{{EscapePs(rollbackDir)}}'
                 $installDir = '{{EscapePs(installDir)}}'
                 $exePath = '{{EscapePs(currentExe)}}'
+                $selfScript = '{{EscapePs(scriptPath)}}'
 
                 for ($i = 0; $i -lt 40; $i++) {
                     if (-not (Get-Process -Id $targetPid -ErrorAction SilentlyContinue)) { break }
                     Start-Sleep -Milliseconds 300
                 }
 
-                if (Test-Path $stageDir) { Remove-Item $stageDir -Recurse -Force }
-                Expand-Archive -Path $zipPath -DestinationPath $stageDir -Force
+                $overwritten = @()
+                try {
+                    if (Test-Path $stageDir) { Remove-Item $stageDir -Recurse -Force }
+                    if (Test-Path $rollbackDir) { Remove-Item $rollbackDir -Recurse -Force }
+                    New-Item -ItemType Directory -Path $rollbackDir -Force | Out-Null
 
-                $sourceRoot = $stageDir
-                $entries = Get-ChildItem -Path $stageDir
-                if ($entries.Count -eq 1 -and $entries[0].PSIsContainer) {
-                    $sourceRoot = $entries[0].FullName
-                }
+                    Expand-Archive -Path $zipPath -DestinationPath $stageDir -Force
 
-                Get-ChildItem -Path $sourceRoot -Recurse | ForEach-Object {
-                    $rel = $_.FullName.Substring($sourceRoot.Length).TrimStart('\', '/')
-                    # Bảo vệ tuyệt đối dữ liệu SQLite của chủ nhà trọ
-                    if ($rel -match '\.(db|db-wal|db-shm)$') { return }
-                    $dest = Join-Path $installDir $rel
-                    if ($_.PSIsContainer) {
-                        if (-not (Test-Path $dest)) { New-Item -ItemType Directory -Path $dest -Force | Out-Null }
-                    } else {
-                        $destDir = Split-Path -Parent $dest
-                        if (-not (Test-Path $destDir)) { New-Item -ItemType Directory -Path $destDir -Force | Out-Null }
-                        for ($retry = 0; $retry -lt 8; $retry++) {
-                            try {
-                                Copy-Item -Path $_.FullName -Destination $dest -Force
-                                break
-                            } catch {
-                                Start-Sleep -Milliseconds 400
+                    $sourceRoot = $stageDir
+                    $entries = Get-ChildItem -Path $stageDir
+                    if ($entries.Count -eq 1 -and $entries[0].PSIsContainer) {
+                        $sourceRoot = $entries[0].FullName
+                    }
+
+                    Get-ChildItem -Path $sourceRoot -Recurse | ForEach-Object {
+                        $rel = $_.FullName.Substring($sourceRoot.Length).TrimStart('\', '/')
+                        # Bảo vệ tuyệt đối dữ liệu SQLite của chủ nhà trọ
+                        if ($rel -match '\.(db|db-wal|db-shm)$') { return }
+                        $dest = Join-Path $installDir $rel
+                        if ($_.PSIsContainer) {
+                            if (-not (Test-Path $dest)) { New-Item -ItemType Directory -Path $dest -Force | Out-Null }
+                        } else {
+                            $destDir = Split-Path -Parent $dest
+                            if (-not (Test-Path $destDir)) { New-Item -ItemType Directory -Path $destDir -Force | Out-Null }
+
+                            # Lưu bản sao rollback trước khi ghi đè
+                            if (Test-Path $dest) {
+                                $rbDest = Join-Path $rollbackDir $rel
+                                $rbParent = Split-Path -Parent $rbDest
+                                if (-not (Test-Path $rbParent)) { New-Item -ItemType Directory -Path $rbParent -Force | Out-Null }
+                                Copy-Item -Path $dest -Destination $rbDest -Force
+                                $overwritten += $rel
                             }
+
+                            $copied = $false
+                            for ($retry = 0; $retry -lt 8; $retry++) {
+                                try {
+                                    Copy-Item -Path $_.FullName -Destination $dest -Force
+                                    $copied = $true
+                                    break
+                                } catch {
+                                    Start-Sleep -Milliseconds 400
+                                }
+                            }
+                            if (-not $copied) { throw "Không thể ghi đè tệp: $dest" }
                         }
                     }
+                } catch {
+                    # Rollback tự động về phiên bản trước nếu có lỗi giữa chừng
+                    foreach ($rel in $overwritten) {
+                        $rbSrc = Join-Path $rollbackDir $rel
+                        $dest = Join-Path $installDir $rel
+                        if (Test-Path $rbSrc) {
+                            try { Copy-Item -Path $rbSrc -Destination $dest -Force } catch {}
+                        }
+                    }
+                } finally {
+                    try { Remove-Item $stageDir -Recurse -Force -ErrorAction SilentlyContinue } catch {}
+                    try { Remove-Item $rollbackDir -Recurse -Force -ErrorAction SilentlyContinue } catch {}
+                    Start-Process -FilePath $exePath -WorkingDirectory $installDir
+                    try { Remove-Item $selfScript -Force -ErrorAction SilentlyContinue } catch {}
                 }
-
-                try { Remove-Item $stageDir -Recurse -Force -ErrorAction SilentlyContinue } catch {}
-                Start-Process -FilePath $exePath -WorkingDirectory $installDir
                 """;
 
             File.WriteAllText(scriptPath, script, new UTF8Encoding(false));
@@ -317,10 +407,51 @@ public sealed class AutoUpdateService
 
             Process.Start(psi);
             requestAppExit();
-            return (true, "Đã khởi chạy tiến trình cập nhật. Ứng dụng sẽ tự động mở lại sau vài giây...");
+            return (true, "Đã sao lưu CSDL & khởi chạy tiến trình cập nhật an toàn. Ứng dụng sẽ tự mở lại sau vài giây...");
         }
 
         return (false, $"Định dạng gói cập nhật không hỗ trợ: {ext} (chỉ hỗ trợ .zip hoặc .exe)");
+    }
+
+    public static string BuildManifestSigningPayload(string version, string sha256, bool mandatory)
+        => $"{version.Trim()}|{sha256.Trim().ToUpperInvariant()}|{(mandatory ? "true" : "false")}";
+
+    public static bool VerifyManifestSignature(string version, string sha256, bool mandatory, string signatureBase64Url)
+    {
+        // Dùng chung khóa công khai ECDSA P-256 của nhà phát hành
+        byte[] pubX = Convert.FromBase64String("crpGH/JK9o9oASYSRmOkriykakmNAcG1v8kDG+NCHlg=");
+        byte[] pubY = Convert.FromBase64String("keoQRtoDaAmX/S9XuZl5bziSZ3tsMAhX3ilOPBzdmnc=");
+        return VerifyManifestSignatureWithPublicKey(version, sha256, mandatory, signatureBase64Url, pubX, pubY);
+    }
+
+    public static bool VerifyManifestSignatureWithPublicKey(
+        string version,
+        string sha256,
+        bool mandatory,
+        string signatureBase64Url,
+        byte[] publicKeyX,
+        byte[] publicKeyY)
+    {
+        if (string.IsNullOrWhiteSpace(version) || string.IsNullOrWhiteSpace(sha256) || string.IsNullOrWhiteSpace(signatureBase64Url))
+            return false;
+
+        try
+        {
+            byte[] payloadBytes = Encoding.UTF8.GetBytes(BuildManifestSigningPayload(version, sha256, mandatory));
+            byte[] sigBytes = LicenseService.FromBase64Url(signatureBase64Url.Trim());
+
+            using var ecdsa = ECDsa.Create(new ECParameters
+            {
+                Curve = ECCurve.NamedCurves.nistP256,
+                Q = new ECPoint { X = publicKeyX, Y = publicKeyY }
+            });
+
+            return ecdsa.VerifyData(payloadBytes, sigBytes, HashAlgorithmName.SHA256);
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public static UpdateManifest? ParseManifest(string json)
@@ -369,7 +500,8 @@ public sealed class AutoUpdateService
             WinDownloadUrl: GetStr("winDownloadUrl", "windowsUrl"),
             WinSha256: GetStr("winSha256", "windowsSha256"),
             LegacyDownloadUrl: GetStr("downloadUrl"),
-            LegacySha256: GetStr("sha256"));
+            LegacySha256: GetStr("sha256"),
+            Signature: GetStr("signature", "manifestSignature"));
     }
 
     public static string? ResolvePackageSource(string feedLocation, string? rawPackageLocation)
@@ -378,10 +510,10 @@ public sealed class AutoUpdateService
             return null;
 
         var pkg = rawPackageLocation.Trim();
-        if (IsHttpUrl(pkg) || Path.IsPathRooted(pkg) || pkg.StartsWith(@"\\", StringComparison.Ordinal))
+        if (IsHttpOrHttpsUrl(pkg) || Path.IsPathRooted(pkg) || pkg.StartsWith(@"\\", StringComparison.Ordinal))
             return pkg;
 
-        if (IsHttpUrl(feedLocation))
+        if (IsHttpOrHttpsUrl(feedLocation))
         {
             if (Uri.TryCreate(feedLocation, UriKind.Absolute, out var baseUri) &&
                 Uri.TryCreate(baseUri, pkg, out var combined))
@@ -456,9 +588,29 @@ public sealed class AutoUpdateService
         return $"{bytes} B";
     }
 
-    private static bool IsHttpUrl(string value) =>
-        value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+    private static bool IsHttpsUrl(string value) =>
         value.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsPlainHttpUrl(string value) =>
+        value.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsHttpOrHttpsUrl(string value) =>
+        IsHttpsUrl(value) || IsPlainHttpUrl(value);
+
+    private static bool HasEnoughDiskSpace(string folderPath, long requiredBytes)
+    {
+        try
+        {
+            string? root = Path.GetPathRoot(Path.GetFullPath(folderPath));
+            if (string.IsNullOrEmpty(root)) return true;
+            var drive = new DriveInfo(root);
+            return !drive.IsReady || drive.AvailableFreeSpace >= requiredBytes;
+        }
+        catch
+        {
+            return true;
+        }
+    }
 
     private static bool HasDirectoryWriteAccess(string dir)
     {
@@ -484,7 +636,7 @@ public sealed class AutoUpdateService
     {
         try
         {
-            if (IsHttpUrl(source) && Uri.TryCreate(source, UriKind.Absolute, out var uri))
+            if (IsHttpOrHttpsUrl(source) && Uri.TryCreate(source, UriKind.Absolute, out var uri))
             {
                 var name = Path.GetFileName(uri.LocalPath);
                 if (!string.IsNullOrWhiteSpace(name)) return name;
@@ -498,4 +650,3 @@ public sealed class AutoUpdateService
         return fallback;
     }
 }
-

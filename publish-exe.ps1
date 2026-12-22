@@ -1,5 +1,5 @@
 # Script đóng gói UniStayDesktop thành bản chạy độc lập (Windows x64, không cần cài .NET SDK)
-$outDir = ".\publish\UniStayDesktop-win-x64"
+$outDir = ".\publish\win-x64"
 Write-Host "Đang đóng gói UniStayDesktop ra $outDir ..." -ForegroundColor Cyan
 
 dotnet publish .\UniStayDesktop.csproj `

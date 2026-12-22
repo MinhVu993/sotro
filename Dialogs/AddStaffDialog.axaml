@@ -22,14 +22,15 @@
         </StackPanel>
         <StackPanel Grid.Column="2" Spacing="5">
           <TextBlock Text="Mật khẩu đăng nhập" FontSize="12.5" FontWeight="SemiBold"/>
-          <TextBox x:Name="PasswordBox" Text="12345678"/>
+          <TextBox x:Name="PasswordBox" PasswordChar="●" Watermark="Tối thiểu 6 ký tự"/>
         </StackPanel>
       </Grid>
 
       <Grid ColumnDefinitions="*,14,*">
         <StackPanel Grid.Column="0" Spacing="5">
           <TextBlock Text="Vai trò &amp; Phân quyền" FontSize="12.5" FontWeight="SemiBold"/>
-          <ComboBox x:Name="RoleCombo" HorizontalAlignment="Stretch" SelectedIndex="2" SelectionChanged="RoleCombo_SelectionChanged">
+          <ComboBox x:Name="RoleCombo" HorizontalAlignment="Stretch" SelectedIndex="3" SelectionChanged="RoleCombo_SelectionChanged">
+            <ComboBoxItem Content="Chủ nhà"/>
             <ComboBoxItem Content="Quản lý"/>
             <ComboBoxItem Content="Kế toán"/>
             <ComboBoxItem Content="Vận hành"/>
@@ -48,6 +49,7 @@
       </Border>
 
       <CheckBox x:Name="ActiveCheck" Content="Tài khoản đang hoạt động (cho phép đăng nhập)" IsChecked="True"/>
+      <TextBlock x:Name="ValidationErrorText" Foreground="{DynamicResource DangerTextBrush}" FontSize="11.5" TextWrapping="Wrap" IsVisible="False"/>
     </StackPanel>
 
     <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="22,12">

@@ -240,7 +240,7 @@ public partial class TenantsView : UserControl
             {
                 t.IsDeleted = !t.IsDeleted;
                 db.SaveChanges();
-                AuditService.Log(t.IsDeleted ? "Xoá khách thuê" : "Khôi phục khách thuê", t.FullName, $"SĐT: {t.Phone}", _propertyId);
+                AuditService.Log(t.IsDeleted ? "Xoá khách thuê" : "Khôi phục khách thuê", t.FullName, $"SĐT: {AuditService.MaskPhone(t.Phone)}", _propertyId);
                 LoadTenants();
             }
         }

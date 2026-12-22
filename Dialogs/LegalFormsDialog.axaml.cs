@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -19,8 +20,8 @@ public partial class LegalFormsDialog : Window
     private Property? _property;
     private string _ownerPhone = string.Empty;
     private readonly List<StaffMember> _staffList = new();
-    private readonly List<M08Row> _m08Rows = new();
-    private readonly List<Na17GuestRow> _na17Guests = new();
+    private readonly ObservableCollection<M08Row> _m08Rows = new();
+    private readonly ObservableCollection<Na17GuestRow> _na17Guests = new();
     private readonly List<ExistingGuestPick> _existingGuestPicks = new();
     private bool _ready;
 
@@ -28,6 +29,8 @@ public partial class LegalFormsDialog : Window
     {
         _propertyId = propertyId;
         InitializeComponent();
+        M08PreviewGrid.ItemsSource = _m08Rows;
+        Na17Grid.ItemsSource = _na17Guests;
         LoadInitialData();
         _ready = true;
         Refresh01bSummary();
@@ -48,13 +51,12 @@ public partial class LegalFormsDialog : Window
             ?? db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault();
         _ownerPhone = ownerStaff?.Phone ?? string.Empty;
 
-        // Init Mẫu 01b default quarter
+        // Init Mẫu 01b default quarter (Quý I spans Dec of previous year -> Feb of report year)
         int m = DateTime.Now.Month;
-        int y = DateTime.Now.Year;
+        int y = m == 12 ? DateTime.Now.Year + 1 : DateTime.Now.Year;
         int qIdx = m switch
         {
-            12 => 0,
-            1 or 2 => 0,
+            12 or 1 or 2 => 0,
             3 or 4 or 5 => 1,
             6 or 7 or 8 => 2,
             _ => 3
@@ -98,11 +100,13 @@ public partial class LegalFormsDialog : Window
         Na17ToDateBox.Text = DateTime.Today.AddDays(30).ToString("dd/MM/yyyy");
         Na17EntryDateBox.Text = DateTime.Today.ToString("dd/MM/yyyy");
 
-        var rooms = db.Rooms
+        var roomList = db.Rooms
             .Where(r => r.PropertyId == _propertyId)
             .OrderBy(r => r.Name)
-            .Select(r => r.Name)
+            .Select(r => new { r.Id, r.Name })
             .ToList();
+        var roomMap = roomList.ToDictionary(r => r.Id, r => r.Name);
+        var rooms = roomList.Select(r => r.Name).ToList();
         if (rooms.Count == 0) rooms.Add("P.101");
         Na17RoomCombo.ItemsSource = rooms;
         Na17RoomCombo.SelectedIndex = 0;
@@ -116,9 +120,9 @@ public partial class LegalFormsDialog : Window
             .ToList();
         foreach (var t in activeTenants)
         {
-            var rName = t.Room?.Name ?? rooms.FirstOrDefault() ?? "—";
-            var roomObj = db.Rooms.Find(t.RoomId);
-            rName = roomObj?.Name ?? rName;
+            var rName = t.RoomId is int rid && roomMap.TryGetValue(rid, out var mapped)
+                ? mapped
+                : (rooms.FirstOrDefault() ?? "—");
             _existingGuestPicks.Add(new ExistingGuestPick(
                 t.FullName, t.Gender, t.DateOfBirth?.ToString("dd/MM/yyyy") ?? "",
                 t.IdCardNumber, rName, t.MoveInDate.ToString("dd/MM/yyyy"),
@@ -131,8 +135,7 @@ public partial class LegalFormsDialog : Window
             .ToList();
         foreach (var h in activeHourly)
         {
-            var roomObj = db.Rooms.Find(h.RoomId);
-            var rName = roomObj?.Name ?? "—";
+            var rName = roomMap.TryGetValue(h.RoomId, out var mapped) ? mapped : "—";
             _existingGuestPicks.Add(new ExistingGuestPick(
                 h.GuestName, "Nam", "",
                 h.IdCardNumber, rName, h.CheckInTime.ToString("dd/MM/yyyy"),
@@ -323,10 +326,8 @@ public partial class LegalFormsDialog : Window
         var html = Build01bHtml(isWord: false);
         if (string.IsNullOrEmpty(html)) return;
         var path = Path.Combine(Path.GetTempPath(), $"Mau01b_BaoCaoQuy_{DateTime.Now:yyyyMMddHHmmss}.html");
-        File.WriteAllText(path, html, Encoding.UTF8);
-        AuditService.Log("Xuất biểu mẫu", "Mẫu 01b", $"In báo cáo quý ANTT cho {_property?.Name}", _propertyId);
-        StatusText.Text = "Đã mở Mẫu 01b (A4) sẵn sàng in / lưu PDF.";
-        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        WriteAndOpenFile(path, html, Encoding.UTF8, "Mẫu 01b", $"In báo cáo quý ANTT cho {_property?.Name}",
+            "Đã mở Mẫu 01b (A4) sẵn sàng in / lưu PDF.");
     }
 
     private void Export01bWord_Click(object? sender, RoutedEventArgs e)
@@ -334,10 +335,8 @@ public partial class LegalFormsDialog : Window
         var html = Build01bHtml(isWord: true);
         if (string.IsNullOrEmpty(html)) return;
         var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), $"Mau01b_BaoCaoQuy_ANTT_{DateTime.Now:yyyyMMdd}.doc");
-        File.WriteAllText(path, html, Encoding.UTF8);
-        AuditService.Log("Xuất biểu mẫu", "Mẫu 01b Word", $"Xuất {Path.GetFileName(path)}", _propertyId);
-        StatusText.Text = $"Đã xuất file Word: {Path.GetFileName(path)} (Desktop)";
-        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        WriteAndOpenFile(path, html, Encoding.UTF8, "Mẫu 01b Word", $"Xuất {Path.GetFileName(path)}",
+            $"Đã xuất file Word: {Path.GetFileName(path)} (Desktop)");
     }
 
     // =========================================================================
@@ -370,7 +369,9 @@ public partial class LegalFormsDialog : Window
         int scope = M08ScopeCombo.SelectedIndex; // 0: All, 1: Active only, 2: Long-term only, 3: Hourly only
         bool useDate = M08UseDateFilterCheck.IsChecked == true;
         DateTime fromDate = M08FromPicker.SelectedDate?.Date ?? DateTime.MinValue;
-        DateTime toDate = (M08ToPicker.SelectedDate?.Date ?? DateTime.MaxValue).AddDays(1).AddTicks(-1);
+        DateTime toDate = M08ToPicker.SelectedDate.HasValue
+            ? M08ToPicker.SelectedDate.Value.Date.AddDays(1).AddTicks(-1)
+            : DateTime.MaxValue;
 
         var items = new List<(DateTime sortAt, M08Row row)>();
 
@@ -451,8 +452,6 @@ public partial class LegalFormsDialog : Window
             _m08Rows.Add(item.row);
         }
 
-        M08PreviewGrid.ItemsSource = null;
-        M08PreviewGrid.ItemsSource = _m08Rows;
         M08CountText.Text = $"{_m08Rows.Count} lượt lưu trú khớp điều kiện";
     }
 
@@ -470,10 +469,8 @@ public partial class LegalFormsDialog : Window
             sb.AppendLine($"{r.Index},{CsvCell(r.FullName)},{CsvCell(r.DobStr)},{CsvCell(r.Gender)},{CsvCell(r.Nationality)},{CsvCell("'" + r.IdCard)},{CsvCell(r.Address)},{CsvCell(r.RoomName)},{CsvCell(r.CheckInStr)},{CsvCell(r.CheckOutStr)},{CsvCell(r.Note)}");
         }
         var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), $"Mau08_SoQuanLyLuuTru_{DateTime.Now:yyyyMMdd}.csv");
-        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
-        AuditService.Log("Xuất biểu mẫu", "Mẫu 08 CSV", $"Xuất {_m08Rows.Count} dòng ra {Path.GetFileName(path)}", _propertyId);
-        StatusText.Text = $"Đã xuất Sổ Mẫu 08: {Path.GetFileName(path)} (Desktop)";
-        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        WriteAndOpenFile(path, sb.ToString(), new UTF8Encoding(true), "Mẫu 08 CSV", $"Xuất {_m08Rows.Count} dòng ra {Path.GetFileName(path)}",
+            $"Đã xuất Sổ Mẫu 08: {Path.GetFileName(path)} (Desktop)");
     }
 
     private void Print08A4_Click(object? sender, RoutedEventArgs e)
@@ -515,10 +512,8 @@ public partial class LegalFormsDialog : Window
 </body></html>";
 
         var path = Path.Combine(Path.GetTempPath(), $"Mau08_SoLuuTru_{DateTime.Now:yyyyMMddHHmmss}.html");
-        File.WriteAllText(path, html, Encoding.UTF8);
-        AuditService.Log("Xuất biểu mẫu", "Mẫu 08 A4", $"In Sổ quản lý lưu trú ({_m08Rows.Count} lượt)", _propertyId);
-        StatusText.Text = "Đã mở Sổ Mẫu 08 (A4 ngang) sẵn sàng in.";
-        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        WriteAndOpenFile(path, html, Encoding.UTF8, "Mẫu 08 A4", $"In Sổ quản lý lưu trú ({_m08Rows.Count} lượt)",
+            "Đã mở Sổ Mẫu 08 (A4 ngang) sẵn sàng in.");
     }
 
     // =========================================================================
@@ -641,10 +636,8 @@ public partial class LegalFormsDialog : Window
 </body></html>";
 
         var path = Path.Combine(Path.GetTempPath(), $"Mau02_BanKhaiLyLich_{DateTime.Now:yyyyMMddHHmmss}.html");
-        File.WriteAllText(path, html, Encoding.UTF8);
-        AuditService.Log("Xuất biểu mẫu", "Mẫu 02 A4", $"In bản khai lý lịch của {M02FullNameBox.Text}", _propertyId);
-        StatusText.Text = "Đã mở Bản khai lý lịch (Mẫu 02 - A4) sẵn sàng in.";
-        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        WriteAndOpenFile(path, html, Encoding.UTF8, "Mẫu 02 A4", $"In bản khai lý lịch của {M02FullNameBox.Text}",
+            "Đã mở Bản khai lý lịch (Mẫu 02 - A4) sẵn sàng in.");
     }
 
     private void PrintStaffListA4_Click(object? sender, RoutedEventArgs e)
@@ -680,10 +673,8 @@ public partial class LegalFormsDialog : Window
 </body></html>";
 
         var path = Path.Combine(Path.GetTempPath(), $"DanhSachNhanSu_{DateTime.Now:yyyyMMddHHmmss}.html");
-        File.WriteAllText(path, html, Encoding.UTF8);
-        AuditService.Log("Xuất biểu mẫu", "Danh sách nhân sự A4", $"In {_staffList.Count} nhân sự", _propertyId);
-        StatusText.Text = "Đã mở Danh sách nhân sự cơ sở (A4) sẵn sàng in.";
-        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        WriteAndOpenFile(path, html, Encoding.UTF8, "Danh sách nhân sự A4", $"In {_staffList.Count} nhân sự",
+            "Đã mở Danh sách nhân sự cơ sở (A4) sẵn sàng in.");
     }
 
     private void ExportStaffCsv_Click(object? sender, RoutedEventArgs e)
@@ -696,10 +687,8 @@ public partial class LegalFormsDialog : Window
             sb.AppendLine($"{i++},{CsvCell(s.FullName)},{CsvCell(s.Role)},{CsvCell("'" + s.Phone)},{CsvCell(s.AssignedProperties)},{CsvCell(s.IsActive ? "Đang làm việc" : "Đã nghỉ")}");
         }
         var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), $"DanhSachNhanSu_{DateTime.Now:yyyyMMdd}.csv");
-        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
-        AuditService.Log("Xuất biểu mẫu", "Danh sách nhân sự CSV", $"Xuất {Path.GetFileName(path)}", _propertyId);
-        StatusText.Text = $"Đã xuất Danh sách nhân sự: {Path.GetFileName(path)} (Desktop)";
-        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        WriteAndOpenFile(path, sb.ToString(), new UTF8Encoding(true), "Danh sách nhân sự CSV", $"Xuất {Path.GetFileName(path)}",
+            $"Đã xuất Danh sách nhân sự: {Path.GetFileName(path)} (Desktop)");
     }
 
     // =========================================================================
@@ -763,7 +752,6 @@ public partial class LegalFormsDialog : Window
         }
         row.Index = _na17Guests.Count + 1;
         _na17Guests.Add(row);
-        RefreshNa17Grid();
 
         Na17FullNameBox.Text = string.Empty;
         Na17PassportNoBox.Text = string.Empty;
@@ -777,17 +765,13 @@ public partial class LegalFormsDialog : Window
         {
             _na17Guests.Remove(row);
             for (int i = 0; i < _na17Guests.Count; i++) _na17Guests[i].Index = i + 1;
-            RefreshNa17Grid();
+            // Re-sync STT column display for remaining items
+            Na17Grid.ItemsSource = null;
+            Na17Grid.ItemsSource = _na17Guests;
         }
     }
 
-    private void RefreshNa17Grid()
-    {
-        Na17Grid.ItemsSource = null;
-        Na17Grid.ItemsSource = _na17Guests;
-    }
-
-    private List<Na17GuestRow> GetEffectiveNa17Guests()
+    private IReadOnlyList<Na17GuestRow> GetEffectiveNa17Guests()
     {
         if (_na17Guests.Count > 0) return _na17Guests;
         var current = BuildNa17RowFromInputs();
@@ -796,7 +780,7 @@ public partial class LegalFormsDialog : Window
             current.Index = 1;
             return new List<Na17GuestRow> { current };
         }
-        return new List<Na17GuestRow>();
+        return Array.Empty<Na17GuestRow>();
     }
 
     private void PrintNa17A4_Click(object? sender, RoutedEventArgs e)
@@ -892,10 +876,8 @@ public partial class LegalFormsDialog : Window
 </body></html>";
 
         var path = Path.Combine(Path.GetTempPath(), $"MauNA17_TamTruNuocNgoai_{DateTime.Now:yyyyMMddHHmmss}.html");
-        File.WriteAllText(path, html, Encoding.UTF8);
-        AuditService.Log("Xuất biểu mẫu", "Mẫu NA17 A4", $"In phiếu khai báo NA17 cho {guests.Count} khách nước ngoài", _propertyId);
-        StatusText.Text = $"Đã mở Phiếu khai báo tạm trú NA17 ({guests.Count} khách) sẵn sàng in.";
-        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        WriteAndOpenFile(path, html, Encoding.UTF8, "Mẫu NA17 A4", $"In phiếu khai báo NA17 cho {guests.Count} khách nước ngoài",
+            $"Đã mở Phiếu khai báo tạm trú NA17 ({guests.Count} khách) sẵn sàng in.");
     }
 
     private void ExportNa17Csv_Click(object? sender, RoutedEventArgs e)
@@ -913,10 +895,23 @@ public partial class LegalFormsDialog : Window
             sb.AppendLine($"{g.Index},{CsvCell(g.FullName)},{CsvCell(g.Gender)},{CsvCell(g.Dob)},{CsvCell(g.Nationality)},{CsvCell(g.DocType)},{CsvCell("'" + g.PassportNo)},{CsvCell(g.VisaInfo)},{CsvCell(g.EntryDate)},{CsvCell(g.EntryPort)},{CsvCell(g.Purpose)},{CsvCell(g.FromDate)},{CsvCell(g.ToDate)},{CsvCell(g.RoomName)}");
         }
         var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), $"MauNA17_NuocNgoai_{DateTime.Now:yyyyMMdd}.csv");
-        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
-        AuditService.Log("Xuất biểu mẫu", "Mẫu NA17 CSV", $"Xuất {Path.GetFileName(path)}", _propertyId);
-        StatusText.Text = $"Đã xuất CSV NA17: {Path.GetFileName(path)} (Desktop)";
-        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        WriteAndOpenFile(path, sb.ToString(), new UTF8Encoding(true), "Mẫu NA17 CSV", $"Xuất {Path.GetFileName(path)}",
+            $"Đã xuất CSV NA17: {Path.GetFileName(path)} (Desktop)");
+    }
+
+    private void WriteAndOpenFile(string path, string content, Encoding encoding, string auditTarget, string auditDetail, string statusMessage)
+    {
+        try
+        {
+            File.WriteAllText(path, content, encoding);
+            AuditService.Log("Xuất biểu mẫu", auditTarget, auditDetail, _propertyId);
+            StatusText.Text = statusMessage;
+            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Không thể ghi hoặc mở tệp ({Path.GetFileName(path)}): {ex.Message}";
+        }
     }
 
     private static string CsvCell(string? value)

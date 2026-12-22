@@ -21,6 +21,10 @@ MeterPhotos/
 # Packaged release binaries
 releases/*.zip
 releases/*.exe
+releases/*/
+
+# Private license signing keys (NEVER commit)
+installer/private/
 
 # OS files
 Thumbs.db

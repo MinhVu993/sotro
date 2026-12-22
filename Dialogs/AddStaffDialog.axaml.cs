@@ -1,13 +1,14 @@
 using System.Collections.Generic;
-using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using UniStayDesktop.Models;
+using UniStayDesktop.Services;
 
 namespace UniStayDesktop.Dialogs;
 
 public partial class AddStaffDialog : Window
 {
+    private readonly bool _isEditMode;
     private bool _isReady;
 
     public string FullName => (FullNameBox.Text ?? "").Trim();
@@ -15,10 +16,11 @@ public partial class AddStaffDialog : Window
     public string Password => (PasswordBox.Text ?? "").Trim();
     public string Role => (RoleCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Vận hành";
     public string AssignedProperties => PropertyCombo.SelectedItem?.ToString() ?? "Tất cả cơ sở";
-    public bool IsActive => ActiveCheck.IsChecked == true;
+    public bool IsStaffActive => ActiveCheck.IsChecked == true;
 
     public AddStaffDialog(List<string> propertyNames, StaffMember? existing = null)
     {
+        _isEditMode = existing != null;
         InitializeComponent();
 
         var options = new List<string> { "Tất cả cơ sở" };
@@ -35,8 +37,15 @@ public partial class AddStaffDialog : Window
 
             FullNameBox.Text = existing.FullName;
             PhoneBox.Text = existing.Phone;
-            PasswordBox.Text = string.IsNullOrEmpty(existing.Password) ? "12345678" : existing.Password;
-            RoleCombo.SelectedIndex = existing.Role switch { "Quản lý" => 0, "Kế toán" => 1, _ => 2 };
+            PasswordBox.Text = string.Empty;
+            PasswordBox.Watermark = "Để trống nếu giữ nguyên mật khẩu";
+            RoleCombo.SelectedIndex = existing.Role switch
+            {
+                "Chủ nhà" => 0,
+                "Quản lý" => 1,
+                "Kế toán" => 2,
+                _ => 3
+            };
             int pIdx = options.IndexOf(existing.AssignedProperties);
             PropertyCombo.SelectedIndex = pIdx >= 0 ? pIdx : 0;
             ActiveCheck.IsChecked = existing.IsActive;
@@ -55,9 +64,10 @@ public partial class AddStaffDialog : Window
     {
         RoleDescText.Text = Role switch
         {
-            "Quản lý" => "Quản lý: Toàn quyền tất cả chức năng (Phòng, Khách thuê, Hoá đơn, Hợp đồng, Cư trú & PCCC, Sổ doanh thu & thuế, Cài đặt, Nhân viên).",
-            "Kế toán" => "Kế toán: Truy cập Tổng quan, Scan công-tơ, Hoá đơn, Sổ doanh thu & thuế (không truy cập Cài đặt, Nhân viên, Hợp đồng).",
-            _ => "Vận hành: Truy cập Tổng quan, Phòng & sơ đồ, Người thuê, Scan công-tơ, Cư trú & PCCC (không xem Sổ doanh thu & thuế, Cài đặt, Nhân viên)."
+            "Chủ nhà" => "Chủ nhà: Toàn quyền cao nhất trên tất cả cơ sở, cấu hình hệ thống, sao lưu/khôi phục và phân quyền nhân viên.",
+            "Quản lý" => "Quản lý: Quản trị vận hành đầy đủ trong phạm vi cơ sở được giao (Phòng, Khách thuê, Hoá đơn, Hợp đồng, Cư trú & PCCC, Báo cáo).",
+            "Kế toán" => "Kế toán: Truy cập Tổng quan, Thuê giờ, Scan công-tơ, Hoá đơn, Thu-Chi và Sổ doanh thu & thuế (không truy cập Cài đặt, Nhân viên, Hợp đồng).",
+            _ => "Vận hành: Truy cập Tổng quan, Phòng & sơ đồ, Thuê giờ, Bảo trì, Người thuê, Scan công-tơ, Cư trú & PCCC (không xem Doanh thu/Thuế, Cài đặt, Nhân viên)."
         };
     }
 
@@ -65,10 +75,28 @@ public partial class AddStaffDialog : Window
     {
         if (string.IsNullOrWhiteSpace(FullName) || string.IsNullOrWhiteSpace(Phone))
         {
+            ShowValidationError("Vui lòng nhập đầy đủ họ tên và số điện thoại.");
             FullNameBox.Focus();
             return;
         }
+
+        if (!_isEditMode || !string.IsNullOrEmpty(Password))
+        {
+            if (!PasswordHasher.ValidatePasswordStrength(Password, out string err))
+            {
+                ShowValidationError(err);
+                PasswordBox.Focus();
+                return;
+            }
+        }
+
         Close(true);
+    }
+
+    private void ShowValidationError(string message)
+    {
+        ValidationErrorText.Text = message;
+        ValidationErrorText.IsVisible = true;
     }
 
     private void Cancel_Click(object? sender, RoutedEventArgs e) => Close(false);

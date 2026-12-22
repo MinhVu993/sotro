@@ -444,3 +444,12 @@ public class AuditLog
     public string Target { get; set; } = string.Empty;     // VD: Phòng 101, HD-0012
     public string Details { get; set; } = string.Empty;
 }
+
+public class SchemaVersion
+{
+    public int Id { get; set; }
+    public int Version { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public DateTime AppliedAt { get; set; } = DateTime.Now;
+    public string AppVersion { get; set; } = string.Empty;
+}

@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Avalonia.Controls;
@@ -76,6 +77,19 @@ public partial class SettingsView : UserControl
         AutoBackupLastInfoText.Text = bkCfg.LastBackupAt.HasValue
             ? $"Bản sao tự động gần nhất: {bkCfg.LastBackupAt.Value:HH:mm dd/MM/yyyy} · Giữ tối đa {bkCfg.MaxRetainedFiles} bản"
             : $"Chưa có bản sao tự động · Sẽ lưu vào thư mục trên mỗi khi thoát phần mềm";
+        int schemaVer = DatabaseMigrator.GetSchemaVersion(AppDbContext.DbPath);
+        DbPathInfoText.Text = $"CSDL hiện tại (Schema v{schemaVer}): {AppDbContext.DbPath}";
+    }
+
+    private void OpenDataFolder_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            string? dir = Path.GetDirectoryName(AppDbContext.DbPath);
+            if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+                Process.Start(new ProcessStartInfo("explorer.exe", dir) { UseShellExecute = true });
+        }
+        catch { }
     }
 
     private async void PickAutoBackupFolder_Click(object? sender, RoutedEventArgs e)
@@ -271,6 +285,7 @@ public partial class SettingsView : UserControl
 
     private void SaveAccount_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.HasPermission(AppPermission.ManageSettings)) return;
         using var db = new AppDbContext();
         var p = db.Properties.Find(_propertyId);
         if (p == null) return;
@@ -280,20 +295,30 @@ public partial class SettingsView : UserControl
 
         var ownerStaff = db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault(s => s.Role == "Chủ nhà" || s.Role == "Quản lý")
                          ?? db.StaffMembers.OrderBy(s => s.Id).FirstOrDefault();
+        bool passwordChanged = false;
         if (ownerStaff != null)
         {
             var newPhone = (OwnerPhoneBox.Text ?? "").Trim();
             if (!string.IsNullOrWhiteSpace(newPhone))
                 ownerStaff.Phone = newPhone;
 
-            if (!string.IsNullOrWhiteSpace(NewPasswordBox.Text))
+            var newPass = (NewPasswordBox.Text ?? "").Trim();
+            if (!string.IsNullOrEmpty(newPass))
             {
-                ownerStaff.Password = NewPasswordBox.Text.Trim();
+                if (!PasswordHasher.ValidatePasswordStrength(newPass, out string err))
+                {
+                    SavedAccountMsg.Text = err;
+                    SavedAccountMsg.IsVisible = true;
+                    return;
+                }
+                ownerStaff.Password = PasswordHasher.HashPassword(newPass);
                 NewPasswordBox.Text = "";
+                passwordChanged = true;
             }
         }
 
         db.SaveChanges();
+        AuditService.Log("Cập nhật tài khoản & cơ sở", p.Name, passwordChanged ? "Đã cập nhật thông tin cơ sở và đổi mật khẩu" : "Đã cập nhật thông tin cơ sở", _propertyId);
         ElectricHeaderTitle.Text = $"Giá điện · {p.Name}";
         SavedAccountMsg.Text = "✓ Đã lưu thông tin cơ sở, SĐT & mật khẩu!";
         SavedAccountMsg.IsVisible = true;
@@ -301,6 +326,12 @@ public partial class SettingsView : UserControl
 
     private async void RestoreDb_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.HasPermission(AppPermission.BackupRestore))
+        {
+            SavedAccountMsg.Text = "Bạn không có quyền khôi phục cơ sở dữ liệu.";
+            SavedAccountMsg.IsVisible = true;
+            return;
+        }
         if (TopLevel.GetTopLevel(this) is not Window owner) return;
         var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
@@ -313,31 +344,42 @@ public partial class SettingsView : UserControl
         var srcPath = files[0].TryGetLocalPath();
         if (string.IsNullOrEmpty(srcPath) || !File.Exists(srcPath)) return;
 
-        var confirm = new ConfirmDialog("Khôi phục dữ liệu", "Dữ liệu hiện tại sẽ bị thay thế bằng file sao lưu đã chọn. Tiếp tục?", "Khôi phục");
+        var confirm = new ConfirmDialog(
+            "Khôi phục dữ liệu",
+            "Hệ thống sẽ tự động sao lưu dự phòng dữ liệu hiện tại trước khi khôi phục từ tệp đã chọn. Tiếp tục?",
+            "Khôi phục");
         if (!await confirm.ShowDialog<bool>(owner)) return;
 
-        try
+        if (AutoBackupService.RestoreDatabase(srcPath, out string safetyBackupPath, out string err))
         {
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-            File.Copy(srcPath, AppDbContext.DbPath, true);
-            SavedAccountMsg.Text = "✓ Khôi phục thành công! Hãy khởi động lại ứng dụng để nạp dữ liệu mới.";
+            SavedAccountMsg.Text = string.IsNullOrEmpty(safetyBackupPath)
+                ? "✓ Khôi phục thành công! Hãy khởi động lại ứng dụng để nạp dữ liệu mới."
+                : $"✓ Khôi phục thành công! Bản dự phòng cũ được lưu tại: {safetyBackupPath}\nHãy khởi động lại ứng dụng để nạp dữ liệu mới.";
             SavedAccountMsg.IsVisible = true;
         }
-        catch (Exception ex)
+        else
         {
-            SavedAccountMsg.Text = $"Lỗi khôi phục: {ex.Message}";
+            SavedAccountMsg.Text = $"Lỗi khôi phục: {err}";
             SavedAccountMsg.IsVisible = true;
         }
     }
 
     private async void ResetEmptyDb_Click(object? sender, RoutedEventArgs e)
     {
+        if (!SessionService.HasPermission(AppPermission.BackupRestore))
+        {
+            SavedAccountMsg.Text = "Bạn không có quyền khởi tạo lại dữ liệu.";
+            SavedAccountMsg.IsVisible = true;
+            return;
+        }
         if (TopLevel.GetTopLevel(this) is not Window owner) return;
         var confirm = new ConfirmDialog(
             "Khởi tạo dữ liệu trống",
-            "Xoá toàn bộ phòng, khách thuê, hoá đơn, hợp đồng, công-tơ mẫu để bắt đầu cho nhà trọ mới? (Giữ lại tên cơ sở và tài khoản chủ nhà)",
+            "Hệ thống sẽ tự động sao lưu dự phòng trước, sau đó xoá toàn bộ phòng, khách thuê, hoá đơn, hợp đồng, công-tơ, thuê giờ, minibar mẫu để bắt đầu cho nhà trọ mới? (Giữ lại tên cơ sở và tài khoản nhân viên)",
             "Xoá & làm sạch");
         if (!await confirm.ShowDialog<bool>(owner)) return;
+
+        AutoBackupService.RunBackupNow(out string preResetBackup, out _, label: "PreReset");
 
         using var db = new AppDbContext();
         db.Roommates.RemoveRange(db.Roommates);
@@ -348,26 +390,42 @@ public partial class SettingsView : UserControl
         db.Expenses.RemoveRange(db.Expenses);
         db.MaintenanceTickets.RemoveRange(db.MaintenanceTickets);
         db.RoomBookings.RemoveRange(db.RoomBookings);
+        db.HourlyStays.RemoveRange(db.HourlyStays);
+        db.ShiftHandovers.RemoveRange(db.ShiftHandovers);
+        db.RoomAssets.RemoveRange(db.RoomAssets);
+        db.PriceHistories.RemoveRange(db.PriceHistories);
         db.Rooms.RemoveRange(db.Rooms);
         db.SaveChanges();
 
-        SavedAccountMsg.Text = "✓ Đã làm sạch toàn bộ dữ liệu mẫu! Bạn có thể bắt đầu tạo phòng thật cho nhà trọ.";
+        AuditService.Log("Khởi tạo dữ liệu trống", "Toàn hệ thống",
+            string.IsNullOrEmpty(preResetBackup) ? "Đã làm sạch dữ liệu mẫu" : $"Đã làm sạch dữ liệu mẫu · Backup trước khi xoá: {Path.GetFileName(preResetBackup)}",
+            _propertyId);
+
+        SavedAccountMsg.Text = string.IsNullOrEmpty(preResetBackup)
+            ? "✓ Đã làm sạch toàn bộ dữ liệu mẫu! Bạn có thể bắt đầu tạo phòng thật cho nhà trọ."
+            : $"✓ Đã làm sạch dữ liệu mẫu! Bản dự phòng cũ: {Path.GetFileName(preResetBackup)}";
         SavedAccountMsg.IsVisible = true;
     }
 
     private void BackupDb_Click(object? sender, RoutedEventArgs e)
     {
-        try
+        if (!SessionService.HasPermission(AppPermission.BackupRestore))
         {
-            var backupName = $"SoTro_Backup_{DateTime.Now:yyyyMMdd_HHmm}.db";
-            var dest = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), backupName);
-            File.Copy(AppDbContext.DbPath, dest, true);
-            SavedAccountMsg.Text = $"✓ Đã sao lưu ra Desktop: {backupName}";
+            SavedAccountMsg.Text = "Bạn không có quyền sao lưu cơ sở dữ liệu.";
+            SavedAccountMsg.IsVisible = true;
+            return;
+        }
+
+        string desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+        if (AutoBackupService.RunBackupNow(out string savedPath, out string err, targetFolderOverride: desktop, label: "ManualBackup"))
+        {
+            AuditService.Log("Sao lưu CSDL thủ công", Path.GetFileName(savedPath), $"Đường dẫn: {desktop}", _propertyId);
+            SavedAccountMsg.Text = $"✓ Đã sao lưu an toàn (Online Backup + Integrity Check) ra Desktop: {Path.GetFileName(savedPath)}";
             SavedAccountMsg.IsVisible = true;
         }
-        catch (Exception ex)
+        else
         {
-            SavedAccountMsg.Text = $"Lỗi sao lưu: {ex.Message}";
+            SavedAccountMsg.Text = $"Lỗi sao lưu: {err}";
             SavedAccountMsg.IsVisible = true;
         }
     }

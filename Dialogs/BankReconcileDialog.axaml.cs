@@ -166,6 +166,7 @@ public partial class BankReconcileDialog : Window
         if (_matches.Count == 0) return;
 
         using var db = new AppDbContext();
+        using var tx = db.Database.BeginTransaction();
         int count = 0;
         decimal totalApplied = 0;
 
@@ -182,6 +183,7 @@ public partial class BankReconcileDialog : Window
         }
 
         db.SaveChanges();
+        tx.Commit();
         ReconciledCount = count;
         AuditService.Log("Đối soát sao kê tự động", $"{count} hoá đơn", $"Gạch nợ tự động tổng cộng {totalApplied:N0}đ", _propertyId);
         Close(true);

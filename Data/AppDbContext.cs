@@ -1,8 +1,10 @@
 using System;
 using System.IO;
 using System.Linq;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using UniStayDesktop.Models;
+using UniStayDesktop.Services;
 
 namespace UniStayDesktop.Data;
 
@@ -27,208 +29,104 @@ public class AppDbContext : DbContext
     public DbSet<BlacklistedGuest> BlacklistedGuests => Set<BlacklistedGuest>();
     public DbSet<RoomAsset> RoomAssets => Set<RoomAsset>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<SchemaVersion> SchemaVersions => Set<SchemaVersion>();
 
-    public static string DbPath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "unistay.db");
+    /// <summary>
+    /// Cho phép bộ kiểm thử tự động ghi đè đường dẫn DB sang thư mục tạm độc lập.
+    /// </summary>
+    public static string? CustomDbPathOverride { get; set; }
+
+    public static string DefaultDataDirectory => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "SoTro",
+        "Data");
+
+    public static string LegacyDbPath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "unistay.db");
+
+    public static string DbPath => !string.IsNullOrWhiteSpace(CustomDbPathOverride)
+        ? CustomDbPathOverride!
+        : Path.Combine(DefaultDataDirectory, "unistay.db");
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
+        var dir = Path.GetDirectoryName(DbPath);
+        if (!string.IsNullOrEmpty(dir))
+            Directory.CreateDirectory(dir);
         optionsBuilder.UseSqlite($"Data Source={DbPath}");
     }
 }
 
 public static class DbSeeder
 {
+    public static bool EnsureDatabaseLocationReady(string? legacyPath = null, string? targetPath = null)
+    {
+        string src = legacyPath ?? AppDbContext.LegacyDbPath;
+        string dst = targetPath ?? AppDbContext.DbPath;
+
+        string? dstDir = Path.GetDirectoryName(dst);
+        if (!string.IsNullOrEmpty(dstDir))
+            Directory.CreateDirectory(dstDir);
+
+        // Nếu DB mới đã tồn tại hoặc không có DB cũ tại thư mục cài đặt -> không cần di chuyển
+        if (File.Exists(dst) || !File.Exists(src) ||
+            string.Equals(Path.GetFullPath(src), Path.GetFullPath(dst), StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        string tempDst = dst + ".migrating.tmp";
+        try
+        {
+            if (File.Exists(tempDst)) File.Delete(tempDst);
+
+            // Sao chép an toàn bằng SQLite Online Backup API (giữ nguyên file cũ làm bản dự phòng)
+            var srcCsb = new SqliteConnectionStringBuilder { DataSource = src, Mode = SqliteOpenMode.ReadOnly, Pooling = false };
+            var dstCsb = new SqliteConnectionStringBuilder { DataSource = tempDst, Pooling = false };
+            using (var srcConn = new SqliteConnection(srcCsb.ToString()))
+            using (var dstConn = new SqliteConnection(dstCsb.ToString()))
+            {
+                srcConn.Open();
+                dstConn.Open();
+                srcConn.BackupDatabase(dstConn);
+            }
+
+            if (!DatabaseMigrator.CheckIntegrity(tempDst, out _))
+            {
+                try { File.Delete(tempDst); } catch { }
+                return false;
+            }
+
+            File.Move(tempDst, dst);
+            return true;
+        }
+        catch
+        {
+            try { if (File.Exists(tempDst)) File.Delete(tempDst); } catch { }
+            return false;
+        }
+    }
+
     public static void Initialize()
     {
-        using var db = new AppDbContext();
-        db.Database.EnsureCreated();
+        if (string.IsNullOrWhiteSpace(AppDbContext.CustomDbPathOverride))
+        {
+            EnsureDatabaseLocationReady();
+        }
 
-        // Safe schema migrations for existing unistay.db files
-        TryExec(db, "ALTER TABLE Properties ADD COLUMN ParkingFeePerVehicle TEXT NOT NULL DEFAULT '100000'");
-        TryExec(db, "ALTER TABLE Properties ADD COLUMN WaterPricingMode TEXT NOT NULL DEFAULT 'Khoán theo người'");
-        TryExec(db, "ALTER TABLE Properties ADD COLUMN WaterPricePerM3 TEXT NOT NULL DEFAULT '18000'");
-        TryExec(db, "ALTER TABLE Properties ADD COLUMN FirstHoursCount INTEGER NOT NULL DEFAULT 2");
-        TryExec(db, "ALTER TABLE Properties ADD COLUMN FirstHoursPrice TEXT NOT NULL DEFAULT '80000'");
-        TryExec(db, "ALTER TABLE Properties ADD COLUMN ExtraHourPrice TEXT NOT NULL DEFAULT '20000'");
-        TryExec(db, "ALTER TABLE Properties ADD COLUMN OvernightPrice TEXT NOT NULL DEFAULT '180000'");
-        TryExec(db, "ALTER TABLE Properties ADD COLUMN DailyPrice TEXT NOT NULL DEFAULT '250000'");
-        TryExec(db, "ALTER TABLE Properties ADD COLUMN RoundingMinutes INTEGER NOT NULL DEFAULT 15");
-        TryExec(db, "ALTER TABLE Properties ADD COLUMN OvernightCheckInHour INTEGER NOT NULL DEFAULT 21");
-        TryExec(db, "ALTER TABLE Properties ADD COLUMN OvernightCheckOutHour INTEGER NOT NULL DEFAULT 12");
-        TryExec(db, "ALTER TABLE Properties ADD COLUMN EarlyCheckInFeePerHour TEXT NOT NULL DEFAULT '20000'");
-        TryExec(db, "ALTER TABLE Properties ADD COLUMN LateCheckOutFeePerHour TEXT NOT NULL DEFAULT '20000'");
-        TryExec(db, "ALTER TABLE Tenants ADD COLUMN DateOfBirth TEXT NULL");
-        TryExec(db, "ALTER TABLE Tenants ADD COLUMN Gender TEXT NOT NULL DEFAULT ''");
-        TryExec(db, "ALTER TABLE Tenants ADD COLUMN OldIdCardNumber TEXT NOT NULL DEFAULT ''");
-        TryExec(db, "ALTER TABLE Tenants ADD COLUMN IdCardIssueDate TEXT NULL");
-        TryExec(db, "ALTER TABLE Tenants ADD COLUMN PermanentAddress TEXT NOT NULL DEFAULT ''");
-        TryExec(db, "ALTER TABLE Tenants ADD COLUMN LicensePlates TEXT NOT NULL DEFAULT ''");
-        TryExec(db, "ALTER TABLE Tenants ADD COLUMN EmergencyContact TEXT NOT NULL DEFAULT ''");
-        TryExec(db, "ALTER TABLE Tenants ADD COLUMN TempResidenceExpiry TEXT NULL");
+        bool existedBefore = File.Exists(AppDbContext.DbPath) && new FileInfo(AppDbContext.DbPath).Length > 0;
 
-        TryExec(db, @"CREATE TABLE IF NOT EXISTS Roommates (
-            Id INTEGER PRIMARY KEY AUTOINCREMENT,
-            TenantId INTEGER NOT NULL,
-            FullName TEXT NOT NULL,
-            Phone TEXT NOT NULL DEFAULT '',
-            IdCardNumber TEXT NOT NULL DEFAULT '',
-            Relationship TEXT NOT NULL DEFAULT 'Bạn cùng phòng'
-        )");
-        TryExec(db, "ALTER TABLE Roommates ADD COLUMN DateOfBirth TEXT NULL");
-        TryExec(db, "ALTER TABLE Roommates ADD COLUMN Gender TEXT NOT NULL DEFAULT ''");
-        TryExec(db, "ALTER TABLE Roommates ADD COLUMN OldIdCardNumber TEXT NOT NULL DEFAULT ''");
-        TryExec(db, "ALTER TABLE Roommates ADD COLUMN IdCardIssueDate TEXT NULL");
-        TryExec(db, "ALTER TABLE Roommates ADD COLUMN PermanentAddress TEXT NOT NULL DEFAULT ''");
-        TryExec(db, "ALTER TABLE Roommates ADD COLUMN TemporaryResidenceRegistered INTEGER NOT NULL DEFAULT 0");
-        TryExec(db, "ALTER TABLE Roommates ADD COLUMN TempResidenceExpiry TEXT NULL");
+        using (var db = new AppDbContext())
+        {
+            db.Database.EnsureCreated();
+        }
 
-        TryExec(db, @"CREATE TABLE IF NOT EXISTS SafetyChecks (
-            Id INTEGER PRIMARY KEY AUTOINCREMENT,
-            PropertyId INTEGER NOT NULL,
-            Category TEXT NOT NULL DEFAULT 'PCCC',
-            Title TEXT NOT NULL,
-            Requirement TEXT NOT NULL DEFAULT '',
-            IsCompliant INTEGER NOT NULL DEFAULT 0,
-            NextDueDate TEXT NULL,
-            Note TEXT NOT NULL DEFAULT '',
-            UpdatedAt TEXT NOT NULL DEFAULT '2026-12-14'
-        )");
+        // Chạy migration có quản lý phiên bản (SchemaVersions) + backup trước migration nếu là DB cũ
+        DatabaseMigrator.RunMigrations(AppDbContext.DbPath, existedBefore
+            ? () => AutoBackupService.RunBackupNow(out string p, out _, label: "PreMigration") ? p : null
+            : null);
 
-        TryExec(db, "ALTER TABLE MeterReadings ADD COLUMN ImagePath TEXT NOT NULL DEFAULT ''");
-        TryExec(db, "ALTER TABLE MeterReadings ADD COLUMN MeterType TEXT NOT NULL DEFAULT 'Electric'");
-        TryExec(db, "ALTER TABLE Rooms ADD COLUMN Amenities TEXT NOT NULL DEFAULT ''");
-        TryExec(db, "ALTER TABLE Rooms ADD COLUMN Notes TEXT NOT NULL DEFAULT ''");
-        TryExec(db, "ALTER TABLE Rooms ADD COLUMN Zone TEXT NOT NULL DEFAULT 'Khu A'");
-        TryExec(db, "ALTER TABLE Invoices ADD COLUMN Note TEXT NOT NULL DEFAULT ''");
-        TryExec(db, "ALTER TABLE StaffMembers ADD COLUMN Password TEXT NOT NULL DEFAULT '12345678'");
-        TryExec(db, "ALTER TABLE StaffMembers ADD COLUMN IsActive INTEGER NOT NULL DEFAULT 1");
-
-        TryExec(db, @"CREATE TABLE IF NOT EXISTS Expenses (
-            Id INTEGER PRIMARY KEY AUTOINCREMENT,
-            PropertyId INTEGER NOT NULL,
-            Period TEXT NOT NULL DEFAULT '12/2026',
-            Date TEXT NOT NULL,
-            Category TEXT NOT NULL DEFAULT 'Điện EVN',
-            Title TEXT NOT NULL,
-            Amount TEXT NOT NULL DEFAULT '0',
-            Note TEXT NOT NULL DEFAULT ''
-        )");
-
-        TryExec(db, @"CREATE TABLE IF NOT EXISTS MaintenanceTickets (
-            Id INTEGER PRIMARY KEY AUTOINCREMENT,
-            PropertyId INTEGER NOT NULL,
-            RoomName TEXT NOT NULL,
-            Title TEXT NOT NULL,
-            Cost TEXT NOT NULL DEFAULT '0',
-            PaidBy TEXT NOT NULL DEFAULT 'Chủ nhà',
-            Status TEXT NOT NULL DEFAULT 'Đang xử lý',
-            CreatedAt TEXT NOT NULL
-        )");
-
-        TryExec(db, @"CREATE TABLE IF NOT EXISTS RoomBookings (
-            Id INTEGER PRIMARY KEY AUTOINCREMENT,
-            PropertyId INTEGER NOT NULL,
-            RoomName TEXT NOT NULL,
-            CustomerName TEXT NOT NULL,
-            Phone TEXT NOT NULL DEFAULT '',
-            DepositAmount TEXT NOT NULL DEFAULT '1000000',
-            ExpectedMoveIn TEXT NOT NULL,
-            Status TEXT NOT NULL DEFAULT 'Đang giữ chỗ',
-            Note TEXT NOT NULL DEFAULT ''
-        )");
-
-        TryExec(db, @"CREATE TABLE IF NOT EXISTS PriceHistories (
-            Id INTEGER PRIMARY KEY AUTOINCREMENT,
-            PropertyId INTEGER NOT NULL,
-            ItemName TEXT NOT NULL,
-            OldValue TEXT NOT NULL DEFAULT '',
-            NewValue TEXT NOT NULL DEFAULT '',
-            ChangedAt TEXT NOT NULL,
-            Note TEXT NOT NULL DEFAULT ''
-        )");
-
-        TryExec(db, @"CREATE TABLE IF NOT EXISTS HourlyStays (
-            Id INTEGER PRIMARY KEY AUTOINCREMENT,
-            PropertyId INTEGER NOT NULL,
-            RoomId INTEGER NOT NULL,
-            GuestName TEXT NOT NULL DEFAULT '',
-            IdCardNumber TEXT NOT NULL DEFAULT '',
-            Phone TEXT NOT NULL DEFAULT '',
-            StayType TEXT NOT NULL DEFAULT 'Theo giờ',
-            CheckInTime TEXT NOT NULL,
-            CheckOutTime TEXT NULL,
-            RoomCharge TEXT NOT NULL DEFAULT '0',
-            ServiceCharge TEXT NOT NULL DEFAULT '0',
-            ServicesSummary TEXT NOT NULL DEFAULT '',
-            PaidAmount TEXT NOT NULL DEFAULT '0',
-            Status TEXT NOT NULL DEFAULT 'Đang ở',
-            Note TEXT NOT NULL DEFAULT ''
-        )");
-        TryExec(db, "ALTER TABLE HourlyStays ADD COLUMN PaymentMethod TEXT NOT NULL DEFAULT 'Tiền mặt'");
-
-        TryExec(db, @"CREATE TABLE IF NOT EXISTS MinibarItems (
-            Id INTEGER PRIMARY KEY AUTOINCREMENT,
-            PropertyId INTEGER NOT NULL,
-            Name TEXT NOT NULL,
-            Unit TEXT NOT NULL DEFAULT 'Chai',
-            UnitPrice TEXT NOT NULL DEFAULT '10000',
-            StockQty INTEGER NOT NULL DEFAULT 24,
-            MinStockAlert INTEGER NOT NULL DEFAULT 5,
-            IsActive INTEGER NOT NULL DEFAULT 1
-        )");
-
-        TryExec(db, @"CREATE TABLE IF NOT EXISTS ShiftHandovers (
-            Id INTEGER PRIMARY KEY AUTOINCREMENT,
-            PropertyId INTEGER NOT NULL,
-            ShiftName TEXT NOT NULL DEFAULT 'Ca ngày',
-            HandoverStaff TEXT NOT NULL DEFAULT '',
-            ReceiverStaff TEXT NOT NULL DEFAULT '',
-            StartTime TEXT NOT NULL,
-            EndTime TEXT NOT NULL,
-            StaysCount INTEGER NOT NULL DEFAULT 0,
-            OpeningCash TEXT NOT NULL DEFAULT '0',
-            CashRevenue TEXT NOT NULL DEFAULT '0',
-            TransferRevenue TEXT NOT NULL DEFAULT '0',
-            CashExpenses TEXT NOT NULL DEFAULT '0',
-            ActualClosingCash TEXT NOT NULL DEFAULT '0',
-            Note TEXT NOT NULL DEFAULT ''
-        )");
-
-        TryExec(db, @"CREATE TABLE IF NOT EXISTS BlacklistedGuests (
-            Id INTEGER PRIMARY KEY AUTOINCREMENT,
-            FullName TEXT NOT NULL,
-            IdCardNumber TEXT NOT NULL DEFAULT '',
-            Phone TEXT NOT NULL DEFAULT '',
-            Reason TEXT NOT NULL DEFAULT '',
-            Severity TEXT NOT NULL DEFAULT 'Cấm thuê',
-            CreatedAt TEXT NOT NULL,
-            CreatedBy TEXT NOT NULL DEFAULT ''
-        )");
-
-        TryExec(db, @"CREATE TABLE IF NOT EXISTS RoomAssets (
-            Id INTEGER PRIMARY KEY AUTOINCREMENT,
-            PropertyId INTEGER NOT NULL,
-            RoomId INTEGER NOT NULL,
-            AssetName TEXT NOT NULL,
-            Quantity INTEGER NOT NULL DEFAULT 1,
-            Condition TEXT NOT NULL DEFAULT 'Tốt',
-            CompensationValue TEXT NOT NULL DEFAULT '0',
-            Note TEXT NOT NULL DEFAULT '',
-            UpdatedAt TEXT NOT NULL
-        )");
-
-        TryExec(db, @"CREATE TABLE IF NOT EXISTS AuditLogs (
-            Id INTEGER PRIMARY KEY AUTOINCREMENT,
-            PropertyId INTEGER NOT NULL DEFAULT 0,
-            Timestamp TEXT NOT NULL,
-            ActorName TEXT NOT NULL DEFAULT 'Hệ thống',
-            ActorRole TEXT NOT NULL DEFAULT 'Quản lý',
-            Action TEXT NOT NULL,
-            Target TEXT NOT NULL DEFAULT '',
-            Details TEXT NOT NULL DEFAULT ''
-        )");
-
-        if (!db.Properties.Any())
+        using var seedDb = new AppDbContext();
+        if (!seedDb.Properties.Any())
         {
             var prop1 = new Property
             {
@@ -260,8 +158,8 @@ public static class DbSeeder
                 BankAccountHolder = "NGUYEN HOANG GIA"
             };
 
-            db.Properties.AddRange(prop1, prop2);
-            db.SaveChanges();
+            seedDb.Properties.AddRange(prop1, prop2);
+            seedDb.SaveChanges();
 
             var rooms = new[]
             {
@@ -270,15 +168,15 @@ public static class DbSeeder
                 new Room { PropertyId = prop1.Id, Name = "103", Floor = 1, MonthlyRent = 3200000, Deposit = 3200000, AreaSqm = 20, MaxOccupants = 2, Amenities = "Quạt trần, Gác lửng", Status = RoomStatus.Vacant },
                 new Room { PropertyId = prop1.Id, Name = "104", Floor = 1, MonthlyRent = 3800000, Deposit = 3800000, AreaSqm = 25, MaxOccupants = 3, Amenities = "Máy lạnh, Tủ lạnh, Máy nước nóng", Status = RoomStatus.Occupied },
                 new Room { PropertyId = prop1.Id, Name = "201", Floor = 2, MonthlyRent = 3600000, Deposit = 3600000, AreaSqm = 22, MaxOccupants = 2, Amenities = "Máy lạnh, Ban công", Status = RoomStatus.Occupied },
-                new Room { PropertyId = prop1.Id, Name = "202", Floor = 2, MonthlyRent = 3600000, Deposit = 3600000, AreaSqm = 22, MaxOccupants = 2, Status = RoomStatus.Maintenance },
+                new Room { PropertyId = prop1.Id, Name = "202", Floor = 2, MonthlyRent = 3600000, Deposit = 3600000, AreaSqm = 22, MaxOccupants = 2, Amenities = "Máy lạnh, Ban công", Status = RoomStatus.Maintenance },
                 new Room { PropertyId = prop1.Id, Name = "203", Floor = 2, MonthlyRent = 4000000, Deposit = 4000000, AreaSqm = 28, MaxOccupants = 3, Amenities = "Full nội thất", Status = RoomStatus.Occupied },
-                new Room { PropertyId = prop1.Id, Name = "204", Floor = 2, MonthlyRent = 3400000, Deposit = 3400000, AreaSqm = 20, MaxOccupants = 2, Status = RoomStatus.Vacant },
+                new Room { PropertyId = prop1.Id, Name = "204", Floor = 2, MonthlyRent = 3400000, Deposit = 3400000, AreaSqm = 20, MaxOccupants = 2, Amenities = "Quạt trần", Status = RoomStatus.Vacant },
 
                 new Room { PropertyId = prop2.Id, Name = "A01", Floor = 1, MonthlyRent = 5500000, Deposit = 5500000, AreaSqm = 32, MaxOccupants = 2, Amenities = "Full nội thất cao cấp", Status = RoomStatus.Occupied },
-                new Room { PropertyId = prop2.Id, Name = "A02", Floor = 1, MonthlyRent = 5200000, Deposit = 5200000, AreaSqm = 30, MaxOccupants = 2, Status = RoomStatus.Vacant },
+                new Room { PropertyId = prop2.Id, Name = "A02", Floor = 1, MonthlyRent = 5200000, Deposit = 5200000, AreaSqm = 30, MaxOccupants = 2, Amenities = "Full nội thất cao cấp", Status = RoomStatus.Vacant },
             };
-            db.Rooms.AddRange(rooms);
-            db.SaveChanges();
+            seedDb.Rooms.AddRange(rooms);
+            seedDb.SaveChanges();
 
             var tenants = new[]
             {
@@ -289,8 +187,8 @@ public static class DbSeeder
                 new Tenant { PropertyId = prop1.Id, RoomId = rooms[6].Id, FullName = "Hoàng Gia Linh", Phone = "0978123456", DateOfBirth = new DateTime(2002, 7, 25), Gender = "Nữ", IdCardNumber = "079302033445", OccupantsCount = 3, VehiclesCount = 2, MoveInDate = new DateTime(2026, 8, 1), TemporaryResidenceRegistered = false, HasActiveContract = false },
                 new Tenant { PropertyId = prop2.Id, RoomId = rooms[8].Id, FullName = "Võ Thanh Tùng", Phone = "0909888777", DateOfBirth = new DateTime(1997, 9, 9), Gender = "Nam", IdCardNumber = "079197077889", LicensePlates = "59T1-778.89", OccupantsCount = 2, VehiclesCount = 1, MoveInDate = new DateTime(2026, 5, 1), TemporaryResidenceRegistered = true, TempResidenceExpiry = new DateTime(2028, 5, 1), HasActiveContract = true },
             };
-            db.Tenants.AddRange(tenants);
-            db.SaveChanges();
+            seedDb.Tenants.AddRange(tenants);
+            seedDb.SaveChanges();
 
             var readings = new[]
             {
@@ -300,7 +198,7 @@ public static class DbSeeder
                 new MeterReading { PropertyId = prop1.Id, RoomId = rooms[4].Id, Period = "12/2026", PreviousReading = 840, CurrentReading = 935, Status = "Đã lưu" },
                 new MeterReading { PropertyId = prop1.Id, RoomId = rooms[6].Id, Period = "12/2026", PreviousReading = 1650, CurrentReading = 1860, Status = "Chờ duyệt" },
             };
-            db.MeterReadings.AddRange(readings);
+            seedDb.MeterReadings.AddRange(readings);
 
             var invoices = new[]
             {
@@ -310,7 +208,7 @@ public static class DbSeeder
                 new Invoice { PropertyId = prop1.Id, RoomId = rooms[4].Id, TenantName = "Phạm Đức Huy", Period = "12/2026", RoomRent = 3600000, ElectricKwh = 95, ElectricAmount = 380000, OtherFees = 230000, PaidAmount = 0, DueDate = new DateTime(2026, 12, 12), SentToTenant = true, Status = InvoiceStatus.Unpaid },
                 new Invoice { PropertyId = prop1.Id, RoomId = rooms[6].Id, TenantName = "Hoàng Gia Linh", Period = "12/2026", RoomRent = 4000000, ElectricKwh = 210, ElectricAmount = 840000, OtherFees = 430000, PaidAmount = 0, DueDate = new DateTime(2026, 12, 15), SentToTenant = false, Status = InvoiceStatus.Unpaid },
             };
-            db.Invoices.AddRange(invoices);
+            seedDb.Invoices.AddRange(invoices);
 
             var contracts = new[]
             {
@@ -319,24 +217,27 @@ public static class DbSeeder
                 new Contract { PropertyId = prop1.Id, Code = "HD-2026-104", RoomName = "104", TenantName = "Lê Thị Thu Hà", StartDate = new DateTime(2026, 6, 1), EndDate = new DateTime(2027, 6, 1), MonthlyRent = 3800000, LandlordSigned = true, TenantOtpSigned = true, Status = "Hiệu lực" },
                 new Contract { PropertyId = prop1.Id, Code = "HD-2026-203", RoomName = "203", TenantName = "Hoàng Gia Linh", StartDate = new DateTime(2026, 12, 1), EndDate = new DateTime(2027, 12, 1), MonthlyRent = 4000000, LandlordSigned = true, TenantOtpSigned = false, Status = "Chờ ký" },
             };
-            db.Contracts.AddRange(contracts);
+            seedDb.Contracts.AddRange(contracts);
 
             var staff = new[]
             {
-                new StaffMember { FullName = "Nguyễn Hoàng Gia (Chủ nhà)", Phone = "0911112119", Role = "Quản lý", AssignedProperties = "Tất cả cơ sở", LastLogin = DateTime.Now },
-                new StaffMember { FullName = "Trần Mỹ Duyên", Phone = "0908111222", Role = "Kế toán", AssignedProperties = "Nhà trọ Hoàng Gia", LastLogin = DateTime.Now.AddHours(-3) },
+                new StaffMember { FullName = "Nguyễn Hoàng Gia (Chủ nhà)", Phone = "0911112119", Password = PasswordHasher.HashPassword("12345678"), Role = "Chủ nhà", AssignedProperties = "Tất cả cơ sở", LastLogin = DateTime.Now },
+                new StaffMember { FullName = "Trần Mỹ Duyên", Phone = "0908111222", Password = PasswordHasher.HashPassword("12345678"), Role = "Kế toán", AssignedProperties = "Nhà trọ Hoàng Gia", LastLogin = DateTime.Now.AddHours(-3) },
             };
-            db.StaffMembers.AddRange(staff);
+            seedDb.StaffMembers.AddRange(staff);
 
-            db.SaveChanges();
+            seedDb.SaveChanges();
         }
 
+        // Chuyển đổi toàn bộ mật khẩu plain-text cũ sang PBKDF2-SHA256 an toàn
+        MigratePlainTextPasswords(seedDb);
+
         // Seed PCCC & ANTT checklist and default Minibar / RoomAssets for any property that doesn't have them yet
-        foreach (var prop in db.Properties.ToList())
+        foreach (var prop in seedDb.Properties.ToList())
         {
-            EnsureSafetyChecklist(db, prop.Id);
-            EnsureMinibarDefaults(db, prop.Id);
-            EnsureRoomAssetsDefaults(db, prop.Id);
+            EnsureSafetyChecklist(seedDb, prop.Id);
+            EnsureMinibarDefaults(seedDb, prop.Id);
+            EnsureRoomAssetsDefaults(seedDb, prop.Id);
         }
     }
 
@@ -419,8 +320,24 @@ public static class DbSeeder
         db.SaveChanges();
     }
 
-    private static void TryExec(AppDbContext db, string sql)
+    private static void MigratePlainTextPasswords(AppDbContext db)
     {
-        try { db.Database.ExecuteSqlRaw(sql); } catch { /* column/table already exists */ }
+        var unhashed = db.StaffMembers
+            .ToList()
+            .Where(s => !PasswordHasher.IsHashed(s.Password))
+            .ToList();
+
+        if (unhashed.Count == 0) return;
+
+        // Sao lưu an toàn trước khi nâng cấp mật khẩu trên CSDL đang tồn tại
+        if (File.Exists(AppDbContext.DbPath))
+            AutoBackupService.RunBackupNow(out _, out _, label: "PrePasswordHash");
+
+        foreach (var member in unhashed)
+        {
+            string raw = string.IsNullOrEmpty(member.Password) ? "12345678" : member.Password;
+            member.Password = PasswordHasher.HashPassword(raw);
+        }
+        db.SaveChanges();
     }
 }

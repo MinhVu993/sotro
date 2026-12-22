@@ -54,44 +54,55 @@ public partial class LoginWindow : Window
         var phone = (PhoneBox.Text ?? "").Trim();
         var pass = PasswordBox.Text ?? "";
 
+        if (string.IsNullOrWhiteSpace(phone) || string.IsNullOrEmpty(pass))
+        {
+            ShowError("Vui lòng nhập đầy đủ số điện thoại và mật khẩu.");
+            return;
+        }
+
+        if (!SessionService.CheckLoginAllowed(phone, out var remaining))
+        {
+            int secs = Math.Max(1, (int)Math.Ceiling(remaining.TotalSeconds));
+            ShowError($"Tài khoản tạm khoá do đăng nhập sai nhiều lần. Vui lòng thử lại sau {secs} giây.");
+            return;
+        }
+
         try
         {
-            using var db = new Data.AppDbContext();
-            var staff = System.Linq.Enumerable.FirstOrDefault(db.StaffMembers, s => s.Phone == phone);
+            using var db = new AppDbContext();
+            var staff = db.StaffMembers.FirstOrDefault(s => s.Phone == phone);
 
-            string displayName = phone;
-            string role = "Quản lý";
-
-            if (staff != null)
+            if (staff == null)
             {
-                if (!staff.IsActive)
-                {
-                    ErrorText.Text = "Tài khoản này đang bị tạm khoá. Liên hệ chủ nhà để mở lại.";
-                    ErrorText.IsVisible = true;
-                    return;
-                }
-                if (staff.Password != pass)
-                {
-                    ErrorText.Text = "Mật khẩu chưa đúng.";
-                    ErrorText.IsVisible = true;
-                    return;
-                }
-                staff.LastLogin = DateTime.Now;
-                db.SaveChanges();
-                displayName = staff.FullName;
-                role = staff.Role;
-            }
-            else if (phone != "0911112119" || pass != "12345678")
-            {
-                ErrorText.Text = "Số điện thoại hoặc mật khẩu chưa đúng.";
-                ErrorText.IsVisible = true;
+                HandleFailedLogin(phone, "Số điện thoại không tồn tại");
                 return;
             }
 
-            AuditService.SetSession(displayName, role);
-            AuditService.Log("Đăng nhập hệ thống", displayName, $"Đăng nhập với vai trò {role}");
+            if (!staff.IsActive)
+            {
+                AuditService.SetSession(staff.FullName, staff.Role);
+                AuditService.Log("Đăng nhập thất bại", AuditService.MaskPhone(phone), "Tài khoản đang bị tạm khoá");
+                ShowError("Tài khoản này đang bị tạm khoá. Liên hệ chủ nhà để mở lại.");
+                return;
+            }
 
-            var main = new MainWindow(displayName, role);
+            if (!PasswordHasher.VerifyPassword(pass, staff.Password, out bool needsRehash))
+            {
+                HandleFailedLogin(phone, "Sai mật khẩu");
+                return;
+            }
+
+            if (needsRehash)
+            {
+                staff.Password = PasswordHasher.HashPassword(pass);
+            }
+
+            staff.LastLogin = DateTime.Now;
+            db.SaveChanges();
+
+            SessionService.StartSession(staff);
+
+            var main = new MainWindow(SessionService.CurrentUserName, SessionService.CurrentRole);
             if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
                 desktop.MainWindow = main;
@@ -101,8 +112,30 @@ public partial class LoginWindow : Window
         }
         catch (Exception ex)
         {
-            ErrorText.Text = $"Lỗi mở ứng dụng: {ex.Message}";
-            ErrorText.IsVisible = true;
+            ShowError($"Lỗi mở ứng dụng: {ex.Message}");
         }
+    }
+
+    private void HandleFailedLogin(string phone, string internalReason)
+    {
+        var (failedCount, lockout) = SessionService.RecordFailedLogin(phone);
+        AuditService.SetSession("Khách đăng nhập", "Chưa xác thực");
+        AuditService.Log("Đăng nhập thất bại", AuditService.MaskPhone(phone), $"Lần sai #{failedCount} ({internalReason})");
+
+        if (lockout > TimeSpan.Zero)
+        {
+            ShowError($"Bạn đã đăng nhập sai {failedCount} lần. Tạm khoá {(int)lockout.TotalSeconds} giây.");
+        }
+        else
+        {
+            int left = Math.Max(0, SessionService.MaxFailedAttempts - failedCount);
+            ShowError($"Số điện thoại hoặc mật khẩu chưa đúng. (Còn {left} lần thử)");
+        }
+    }
+
+    private void ShowError(string message)
+    {
+        ErrorText.Text = message;
+        ErrorText.IsVisible = true;
     }
 }

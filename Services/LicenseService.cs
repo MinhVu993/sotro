@@ -12,6 +12,7 @@ public class LicenseState
     public string LicenseKey { get; set; } = string.Empty;
     public string CustomerName { get; set; } = string.Empty;
     public DateTime FirstRunDate { get; set; } = DateTime.Today;
+    public DateTime LastSeenUtc { get; set; } = DateTime.UtcNow;
 }
 
 public record LicenseStatusInfo(
@@ -21,13 +22,23 @@ public record LicenseStatusInfo(
     string ExpiryLabel,
     int DaysRemaining,
     string HardwareId,
-    string CustomerName);
+    string CustomerName,
+    bool ClockRollbackDetected = false);
 
+/// <summary>
+/// Asymmetric ECDSA P-256 license verification service.
+/// Only the Public Key is embedded in the client application;
+/// the Private Key lives exclusively in the offline vendor signing tool (installer/generate-license.ps1).
+/// Key format: ST2.&lt;Base64Url(PLAN|YYYYMMDD|HWID)&gt;.&lt;Base64Url(ECDSA_P256_SHA256_SIG)&gt;
+/// </summary>
 public static class LicenseService
 {
-    // Khóa bí mật HMAC dùng để ký mã bản quyền (khớp với installer/generate-license.ps1)
-    private const string VendorSecret = "SoTro-Commercial-Edition-2026-SecretKey-v1";
     private const int TrialDays = 15;
+    private const string KeyVersionPrefix = "ST2";
+
+    // ECDSA P-256 Public Key ONLY (khớp với khóa riêng tư trong installer/private/license-signing-key.json)
+    private const string PublicKeyXBase64 = "crpGH/JK9o9oASYSRmOkriykakmNAcG1v8kDG+NCHlg=";
+    private const string PublicKeyYBase64 = "keoQRtoDaAmX/S9XuZl5bziSZ3tsMAhX3ilOPBzdmnc=";
 
     private static string StatePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -49,12 +60,21 @@ public static class LicenseService
             if (File.Exists(StatePath))
             {
                 var st = JsonSerializer.Deserialize<LicenseState>(File.ReadAllText(StatePath));
-                if (st != null) return st;
+                if (st != null)
+                {
+                    if (st.LastSeenUtc == default)
+                        st.LastSeenUtc = DateTime.UtcNow;
+                    return st;
+                }
             }
         }
         catch { }
 
-        var initial = new LicenseState { FirstRunDate = DateTime.Today };
+        var initial = new LicenseState
+        {
+            FirstRunDate = DateTime.Today,
+            LastSeenUtc = DateTime.UtcNow
+        };
         SaveState(initial);
         return initial;
     }
@@ -69,50 +89,69 @@ public static class LicenseService
         catch { }
     }
 
-    public static LicenseStatusInfo GetCurrentStatus()
+    public static LicenseStatusInfo GetCurrentStatus(DateTime? nowUtcOverride = null)
     {
         string hwId = GetHardwareId();
         var state = LoadState();
+        DateTime nowUtc = nowUtcOverride ?? DateTime.UtcNow;
+
+        bool clockRollback = nowUtc < state.LastSeenUtc.AddHours(-24);
+        DateTime effectiveDate = clockRollback
+            ? state.LastSeenUtc.ToLocalTime().Date
+            : nowUtc.ToLocalTime().Date;
+
+        if (!clockRollback && nowUtc > state.LastSeenUtc)
+        {
+            state.LastSeenUtc = nowUtc;
+            SaveState(state);
+        }
 
         if (!string.IsNullOrWhiteSpace(state.LicenseKey) &&
             TryVerifyKey(state.LicenseKey, hwId, out string planName, out DateTime expiryDate))
         {
             bool isLifetime = expiryDate.Year >= 2099;
-            int daysLeft = isLifetime ? 99999 : (int)(expiryDate.Date - DateTime.Today).TotalDays;
+            int daysLeft = isLifetime ? 99999 : (int)(expiryDate.Date - effectiveDate).TotalDays;
             if (daysLeft >= 0)
             {
-                string expText = isLifetime ? "Bản quyền vĩnh viễn" : $"Hiệu lực đến {expiryDate:dd/MM/yyyy} (còn {daysLeft} ngày)";
-                return new LicenseStatusInfo(true, false, planName, expText, daysLeft, hwId, state.CustomerName);
+                string expText = isLifetime
+                    ? "Bản quyền vĩnh viễn"
+                    : $"Hiệu lực đến {expiryDate:dd/MM/yyyy} (còn {daysLeft} ngày)";
+                return new LicenseStatusInfo(true, false, planName, expText, daysLeft, hwId, state.CustomerName, clockRollback);
             }
         }
 
         // Chế độ dùng thử 15 ngày
-        int usedDays = Math.Max(0, (int)(DateTime.Today - state.FirstRunDate.Date).TotalDays);
+        int usedDays = Math.Max(0, (int)(effectiveDate - state.FirstRunDate.Date).TotalDays);
         int remTrial = Math.Max(0, TrialDays - usedDays);
         DateTime trialEnd = state.FirstRunDate.Date.AddDays(TrialDays);
         return new LicenseStatusInfo(
             remTrial > 0,
             true,
             "Dùng thử Kinh doanh",
-            remTrial > 0 ? $"Dùng thử đến {trialEnd:dd/MM/yyyy} (còn {remTrial} ngày)" : "Đã hết hạn dùng thử — Vui lòng kích hoạt",
+            remTrial > 0
+                ? $"Dùng thử đến {trialEnd:dd/MM/yyyy} (còn {remTrial} ngày)"
+                : "Đã hết hạn dùng thử — Vui lòng kích hoạt bản quyền",
             remTrial,
             hwId,
-            state.CustomerName);
+            state.CustomerName,
+            clockRollback);
     }
 
     public static bool ActivateLicense(string key, string customerName, out string message)
     {
-        string cleanKey = (key ?? "").Trim().ToUpperInvariant();
+        string cleanKey = (key ?? "").Trim();
         string hwId = GetHardwareId();
 
         if (!TryVerifyKey(cleanKey, hwId, out string planName, out DateTime expiry))
         {
-            message = "Mã bản quyền không hợp lệ hoặc không khớp với Mã máy (Hardware ID) này.";
+            AuditService.Log("Kích hoạt bản quyền thất bại", hwId, $"Mã không hợp lệ ({AuditService.MaskLicenseKey(cleanKey)})");
+            message = "Mã bản quyền không hợp lệ, đã bị chỉnh sửa hoặc không khớp với Mã máy (Hardware ID) này.";
             return false;
         }
 
         if (expiry.Date < DateTime.Today)
         {
+            AuditService.Log("Kích hoạt bản quyền thất bại", hwId, $"Mã đã hết hạn ({expiry:dd/MM/yyyy})");
             message = $"Mã bản quyền này đã hết hạn vào ngày {expiry:dd/MM/yyyy}.";
             return false;
         }
@@ -120,37 +159,80 @@ public static class LicenseService
         var st = LoadState();
         st.LicenseKey = cleanKey;
         st.CustomerName = (customerName ?? "").Trim();
+        st.LastSeenUtc = DateTime.UtcNow;
         SaveState(st);
 
-        AuditService.Log("Kích hoạt bản quyền", planName, $"Kích hoạt thành công mã {cleanKey} cho máy {hwId}");
+        AuditService.Log("Kích hoạt bản quyền", planName, $"Kích hoạt thành công ({AuditService.MaskLicenseKey(cleanKey)}) cho máy {hwId}");
         message = expiry.Year >= 2099
             ? $"Kích hoạt thành công {planName} (Vĩnh viễn)!"
             : $"Kích hoạt thành công {planName} — hiệu lực đến {expiry:dd/MM/yyyy}!";
         return true;
     }
 
-    public static string GenerateKeyForMachine(string hardwareId, string planCode, DateTime expiryDate)
+    public static bool TryVerifyKey(string key, string currentHwId, out string planName, out DateTime expiryDate)
     {
-        // planCode: ST1Y (Gói 1 Năm) | STPR (Gói Vĩnh viễn Pro)
-        string code = planCode.Trim().ToUpperInvariant();
-        string hw = hardwareId.Trim().ToUpperInvariant();
-        string datePart = expiryDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
-        string sig = ComputeSignature(code, datePart, hw);
-        return $"{code}-{datePart}-{sig[..4]}-{sig[4..8]}";
+        byte[] pubX = Convert.FromBase64String(PublicKeyXBase64);
+        byte[] pubY = Convert.FromBase64String(PublicKeyYBase64);
+        return TryVerifyKeyWithPublicKey(key, currentHwId, pubX, pubY, out planName, out expiryDate);
     }
 
-    private static bool TryVerifyKey(string key, string currentHwId, out string planName, out DateTime expiryDate)
+    public static bool TryVerifyKeyWithPublicKey(
+        string key,
+        string currentHwId,
+        byte[] publicKeyX,
+        byte[] publicKeyY,
+        out string planName,
+        out DateTime expiryDate)
     {
         planName = string.Empty;
         expiryDate = DateTime.MinValue;
 
-        // Định dạng: ST1Y-20271231-ABCD-EF12 hoặc STPR-20991231-ABCD-EF12
-        var parts = key.Trim().ToUpperInvariant().Split('-');
-        if (parts.Length != 4) return false;
+        if (string.IsNullOrWhiteSpace(key))
+            return false;
 
-        string code = parts[0];
-        string datePart = parts[1];
-        string providedSig = parts[2] + parts[3];
+        // Định dạng: ST2.<Base64Url(payload)>.<Base64Url(signature)>
+        var segments = key.Trim().Split('.');
+        if (segments.Length != 3 || !string.Equals(segments[0], KeyVersionPrefix, StringComparison.Ordinal))
+            return false;
+
+        byte[] payloadBytes;
+        byte[] sigBytes;
+        try
+        {
+            payloadBytes = FromBase64Url(segments[1]);
+            sigBytes = FromBase64Url(segments[2]);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+
+        // Xác minh chữ ký số ECDSA P-256 (SHA-256)
+        try
+        {
+            using var ecdsa = ECDsa.Create(new ECParameters
+            {
+                Curve = ECCurve.NamedCurves.nistP256,
+                Q = new ECPoint { X = publicKeyX, Y = publicKeyY }
+            });
+
+            if (!ecdsa.VerifyData(payloadBytes, sigBytes, HashAlgorithmName.SHA256))
+                return false;
+        }
+        catch
+        {
+            return false;
+        }
+
+        // Payload đã xác thực: "{PLAN}|{YYYYMMDD}|{HWID}"
+        string payload = Encoding.UTF8.GetString(payloadBytes);
+        var parts = payload.Split('|');
+        if (parts.Length != 3)
+            return false;
+
+        string code = parts[0].Trim().ToUpperInvariant();
+        string datePart = parts[1].Trim();
+        string keyHwId = parts[2].Trim().ToUpperInvariant();
 
         if (code != "ST1Y" && code != "STPR" && code != "ST6M")
             return false;
@@ -158,12 +240,9 @@ public static class LicenseService
         if (!DateTime.TryParseExact(datePart, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out expiryDate))
             return false;
 
-        // Hỗ trợ cả key khóa theo máy (Hardware ID) và key Master đa máy (ALL-MACHINES)
-        string expectedHwSig = ComputeSignature(code, datePart, currentHwId.ToUpperInvariant());
-        string expectedMasterSig = ComputeSignature(code, datePart, "ALL-MACHINES");
-
-        if (!string.Equals(providedSig, expectedHwSig, StringComparison.OrdinalIgnoreCase) &&
-            !string.Equals(providedSig, expectedMasterSig, StringComparison.OrdinalIgnoreCase))
+        string normalizedCurrentHw = (currentHwId ?? string.Empty).Trim().ToUpperInvariant();
+        if (!string.Equals(keyHwId, normalizedCurrentHw, StringComparison.Ordinal) &&
+            !string.Equals(keyHwId, "ALL-MACHINES", StringComparison.Ordinal))
             return false;
 
         planName = code switch
@@ -176,12 +255,16 @@ public static class LicenseService
         return true;
     }
 
-    private static string ComputeSignature(string code, string datePart, string hwId)
+    public static string ToBase64Url(byte[] data)
+        => Convert.ToBase64String(data).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+    public static byte[] FromBase64Url(string input)
     {
-        string payload = $"{code}|{datePart}|{hwId}";
-        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(VendorSecret));
-        var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
-        return Convert.ToHexString(hash)[..8];
+        string padded = input.Replace('-', '+').Replace('_', '/');
+        int mod = padded.Length % 4;
+        if (mod == 2) padded += "==";
+        else if (mod == 3) padded += "=";
+        else if (mod == 1) throw new FormatException("Invalid Base64Url length.");
+        return Convert.FromBase64String(padded);
     }
 }
-

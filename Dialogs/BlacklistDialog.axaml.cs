@@ -63,7 +63,7 @@ public partial class BlacklistDialog : Window
         });
         db.SaveChanges();
 
-        AuditService.Log("Thêm Danh sách đen", $"{name} ({cccd})", $"{severity}: {reason}");
+        AuditService.Log("Thêm Danh sách đen", $"{name} ({AuditService.MaskIdCard(cccd)})", $"{severity}: {reason}");
         FullNameBox.Text = "";
         IdCardBox.Text = "";
         PhoneBox.Text = "";
@@ -79,7 +79,7 @@ public partial class BlacklistDialog : Window
         var item = db.BlacklistedGuests.Find(id);
         if (item == null) return;
 
-        AuditService.Log("Gỡ khỏi Danh sách đen", $"{item.FullName} ({item.IdCardNumber})", "Xoá khỏi danh sách cảnh báo");
+        AuditService.Log("Gỡ khỏi Danh sách đen", $"{item.FullName} ({AuditService.MaskIdCard(item.IdCardNumber)})", "Xoá khỏi danh sách cảnh báo");
         db.BlacklistedGuests.Remove(item);
         db.SaveChanges();
         StatusMsgText.Text = $"Đã gỡ {item.FullName} khỏi Danh sách đen.";

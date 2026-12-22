@@ -37,8 +37,7 @@
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
             <Button Content="—" Classes="ghost" Width="30" Height="28" Padding="0" HorizontalContentAlignment="Center"
                     VerticalContentAlignment="Center" ToolTip.Tip="Thu nhỏ" Click="Minimize_Click"/>
-            <Button Content="✕" Classes="ghost" Width="30" Height="28" Padding="0" HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center" ToolTip.Tip="Đóng ứng dụng" IsCancel="True" Click="Close_Click"/>
+         
           </StackPanel>
         </Grid>
       </Border>
@@ -46,8 +45,7 @@
       <!-- Form Content -->
       <StackPanel VerticalAlignment="Center" Margin="40,0,40,24" Spacing="16">
         <StackPanel Spacing="5">
-          <TextBlock Text="Đăng nhập chủ nhà" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-          <TextBlock Text="Mở bảng điều khiển cơ sở, công-tơ và sổ thu chi kỳ này." FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+          <TextBlock Text="Đăng nhập" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
         </StackPanel>
 
         <StackPanel Spacing="6" Margin="0,4,0,0">
@@ -58,7 +56,7 @@
         <StackPanel Spacing="6">
           <TextBlock Text="Mật khẩu" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
           <Grid>
-            <TextBox x:Name="PasswordBox" Text="12345678" PasswordChar="●" Padding="12,10,48,10" CornerRadius="5"/>
+            <TextBox x:Name="PasswordBox" Watermark="Nhập mật khẩu" PasswordChar="●" Padding="12,10,48,10" CornerRadius="5"/>
             <Button x:Name="TogglePassBtn" Content="Hiện" Classes="ghost" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"
                     Margin="0,0,4,0" Padding="8,4" Foreground="{DynamicResource TextMutedBrush}"
                     ToolTip.Tip="Hiện / Ẩn mật khẩu" Click="TogglePassword_Click"/>

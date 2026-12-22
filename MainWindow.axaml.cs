@@ -34,6 +34,8 @@ public partial class MainWindow : Window
     private UpdateCheckResult? _pendingUpdate;
     private string? _lastPromptedVersion;
     private Timer? _updateCheckTimer;
+    private bool _isLoggingOut;
+    private bool _trialExpiredPrompted;
 
     public MainWindow(string userDisplayName = "0911112119", string role = "Quản lý")
     {
@@ -47,11 +49,16 @@ public partial class MainWindow : Window
         LoadProperties();
         NavigateTo("Dashboard");
 
-        Opened += (_, _) => StartAutoUpdateMonitor();
+        Opened += (_, _) =>
+        {
+            StartAutoUpdateMonitor();
+            CheckTrialExpirationOnStartup();
+        };
         Closed += (_, _) =>
         {
             _updateCheckTimer?.Dispose();
-            AutoBackupService.RunOnAppExitIfEnabled();
+            if (!_isLoggingOut)
+                AutoBackupService.RunOnAppExitIfEnabled();
         };
         KeyDown += MainWindow_KeyDown;
     }
@@ -60,10 +67,30 @@ public partial class MainWindow : Window
     {
         var lic = LicenseService.GetCurrentStatus();
         SidebarPlanTitle.Text = lic.PlanName;
-        SidebarPlanSub.Text = lic.ExpiryLabel;
+        SidebarPlanSub.Text = lic.ClockRollbackDetected
+            ? $"{lic.ExpiryLabel} (Kiểm tra đồng hồ máy tính)"
+            : lic.ExpiryLabel;
         SidebarPlanBtn.Content = lic.IsTrial ? "Kích hoạt Bản quyền" : "Thông tin Bản quyền";
     }
 
+    private async void CheckTrialExpirationOnStartup()
+    {
+        if (_trialExpiredPrompted) return;
+        var lic = LicenseService.GetCurrentStatus();
+        if (!lic.IsValid)
+        {
+            _trialExpiredPrompted = true;
+            StatusText.Text = "Hết hạn dùng thử 15 ngày — Vui lòng kích hoạt bản quyền để tiếp tục sử dụng đầy đủ.";
+            var dlg = new LicenseDialog();
+            if (await dlg.ShowDialog<bool>(this))
+            {
+                RefreshLicenseSidebar();
+                StatusText.Text = "Đã cập nhật trạng thái bản quyền Sổ Trọ!";
+            }
+        }
+    }
+
+#if DEBUG
     private bool _isCapturingScreenshots;
 
     private async void MainWindow_KeyDown(object? sender, KeyEventArgs e)
@@ -192,39 +219,37 @@ public partial class MainWindow : Window
         }
         bmp.Save(filePath, System.Drawing.Imaging.ImageFormat.Png);
     }
+#else
+    private void MainWindow_KeyDown(object? sender, KeyEventArgs e) { }
+#endif
 
     private void ApplyRolePermissions(string role)
     {
-        if (role == "Kế toán")
-        {
-            NavRooms.IsVisible = false;
-            NavTenants.IsVisible = false;
-            NavContracts.IsVisible = false;
-            NavOperations.IsVisible = false;
-            NavCompliance.IsVisible = false;
-            NavProperties.IsVisible = false;
-            TopManagePropsBtn.IsVisible = false;
-            NavSettings.IsVisible = false;
-            NavStaff.IsVisible = false;
-        }
-        else if (role == "Vận hành")
-        {
-            NavInvoices.IsVisible = false;
-            NavExpenses.IsVisible = false;
-            NavContracts.IsVisible = false;
-            NavRevenue.IsVisible = false;
-            NavProperties.IsVisible = false;
-            TopManagePropsBtn.IsVisible = false;
-            NavSettings.IsVisible = false;
-            NavStaff.IsVisible = false;
-        }
+        NavDashboard.IsVisible = SessionService.HasPermission(role, AppPermission.ViewDashboard);
+        NavRooms.IsVisible = SessionService.HasPermission(role, AppPermission.ManageRooms);
+        NavHourly.IsVisible = SessionService.HasPermission(role, AppPermission.ManageHourlyStays);
+        NavOperations.IsVisible = SessionService.HasPermission(role, AppPermission.ManageOperations);
+        NavTenants.IsVisible = SessionService.HasPermission(role, AppPermission.ManageTenants);
+        NavContracts.IsVisible = SessionService.HasPermission(role, AppPermission.ManageContracts);
+        NavCompliance.IsVisible = SessionService.HasPermission(role, AppPermission.ManageCompliance);
+        NavMeters.IsVisible = SessionService.HasPermission(role, AppPermission.ManageMeters);
+        NavInvoices.IsVisible = SessionService.HasPermission(role, AppPermission.ManageInvoices);
+        NavExpenses.IsVisible = SessionService.HasPermission(role, AppPermission.ManageExpenses);
+        NavRevenue.IsVisible = SessionService.HasPermission(role, AppPermission.ViewRevenue);
+        NavProperties.IsVisible = SessionService.HasPermission(role, AppPermission.ManageProperties);
+        TopManagePropsBtn.IsVisible = SessionService.HasPermission(role, AppPermission.ManageProperties);
+        NavSettings.IsVisible = SessionService.HasPermission(role, AppPermission.ManageSettings);
+        NavStaff.IsVisible = SessionService.HasPermission(role, AppPermission.ManageStaff);
     }
 
     private void LoadProperties(int? selectPropertyId = null)
     {
         _isLoadingProperties = true;
         using var db = new AppDbContext();
-        _properties = db.Properties.OrderBy(p => p.Id).ToList();
+        var allProps = db.Properties.OrderBy(p => p.Id).ToList();
+        _properties = SessionService.IsAuthenticated
+            ? SessionService.FilterAllowedProperties(allProps)
+            : allProps;
         PropertyCombo.ItemsSource = _properties;
         if (_properties.Any())
         {
@@ -236,6 +261,11 @@ public partial class MainWindow : Window
             PropertyCombo.SelectedIndex = targetIdx;
             _currentPropertyId = _properties[targetIdx].Id;
             StatusText.Text = $"Cơ sở đang chọn: {_properties[targetIdx].Name} · SQLite (unistay.db)";
+        }
+        else
+        {
+            _currentPropertyId = 0;
+            StatusText.Text = "Tài khoản chưa được phân quyền cơ sở nào. Liên hệ chủ nhà để cấp quyền.";
         }
         _isLoadingProperties = false;
     }
@@ -259,6 +289,13 @@ public partial class MainWindow : Window
 
     public void NavigateTo(string page)
     {
+        if (SessionService.IsAuthenticated && !SessionService.CanAccessPage(page))
+        {
+            StatusText.Text = $"Bạn không có quyền truy cập chức năng này ({_userRole}).";
+            AuditService.Log("Từ chối truy cập", page, $"Vai trò {_userRole} không được phép mở màn hình {page}", _currentPropertyId);
+            return;
+        }
+
         _currentPage = page;
         if (_currentPropertyId == 0) return;
 
@@ -432,6 +469,8 @@ public partial class MainWindow : Window
 
     private void Logout_Click(object? sender, RoutedEventArgs e)
     {
+        _isLoggingOut = true;
+        SessionService.EndSession();
         var login = new LoginWindow();
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

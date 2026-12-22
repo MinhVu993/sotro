@@ -140,11 +140,19 @@ public partial class InvoicesView : UserControl
         var dlg = new PartialPaymentDialog(inv);
         if (!await dlg.ShowDialog<bool>(owner)) return;
 
+        using var tx = db.Database.BeginTransaction();
         inv.PaidAmount = Math.Min(inv.TotalAmount, inv.PaidAmount + dlg.PaymentAmount);
         inv.Status = inv.PaidAmount >= inv.TotalAmount ? InvoiceStatus.Paid : InvoiceStatus.Partial;
         inv.SentToTenant = true;
         if (!string.IsNullOrWhiteSpace(dlg.PaymentNote)) inv.Note = dlg.PaymentNote;
         db.SaveChanges();
+        tx.Commit();
+
+        AuditService.Log(
+            "Ghi nhận thanh toán hoá đơn",
+            $"P.{inv.Room?.Name} ({inv.Period})",
+            $"Thu {dlg.PaymentAmount:N0}đ · Đã thu {inv.PaidAmount:N0}đ / {inv.TotalAmount:N0}đ · Còn nợ {inv.RemainingAmount:N0}đ",
+            _propertyId);
         LoadInvoices();
         ShowToast($"✓ Đã ghi nhận thu {dlg.PaymentAmount:N0}đ cho P.{inv.Room?.Name}.");
     }
@@ -255,6 +263,7 @@ public partial class InvoicesView : UserControl
         }
         int daysInPeriod = DateTime.DaysInMonth(pYear, pMonth);
 
+        using var tx = db.Database.BeginTransaction();
         foreach (var r in occupiedRooms.Where(r => !existingRoomIds.Contains(r.Id)))
         {
             var tenant = db.Tenants.FirstOrDefault(t => t.RoomId == r.Id && !t.IsDeleted);
@@ -311,6 +320,11 @@ public partial class InvoicesView : UserControl
             created++;
         }
         db.SaveChanges();
+        tx.Commit();
+        if (created > 0)
+        {
+            AuditService.Log("Phát hành hoá đơn hàng loạt", $"Kỳ {targetPeriod}", $"Tạo {created} hoá đơn mới", _propertyId);
+        }
         LoadInvoices();
 
         string extraMsg = "";
