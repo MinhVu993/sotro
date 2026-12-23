@@ -151,8 +151,8 @@
     <Border Grid.Row="3" Background="{DynamicResource ToolbarSurfaceBrush}"
             BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="14,5">
       <DockPanel>
-        <TextBlock x:Name="StatusText" Text="Sẵn sàng · SQLite (unistay.db)" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
-        <TextBlock x:Name="VersionFooterText" Text="Sổ Trọ v1.0.0 · Avalonia Fluent UI (.NET 9)" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right"/>
+        <TextBlock x:Name="StatusText" Text="Sẵn sàng" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+        <TextBlock x:Name="VersionFooterText" Text="Sổ Trọ" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right"/>
       </DockPanel>
     </Border>
   </Grid>

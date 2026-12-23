@@ -42,7 +42,7 @@ public partial class MainWindow : Window
         _userRole = role;
         InitializeComponent();
         UserNameText.Text = $"{userDisplayName} · {role}";
-        VersionFooterText.Text = $"Sổ Trọ v{AutoUpdateService.GetCurrentAppVersion()} · Avalonia Fluent UI (.NET 9)";
+        VersionFooterText.Text = $"Sổ Trọ v{AutoUpdateService.GetCurrentAppVersion()}";
         _navButtons = new[] { NavDashboard, NavRooms, NavHourly, NavTenants, NavMeters, NavInvoices, NavExpenses, NavContracts, NavOperations, NavCompliance, NavRevenue, NavProperties, NavSettings, NavStaff };
         ApplyRolePermissions(role);
         RefreshLicenseSidebar();
@@ -260,7 +260,7 @@ public partial class MainWindow : Window
 
             PropertyCombo.SelectedIndex = targetIdx;
             _currentPropertyId = _properties[targetIdx].Id;
-            StatusText.Text = $"Cơ sở đang chọn: {_properties[targetIdx].Name} · SQLite (unistay.db)";
+            StatusText.Text = $"Cơ sở đang chọn: {_properties[targetIdx].Name}";
         }
         else
         {
@@ -276,7 +276,7 @@ public partial class MainWindow : Window
         if (PropertyCombo.SelectedItem is Property prop)
         {
             _currentPropertyId = prop.Id;
-            StatusText.Text = $"Cơ sở đang chọn: {prop.Name} · SQLite (unistay.db)";
+            StatusText.Text = $"Cơ sở đang chọn: {prop.Name}";
             NavigateTo(_currentPage);
         }
     }

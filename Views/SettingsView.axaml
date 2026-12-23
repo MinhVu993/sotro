@@ -439,7 +439,7 @@
                 <StackPanel Spacing="2">
                   <TextBlock Text="Cập nhật ứng dụng từ xa (HTTP / HTTPS / LAN)" FontSize="16" FontWeight="Bold"
                              Foreground="{DynamicResource AccentBrush}"/>
-                  <TextBlock Text="Hỗ trợ tự động tải gói .zip hoặc .exe, xác thực SHA-256 và giữ nguyên toàn bộ dữ liệu SQLite (unistay.db)."
+                  <TextBlock Text="Hỗ trợ tự động tải bản cập nhật, xác thực an toàn và giữ nguyên toàn bộ dữ liệu hiện có."
                              FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
                 </StackPanel>
               </DockPanel>
