@@ -19,6 +19,7 @@ public class DatabaseAndBackupTests : IDisposable
 
     public DatabaseAndBackupTests()
     {
+        DatabaseSecurityService.InitializeProvider();
         _tempRoot = Path.Combine(Path.GetTempPath(), $"SoTro_Tests_{Guid.NewGuid():N}");
         Directory.CreateDirectory(_tempRoot);
         SessionService.EndSession();
@@ -210,7 +211,7 @@ public class DatabaseAndBackupTests : IDisposable
 
         string futureDir = Path.Combine(_tempRoot, "future");
         Assert.True(AutoBackupService.RunBackupNow(out string futureDb, out string bkErr, targetFolderOverride: futureDir, label: "Future"), bkErr);
-        using (var conn = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = futureDb, Pooling = false }.ToString()))
+        using (var conn = new SqliteConnection(DatabaseSecurityService.BuildConnectionString(futureDb, pooling: false)))
         {
             conn.Open();
             using var cmd = conn.CreateCommand();

@@ -30,6 +30,9 @@ public static class DatabaseMigrator
         new(3, "20261222_InvoiceSnapshotsAndPayments", ApplyInvoiceSnapshotsAndPayments)
     };
 
+    public static bool CheckEncryptedIntegrity(string dbPath, out string details, string? keyOverride = null)
+        => DatabaseSecurityService.IsEncryptedAndReadable(dbPath, out details, keyOverride);
+
     public static bool CheckIntegrity(string dbPath, out string details)
     {
         details = string.Empty;
@@ -41,13 +44,12 @@ public static class DatabaseMigrator
 
         try
         {
-            var csb = new SqliteConnectionStringBuilder
-            {
-                DataSource = dbPath,
-                Mode = SqliteOpenMode.ReadOnly,
-                Pooling = false
-            };
-            using var conn = new SqliteConnection(csb.ToString());
+            bool isPlaintext = DatabaseSecurityService.IsPlaintextSqliteFile(dbPath);
+            using var conn = new SqliteConnection(DatabaseSecurityService.BuildConnectionString(
+                dbPath,
+                mode: SqliteOpenMode.ReadOnly,
+                pooling: false,
+                encrypted: !isPlaintext));
             conn.Open();
             using var cmd = conn.CreateCommand();
             cmd.CommandText = "PRAGMA integrity_check;";
@@ -67,8 +69,12 @@ public static class DatabaseMigrator
         if (!File.Exists(dbPath)) return false;
         try
         {
-            var csb = new SqliteConnectionStringBuilder { DataSource = dbPath, Mode = SqliteOpenMode.ReadOnly, Pooling = false };
-            using var conn = new SqliteConnection(csb.ToString());
+            bool isPlaintext = DatabaseSecurityService.IsPlaintextSqliteFile(dbPath);
+            using var conn = new SqliteConnection(DatabaseSecurityService.BuildConnectionString(
+                dbPath,
+                mode: SqliteOpenMode.ReadOnly,
+                pooling: false,
+                encrypted: !isPlaintext));
             conn.Open();
             return TableExists(conn, "Properties") && TableExists(conn, "Rooms");
         }
@@ -83,8 +89,12 @@ public static class DatabaseMigrator
         if (!File.Exists(dbPath)) return 0;
         try
         {
-            var csb = new SqliteConnectionStringBuilder { DataSource = dbPath, Mode = SqliteOpenMode.ReadOnly, Pooling = false };
-            using var conn = new SqliteConnection(csb.ToString());
+            bool isPlaintext = DatabaseSecurityService.IsPlaintextSqliteFile(dbPath);
+            using var conn = new SqliteConnection(DatabaseSecurityService.BuildConnectionString(
+                dbPath,
+                mode: SqliteOpenMode.ReadOnly,
+                pooling: false,
+                encrypted: !isPlaintext));
             conn.Open();
             if (!TableExists(conn, "SchemaVersions")) return 0;
             using var cmd = conn.CreateCommand();
@@ -100,8 +110,17 @@ public static class DatabaseMigrator
 
     public static MigrationRunResult RunMigrations(string dbPath, Func<string?>? preMigrationBackup = null)
     {
-        var csb = new SqliteConnectionStringBuilder { DataSource = dbPath, Pooling = false };
-        using var conn = new SqliteConnection(csb.ToString());
+        // Đảm bảo DB cũ chưa mã hóa được chuyển sang SQLCipher AES-256 trước khi chạy migration
+        if (File.Exists(dbPath) && DatabaseSecurityService.IsPlaintextSqliteFile(dbPath))
+        {
+            DatabaseSecurityService.EnsureDatabaseEncrypted(dbPath);
+        }
+
+        using var conn = new SqliteConnection(DatabaseSecurityService.BuildConnectionString(
+            dbPath,
+            mode: SqliteOpenMode.ReadWriteCreate,
+            pooling: false,
+            encrypted: true));
         conn.Open();
 
         EnsureSchemaVersionsTable(conn);

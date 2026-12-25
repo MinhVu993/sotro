@@ -79,7 +79,10 @@ public partial class SettingsView : UserControl
             ? $"Bản sao tự động gần nhất: {bkCfg.LastBackupAt.Value:HH:mm dd/MM/yyyy} · Giữ tối đa {bkCfg.MaxRetainedFiles} bản"
             : $"Chưa có bản sao tự động · Sẽ lưu vào thư mục trên mỗi khi thoát phần mềm";
         int schemaVer = DatabaseMigrator.GetSchemaVersion(AppDbContext.DbPath);
-        DbPathInfoText.Text = $"CSDL hiện tại (Schema v{schemaVer}): {AppDbContext.DbPath}";
+        string encBadge = DatabaseSecurityService.IsEncryptedAndReadable(AppDbContext.DbPath, out _)
+            ? "Mã hóa AES-256"
+            : "Chưa mã hóa";
+        DbPathInfoText.Text = $"CSDL hiện tại ({encBadge} · Schema v{schemaVer}): {AppDbContext.DbPath}";
     }
 
     private void OpenDataFolder_Click(object? sender, RoutedEventArgs e)

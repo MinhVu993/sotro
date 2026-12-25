@@ -53,7 +53,7 @@ public class AppDbContext : DbContext
         var dir = Path.GetDirectoryName(DbPath);
         if (!string.IsNullOrEmpty(dir))
             Directory.CreateDirectory(dir);
-        optionsBuilder.UseSqlite($"Data Source={DbPath}");
+        optionsBuilder.UseSqlite(DatabaseSecurityService.BuildConnectionString(DbPath));
     }
 }
 
@@ -80,18 +80,11 @@ public static class DbSeeder
         {
             if (File.Exists(tempDst)) File.Delete(tempDst);
 
-            // Sao chép an toàn bằng SQLite Online Backup API (giữ nguyên file cũ làm bản dự phòng)
-            var srcCsb = new SqliteConnectionStringBuilder { DataSource = src, Mode = SqliteOpenMode.ReadOnly, Pooling = false };
-            var dstCsb = new SqliteConnectionStringBuilder { DataSource = tempDst, Pooling = false };
-            using (var srcConn = new SqliteConnection(srcCsb.ToString()))
-            using (var dstConn = new SqliteConnection(dstCsb.ToString()))
-            {
-                srcConn.Open();
-                dstConn.Open();
-                srcConn.BackupDatabase(dstConn);
-            }
+            // Xuất an toàn từ DB cũ (plaintext hoặc đã mã hóa) sang DB đích mã hóa SQLCipher AES-256
+            // (giữ nguyên file cũ làm bản dự phòng)
+            DatabaseSecurityService.ExportEncryptedCopy(src, tempDst);
 
-            if (!DatabaseMigrator.CheckIntegrity(tempDst, out _))
+            if (!DatabaseMigrator.CheckEncryptedIntegrity(tempDst, out _))
             {
                 try { File.Delete(tempDst); } catch { }
                 return false;
@@ -109,12 +102,24 @@ public static class DbSeeder
 
     public static void Initialize()
     {
+        DatabaseSecurityService.InitializeProvider();
+
         if (string.IsNullOrWhiteSpace(AppDbContext.CustomDbPathOverride))
         {
             EnsureDatabaseLocationReady();
         }
 
         bool existedBefore = File.Exists(AppDbContext.DbPath) && new FileInfo(AppDbContext.DbPath).Length > 0;
+
+        // Nếu DB hiện có đang ở dạng SQLite cũ (chưa mã hóa) -> sao lưu dự phòng và mã hóa sang SQLCipher AES-256
+        if (existedBefore && DatabaseSecurityService.IsPlaintextSqliteFile(AppDbContext.DbPath))
+        {
+            if (string.IsNullOrWhiteSpace(AppDbContext.CustomDbPathOverride))
+            {
+                AutoBackupService.RunBackupNow(out _, out _, label: "PreEncrypt");
+            }
+            DatabaseSecurityService.EnsureDatabaseEncrypted(AppDbContext.DbPath);
+        }
 
         using (var db = new AppDbContext())
         {

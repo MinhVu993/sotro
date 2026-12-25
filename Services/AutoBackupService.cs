@@ -95,22 +95,14 @@ public static class AutoBackupService
 
             if (File.Exists(tempPath)) File.Delete(tempPath);
 
-            // Online SQLite Backup API — atomic, lock-safe (Pooling=false để nhả handle tệp tạm ngay lập tức)
-            var srcCsb = new SqliteConnectionStringBuilder { DataSource = AppDbContext.DbPath, Pooling = false };
-            var dstCsb = new SqliteConnectionStringBuilder { DataSource = tempPath, Pooling = false };
-            using (var srcConn = new SqliteConnection(srcCsb.ToString()))
-            using (var dstConn = new SqliteConnection(dstCsb.ToString()))
-            {
-                srcConn.Open();
-                dstConn.Open();
-                srcConn.BackupDatabase(dstConn);
-            }
+            // Xuất bản sao lưu đã mã hóa SQLCipher AES-256 (atomic, lock-safe, sạch WAL)
+            DatabaseSecurityService.ExportEncryptedCopy(AppDbContext.DbPath, tempPath);
 
-            // Xác minh toàn vẹn tệp sao lưu trước khi hoàn tất
-            if (!DatabaseMigrator.CheckIntegrity(tempPath, out string integrityErr))
+            // Xác minh toàn vẹn tệp sao lưu mã hóa trước khi hoàn tất
+            if (!DatabaseMigrator.CheckEncryptedIntegrity(tempPath, out string integrityErr))
             {
                 try { File.Delete(tempPath); } catch { }
-                error = $"Bản sao lưu không đạt kiểm tra toàn vẹn SQLite: {integrityErr}";
+                error = $"Bản sao lưu không đạt kiểm tra toàn vẹn SQLCipher: {integrityErr}";
                 savedPath = string.Empty;
                 return false;
             }
@@ -217,7 +209,13 @@ public static class AutoBackupService
 
             File.Copy(backupFilePath, dbPath, overwrite: true);
 
-            if (!DatabaseMigrator.CheckIntegrity(dbPath, out string postErr))
+            // Tương thích ngược: nếu tệp sao lưu thuộc phiên bản cũ chưa mã hóa -> tự động mã hóa SQLCipher AES-256
+            if (DatabaseSecurityService.IsPlaintextSqliteFile(dbPath))
+            {
+                DatabaseSecurityService.EnsureDatabaseEncrypted(dbPath);
+            }
+
+            if (!DatabaseMigrator.CheckEncryptedIntegrity(dbPath, out string postErr))
             {
                 // Tự động rollback về bản dự phòng nếu tệp sau khôi phục lỗi
                 if (!string.IsNullOrEmpty(safetyBackupPath) && File.Exists(safetyBackupPath))
